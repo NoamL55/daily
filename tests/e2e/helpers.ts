@@ -19,6 +19,17 @@ export async function findOverlaps(page: Page): Promise<string[]> {
       const s = getComputedStyle(el);
       return el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true }) && r.width > 2 && r.height > 2 && s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0.05 && r.bottom > 0 && r.top < innerHeight * 6;
     };
+    // Partie réellement affichée : un texte coupé par un parent (overflow) ne recouvre rien au-delà de ce parent.
+    const shown = (el: Element) => {
+      let rects = [...el.getClientRects()].map((r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }));
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const s = getComputedStyle(p);
+        if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+        const c = p.getBoundingClientRect();
+        rects = rects.map((r) => ({ left: Math.max(r.left, c.left), right: Math.min(r.right, c.right), top: Math.max(r.top, c.top), bottom: Math.min(r.bottom, c.bottom) }));
+      }
+      return rects.filter((r) => r.right > r.left && r.bottom > r.top);
+    };
     const containers = document.querySelectorAll("main .glass, main .well, header, nav");
     for (const box of containers) {
       const leaves = [...box.querySelectorAll("h1,h2,h3,p,span,a,button,li,td,th,time,label")].filter((el) => visible(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim().length > 1) && !el.closest(".sr-only,.recharts-wrapper,svg,.scroll-x"));
@@ -27,7 +38,7 @@ export async function findOverlaps(page: Page): Promise<string[]> {
           const a = leaves[i], b = leaves[j];
           if (a.contains(b) || b.contains(a)) continue;
           // Rectangles ligne par ligne : un texte en ligne qui passe à la ligne n'est pas un chevauchement.
-          const hit = [...a.getClientRects()].some((ra) => [...b.getClientRects()].some((rb) => Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left) > 4 && Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > 5));
+          const hit = shown(a).some((ra) => shown(b).some((rb) => Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left) > 4 && Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > 5));
           if (hit) issues.push(`« ${a.textContent!.trim().slice(0, 30)} » chevauche « ${b.textContent!.trim().slice(0, 30)} »`);
         }
       }

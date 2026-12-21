@@ -74,6 +74,44 @@ test.describe("application", () => {
     expect(overlaps, "chevauchements").toEqual([]);
   });
 
+  test("navigation : menu en groupes (ordinateur), barre inférieure et feuille « Plus » (iPhone)", async ({ page }, info) => {
+    if (info.project.name === "iphone") {
+      const bar = page.getByRole("navigation", { name: "Navigation principale" });
+      for (const name of ["Accueil", "Agenda", "Actus", "Sport", "Plus"]) await expect(bar.getByText(name, { exact: true })).toBeVisible();
+      // Cibles tactiles d'au moins 44 px et barre entièrement dans l'écran
+      for (const box of await bar.locator("a, button").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))) {
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.right).toBeLessThanOrEqual(page.viewportSize()!.width);
+      }
+      await bar.getByRole("link", { name: "Sport" }).click();
+      await expect(page).toHaveURL(/\/psg/);
+      await bar.getByRole("button", { name: "Plus" }).click();
+      const sheet = page.getByRole("dialog", { name: "Toutes les rubriques" });
+      for (const group of ["Mon quotidien", "École", "Actualités", "Sport", "Mes projets", "Personnel"]) await expect(sheet.getByRole("heading", { name: group })).toBeVisible();
+      await sheet.getByRole("link", { name: "Notes" }).click();
+      await expect(page).toHaveURL(/\/ecole\?vue=notes/);
+      await expect(sheet).toBeHidden();
+      await bar.getByRole("link", { name: "Nouvelle tâche" }).click();
+      await expect(page).toHaveURL(/\/taches/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBe(true);
+    } else {
+      const menu = page.getByRole("navigation", { name: "Rubriques" });
+      const school = menu.getByRole("button", { name: "École" });
+      await expect(menu.getByRole("link", { name: "Aujourd'hui" })).toHaveAttribute("aria-current", "page");
+      if ((await school.getAttribute("aria-expanded")) === "false") await school.click();
+      await expect(school).toHaveAttribute("aria-expanded", "true");
+      await menu.getByRole("link", { name: "Emploi du temps" }).click();
+      await expect(page).toHaveURL(/\/ecole\?vue=planning/);
+      await expect(menu.getByRole("link", { name: "Emploi du temps" })).toHaveAttribute("aria-current", "page");
+      // L'état replié / déplié est mémorisé
+      const sport = menu.getByRole("button", { name: "Sport" });
+      const before = await sport.getAttribute("aria-expanded");
+      await sport.click();
+      await page.reload();
+      await expect(menu.getByRole("button", { name: "Sport" })).toHaveAttribute("aria-expanded", before === "true" ? "false" : "true");
+    }
+  });
+
   test("accueil : briefing du jour, photographie, graphique interactif dans un article", async ({ page }) => {
     await expect(page.locator("main h1").first()).toContainText("Bonjour, édition de test");
     await expect(page.getByText("Données de démonstration fictives")).toBeVisible();
