@@ -49,12 +49,12 @@ export function BriefingDigest({ groups, className = "" }: { groups: DigestGroup
                       <Link href={item.href} className="pressable hover-fill flex items-start gap-2.5 rounded-[var(--radius-xs)] px-2 py-2">
                         <span className="dot mt-[7px] !size-[7px] flex-none" style={{ color: item.alert ? "var(--bad)" : (item.badge?.color ?? "var(--tone)") }} aria-hidden />
                         <span className="min-w-0 flex-1">
-                          <span className="clamp-2 block text-[14.5px] font-semibold leading-snug">{item.title}</span>
+                          <span className="clamp-2 text-[14.5px] font-semibold leading-snug">{item.title}</span>
                           {item.context ? <span className="block truncate text-[12.5px] text-fg2">{item.context}</span> : null}
                         </span>
                         {item.meta || item.badge ? (
                           <span className="flex max-w-[42%] flex-none flex-col items-end gap-1 pt-px text-right">
-                            {item.meta ? <span className="num whitespace-nowrap text-[12px] text-fg3">{item.meta}</span> : null}
+                            {item.meta ? <span className="num text-[12px] text-fg3">{item.meta}</span> : null}
                             {item.badge ? (
                               <span className="max-w-full truncate rounded-full px-2 py-[2px] text-[11.5px] font-medium" style={{ color: `color-mix(in srgb, ${item.badge.color ?? "var(--tone)"} 80%, var(--fg))`, background: `color-mix(in srgb, ${item.badge.color ?? "var(--tone)"} 16%, transparent)` }}>{item.badge.label}</span>
                             ) : null}

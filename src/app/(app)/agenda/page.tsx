@@ -5,6 +5,7 @@ import { MygesBanner } from "@/components/sections/agenda/MygesBanner";
 import { MygesSyncWatcher } from "@/components/sections/agenda/MygesSyncWatcher";
 import { AGENDA_VIEWS, DATE_RE, MONTHS, type AgendaViewId, mondayOf, parisInstant } from "@/components/sections/agenda/shared";
 import { Card, CardHeader, Empty, PageTitle } from "@/components/ui/Card";
+import { loadDays } from "@/lib/planner/day";
 import { loadAgenda } from "@/lib/planner/load";
 import { addDays, formatLongDate, todayParis } from "@/lib/time";
 
@@ -58,10 +59,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
   if (view === "aujourdhui" || view === "demain") view = anchor === today ? "aujourdhui" : anchor === addDays(today, 1) ? "demain" : "jour";
 
   const range = rangeOf(view, anchor);
-  const from = parisInstant(range.first);
-  const to = parisInstant(addDays(range.first, range.days));
   const nowFrom = parisInstant(today);
-  const [agenda, upcoming] = await Promise.all([loadAgenda(from, to), loadAgenda(nowFrom, parisInstant(addDays(today, 14)), { sync: false })]);
+  // Source commune avec le planning : MyGES, planificateur, briefing et journée par défaut, sans doublon.
+  const [agenda, upcoming] = await Promise.all([loadDays(range.first, addDays(range.first, range.days - 1)), loadAgenda(nowFrom, parisInstant(addDays(today, 14)), { sync: false })]);
 
   const dayView = view === "aujourdhui" || view === "demain" || view === "jour";
   const navView = dayView ? "jour" : view;
@@ -75,16 +75,18 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
       </PageTitle>
 
       {!agenda.databaseReady ? (
-        <Card tone="planning">
+        <Card tone="planning" className="mb-3">
           <Empty icon={<Database size={28} />} title="Base de données à configurer">
-            L&apos;agenda, les tâches et la synchronisation MyGES ont besoin de la base Neon. Ajoute-la au projet Vercel puis reviens ici. <Link href="/reglages" className="font-semibold underline underline-offset-2">Ouvrir les réglages</Link>
+            Les cours MyGES et les tâches ont besoin de la base Neon. En attendant, seuls le briefing et la journée par défaut (non confirmée) sont affichés. <Link href="/reglages" className="font-semibold underline underline-offset-2">Ouvrir les réglages</Link>
           </Empty>
         </Card>
-      ) : (
-        <>
-          <MygesBanner status={agenda.myges} databaseReady={agenda.databaseReady} />
+      ) : null}
+      <>
+          {agenda.databaseReady ? <MygesBanner status={agenda.myges} databaseReady={agenda.databaseReady} /> : null}
           {agenda.syncPending && agenda.myges ? <MygesSyncWatcher key={agenda.myges.lastSyncAt ?? "jamais"} lastSyncAt={agenda.myges.lastSyncAt} status={agenda.myges.status} lastError={agenda.myges.lastError} /> : null}
           {agenda.error ? <p role="alert" className="well mb-3 px-4 py-3 text-[13.5px] text-bad">Agenda indisponible : {agenda.error}</p> : null}
+          {agenda.rhythmErrors.length ? <p className="well mb-3 px-4 py-3 text-[13px] text-warn">Rythme de la semaine (DAILY_WEEK_RHYTHM) : {agenda.rhythmErrors.join(" ; ")}</p> : null}
+          {agenda.football.enabled && agenda.football.error ? <p className="well mb-3 px-4 py-3 text-[13px] text-fg2">Matchs du PSG indisponibles : {agenda.football.error}</p> : null}
           <NowPanel upcoming={upcoming.entries} />
 
           <Card tone="planning" className="pb-5">
@@ -118,8 +120,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
               {view === "semaine" ? <p className="mt-3 hidden text-[12.5px] text-fg3 md:block">Grille de 8 h à 21 h. Les éléments sans horaire, sur plusieurs jours ou hors de cette plage apparaissent dans la ligne « Journée ».</p> : null}
             </div>
           </Card>
-        </>
-      )}
+      </>
     </div>
   );
 }

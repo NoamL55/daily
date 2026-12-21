@@ -1,35 +1,43 @@
 import "server-only";
+import { parisInstant } from "../../components/sections/agenda/shared";
 import { databaseConfigured } from "../db/client";
 import { storedCourses } from "../myges/sync";
 import { addDays } from "../time";
-import { dayType, type DayInputs, type DayType } from "./daytype";
+import { buildAgenda, type AgendaEntry } from "./agenda";
+import { dayInputsFromEntries } from "./compose";
+import { dayType, type DayType } from "./daytype";
 import { listItems } from "./repo";
+import { parseWeekRhythm } from "./rhythm";
 
-const parisDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" });
-const dayOf = (iso: string) => parisDay.format(new Date(iso));
+/** Rythme de la semaine lu dans DAILY_WEEK_RHYTHM (défaut : lundi–vendredi travail). */
+export function weekRhythm() {
+  return parseWeekRhythm(process.env.DAILY_WEEK_RHYTHM);
+}
+
+/** Types de journée de [from, to] calculés à partir d'entrées d'agenda déjà chargées (même règle partout). */
+export function dayTypesFromEntries(from: string, to: string, entries: AgendaEntry[]): Map<string, DayType> {
+  const inputs = dayInputsFromEntries(entries, weekRhythm().rhythm);
+  const out = new Map<string, DayType>();
+  for (let d = from; d <= to; d = addDays(d, 1)) out.set(d, dayType(d, inputs));
+  return out;
+}
 
 /**
- * Type de chaque journée de [from, to] (dates AAAA-MM-JJ incluses) : férié, congé, école, travail ou repos.
+ * Type de chaque journée de [from, to] (dates AAAA-MM-JJ incluses) : férié, congé, école, travail, vacances ou repos.
  * Sans base de données, seuls les fériés et le rythme de semaine sont connus.
+ * (Planning et agenda passent par loadDays de day.ts, qui applique exactement la même règle.)
  */
 export async function loadDayTypes(from: string, to: string): Promise<Map<string, DayType>> {
-  const inputs: DayInputs = { schoolCourseDays: new Set(), schoolPeriods: [], leaves: [] };
+  let entries: AgendaEntry[] = [];
   if (databaseConfigured()) {
     try {
-      const start = new Date(`${addDays(from, -1)}T00:00:00Z`);
-      const end = new Date(`${addDays(to, 2)}T00:00:00Z`);
-      const [courses, items] = await Promise.all([storedCourses(start, end), listItems(new Date(`${addDays(from, -400)}T00:00:00Z`), end, { includeUndated: false })]);
-      for (const c of courses) if (c.status !== "cancelled") inputs.schoolCourseDays.add(dayOf(c.startAt));
-      for (const i of items) {
-        if ((i.kind !== "leave" && i.kind !== "school-period") || !i.startAt) continue;
-        const range = { from: dayOf(i.startAt), to: dayOf(i.endAt ?? i.startAt), label: i.title };
-        (i.kind === "leave" ? inputs.leaves : inputs.schoolPeriods).push(range);
-      }
+      const start = parisInstant(from);
+      const end = parisInstant(addDays(to, 1));
+      const [courses, items] = await Promise.all([storedCourses(start, end), listItems(start, end, { includeUndated: false })]);
+      entries = buildAgenda(courses, items, start, end);
     } catch {
       // Base indisponible : on garde fériés et rythme de semaine.
     }
   }
-  const out = new Map<string, DayType>();
-  for (let d = from; d <= to; d = addDays(d, 1)) out.set(d, dayType(d, inputs));
-  return out;
+  return dayTypesFromEntries(from, to, entries);
 }

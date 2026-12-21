@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ChevronDown, Inbox, MailCheck, MailX, ShieldCheck } from "lucide-react";
 import { EMAIL_STATE, EmailItem, sortEmails } from "@/components/sections/Emails";
 import { Card, CardHeader, Chip, Empty, PageTitle } from "@/components/ui/Card";
-import { FreshnessChip } from "@/components/ui/Meta";
+import { DataStateBadge } from "@/components/ui/DataStateBadge";
+import { emailsCheck } from "@/lib/data-state";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import type { Email } from "@/lib/schema/briefing";
@@ -33,6 +34,8 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
   }
 
   const emails = sortEmails(briefing.importantEmails);
+  // « Aucun mail » n'est affirmé que si le briefing date une vérification réelle de la boîte.
+  const check = emailsCheck(briefing);
   const counts = Object.fromEntries(STATES.map((s) => [s, emails.filter((e) => e.state === s).length])) as Record<State, number>;
   const toHandle = counts.urgent + counts.action;
   const open = emails.filter((e) => e.state !== "resolved" && (!filter || e.state === filter));
@@ -46,7 +49,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
     <div data-tone="mails">
       <PageTitle title="Mails" subtitle={`Messages importants du ${formatLongDate(briefing.date)}`} tone="mails">
         {archiveDate ? <Chip color="var(--warn)">Édition archivée</Chip> : null}
-        <FreshnessChip checkedAt={briefing.freshness.importantEmails} />
+        <DataStateBadge state={check.state} checkedAt={check.checkedAt} />
       </PageTitle>
 
       <div className="grid gap-3 xl:grid-cols-12">
@@ -56,7 +59,9 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
             <div className="display num mt-1 text-[76px]" style={{ color: toHandle ? undefined : "var(--fg-2)" }}>{toHandle}</div>
             <p className="text-[14px] text-fg2">
               {emails.length === 0
-                ? "Aucun mail important dans ce briefing."
+                ? check.verified
+                  ? "Aucun mail important lors de la dernière vérification."
+                  : "Boîte mail non vérifiée : le briefing ne dit pas qu'elle a été consultée."
                 : toHandle
                   ? `${counts.urgent} urgent${counts.urgent > 1 ? "s" : ""} et ${counts.action} avec une action à mener, sur ${emails.length} message${emails.length > 1 ? "s" : ""}.`
                   : `Rien d'urgent parmi ${emails.length} message${emails.length > 1 ? "s" : ""}.`}
@@ -99,8 +104,8 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
                   {open.map((email) => <EmailItem key={email.id} email={email} selected={email.id === selectedId} />)}
                 </div>
               ) : (
-                <Empty icon={<MailCheck size={26} />} title={filter ? "Aucun mail dans cet état" : emails.length ? "Tout est réglé" : "Aucun mail important"}>
-                  {filter ? "Le briefing ne contient aucun message correspondant à ce filtre." : emails.length ? "Tous les messages du briefing sont résolus." : "Le briefing ne signale aucun message à suivre."}
+                <Empty icon={<MailCheck size={26} />} title={filter ? "Aucun mail dans cet état" : emails.length ? "Tout est réglé" : check.verified ? "Aucun mail important" : "Mails non vérifiés"}>
+                  {filter ? "Le briefing ne contient aucun message correspondant à ce filtre." : emails.length ? "Tous les messages du briefing sont résolus." : check.verified ? "La boîte a été vérifiée et ne contient aucun message à suivre." : "Aucune vérification de la boîte mail n'est datée dans ce briefing : l'absence de mail n'est pas confirmée."}
                 </Empty>
               )}
             </div>

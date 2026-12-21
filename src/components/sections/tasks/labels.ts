@@ -9,10 +9,15 @@ export const KIND_LABEL: Record<EditableKind, string> = {
   "personal-project": "Projet personnel",
   "study-session": "Session de travail",
   event: "Événement",
-  holiday: "Vacances",
+  holiday: "Vacances personnelles",
   leave: "Congé",
   "school-period": "Période d'école (alternance)",
+  "work-period": "Période en entreprise (alternance)",
+  vacation: "Vacances scolaires",
 };
+
+/** Types qui décrivent une journée entière ou une période (posés « journée entière » par défaut). */
+export const PERIOD_KINDS: ReadonlyArray<EditableKind> = ["holiday", "leave", "school-period", "work-period", "vacation"];
 
 /** Catégorie proposée quand on choisit un type (modifiable ensuite). */
 export const KIND_DEFAULT_CATEGORY: Record<EditableKind, PlannerItem["category"]> = {
@@ -25,6 +30,8 @@ export const KIND_DEFAULT_CATEGORY: Record<EditableKind, PlannerItem["category"]
   holiday: "holiday",
   leave: "holiday",
   "school-period": "school",
+  "work-period": "work",
+  vacation: "holiday",
 };
 
 export const CATEGORY_LABEL: Record<PlannerItem["category"], string> = {
@@ -33,7 +40,7 @@ export const CATEGORY_LABEL: Record<PlannerItem["category"], string> = {
   appointment: "Rendez-vous",
   task: "Tâche",
   leisure: "Loisir",
-  holiday: "Vacances",
+  holiday: "Vacances, congés",
   personal: "Personnel",
 };
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { recordRun } from "@/lib/service-runs";
 import type { ImageRef } from "../schema/briefing";
 
 /**
@@ -20,8 +21,18 @@ function stripHtml(html: string): string {
 }
 
 async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(6000), next: { revalidate: 86400 } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  let res: Response;
+  try {
+    res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(6000), next: { revalidate: 86400 } });
+  } catch (error) {
+    void recordRun("wikimedia", false, { error });
+    throw error;
+  }
+  if (!res.ok) {
+    void recordRun("wikimedia", false, { error: `Wikimedia a répondu ${res.status}` });
+    throw new Error(`HTTP ${res.status}`);
+  }
+  void recordRun("wikimedia", true);
   return res.json();
 }
 

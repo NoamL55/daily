@@ -8,7 +8,7 @@ import { Countdown, useNow } from "@/components/ui/Live";
 import { CATEGORY_STYLE, type AgendaEntry } from "@/lib/planner/agenda";
 import { addDays, formatLongDate } from "@/lib/time";
 import { EntryCard, EntryDialog, entryTime } from "./EntryCard";
-import { MONTHS, WEEKDAYS_SHORT, daysBetween, entryOnDay, isCancelled, mondayOf, parisDate, parisHHMM, parisMinutes, type AgendaViewId } from "./shared";
+import { MONTHS, WEEKDAYS_SHORT, daysBetween, entryOnDay, homeworkHref, isCancelled, mondayOf, parisDate, parisHHMM, parisMinutes, type AgendaViewId } from "./shared";
 
 const H_START = 8;
 const H_END = 21;
@@ -89,7 +89,7 @@ function DayList({ entries, date, today, onOpen }: { entries: AgendaEntry[]; dat
             {onOpen ? (
               <button type="button" onClick={() => onOpen(e)} className="pressable block w-full text-left"><EntryCard entry={e} progress={date === today ? progressOf(e, now) : null} /></button>
             ) : (
-              <EntryCard entry={e} progress={date === today ? progressOf(e, now) : null} />
+              <EntryCard entry={e} progress={date === today ? progressOf(e, now) : null} homework={homeworkHref(e, entries)} />
             )}
           </li>
         );
@@ -169,8 +169,8 @@ function WeekGrid({ entries, days, today, onOpen }: { entries: AgendaEntry[]; da
                     type="button"
                     onClick={() => onOpen(e)}
                     className="pressable absolute overflow-hidden rounded-md px-1.5 py-1 text-left text-[11.5px] leading-tight"
-                    style={{ top, height, left: `calc(${(lane / laneCount) * 100}% + 2px)`, width: `calc(${100 / laneCount}% - 4px)`, background: `color-mix(in srgb, ${c} ${live != null ? 34 : 20}%, transparent)`, boxShadow: `inset 3px 0 0 ${c}` }}
-                    title={`${e.title} · ${entryTime(e)}${e.location ? ` · ${e.location}` : ""}`}
+                    style={{ top, height, left: `calc(${(lane / laneCount) * 100}% + 2px)`, width: `calc(${100 / laneCount}% - 4px)`, background: `color-mix(in srgb, ${c} ${live != null ? 34 : e.confirmation === "assumed" ? 10 : 20}%, transparent)`, boxShadow: `inset 3px 0 0 ${c}`, outline: e.confirmation === "assumed" ? `1px dashed color-mix(in srgb, ${c} 60%, transparent)` : undefined, outlineOffset: -1 }}
+                    title={`${e.title} · ${entryTime(e)}${e.location ? ` · ${e.location}` : ""}${e.confirmation === "assumed" ? " · non confirmé" : ""}`}
                   >
                     {height < 40 ? (
                       // Bloc court : titre et horaire sur une seule ligne, rien n'est coupé.
@@ -341,7 +341,7 @@ export function AgendaBoard({ view, anchor, today, entries }: { view: AgendaView
       ) : (
         <DayList entries={entries} date={anchor} today={today} />
       )}
-      <EntryDialog entry={open} onClose={close} />
+      <EntryDialog entry={open} onClose={close} entries={entries} />
     </>
   );
 }

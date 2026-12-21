@@ -54,8 +54,9 @@ export function habitualSchedule(date: string): ScheduleEvent[] {
 }
 
 /**
- * Journée par défaut selon son type (règle du planning) :
- * férié ou congé → bandeau de journée libre ; école sans cours MyGES publiés → « École » sans horaire inventé ;
+ * Journée par défaut selon son type (règle du planning, voir planner/daytype.ts) :
+ * férié ou congé → bandeau de journée libre ; école sans cours MyGES publiés → « École (horaires non publiés par MyGES) »
+ * sans horaire inventé ; vacances scolaires → bandeau « Vacances scolaires » ;
  * travail → créneaux « work » de DAILY_HABITUAL_SCHEDULE (sinon « Travail » sans horaire) ; repos → rien.
  * `hasCourses` : la journée a déjà des cours MyGES affichés, inutile d'ajouter un bloc « École ».
  */
@@ -67,12 +68,16 @@ export function defaultDaySchedule(day: DayType, hasCourses = false): ScheduleEv
     case "leave":
       return [{ ...base, id: `jour-${day.date}`, title: day.label, category: "rest", status: "confirmed", description: day.conflict ?? "Congé posé : il passe avant le travail." }];
     case "school":
-      return hasCourses ? [] : [{ ...base, id: `jour-${day.date}`, title: "École", category: "school", status: "assumed", description: `${day.reasons.join(", ")} ; horaires non publiés sur MyGES.` }];
+      return hasCourses
+        ? []
+        : [{ ...base, id: `jour-${day.date}`, title: "École (horaires non publiés par MyGES)", category: "school", status: "assumed", description: [day.reasons.filter((r) => !/horaires non publi/.test(r)).join(", "), day.conflict].filter(Boolean).join(" · ") || undefined }];
+    case "vacation":
+      return [{ ...base, id: `jour-${day.date}`, title: day.label, category: "rest", status: "assumed", description: "Vacances scolaires : pas d'école ce jour." }];
     case "work": {
       const work = habitualSchedule(day.date).filter((e) => e.category === "work");
       if (work.length) return work;
       const configured = slots().find((s) => s.category === "work");
-      return [{ ...base, id: `jour-${day.date}`, title: configured?.title ?? "Travail", start: configured?.start, end: configured?.end, category: "work", status: "assumed", description: "Jour travaillé par défaut, non vérifié." }];
+      return [{ ...base, id: `jour-${day.date}`, title: configured?.title ?? "Travail", start: configured?.start, end: configured?.end, category: "work", status: "assumed", description: `${day.reasons.join(", ")} ; non vérifié.` }];
     }
     default:
       return [];

@@ -23,10 +23,21 @@ export const ConfirmationSchema = z
   .enum(["official", "press", "rumor", "unconfirmed"])
   .describe("official = communiqué officiel ; press = journaliste fiable ; rumor = rumeur ; unconfirmed = non confirmé");
 
+/**
+ * Niveau de fiabilité, plus fin que `confirmation` (qui reste accepté et affiché) :
+ * official = communiqué ou site officiel ; confirmed = confirmé par plusieurs sources indépendantes ;
+ * reliable-journalist = journaliste ou média fiable ; analysis = analyse ou opinion signée ;
+ * rumor = rumeur ; unconfirmed = non confirmé.
+ */
+export const ReliabilitySchema = z
+  .enum(["official", "confirmed", "reliable-journalist", "analysis", "rumor", "unconfirmed"])
+  .describe("official = communiqué officiel ; confirmed = confirmé par plusieurs sources indépendantes ; reliable-journalist = journaliste ou média fiable ; analysis = analyse ou opinion signée ; rumor = rumeur ; unconfirmed = non confirmé");
+
 export const SourceSchema = z.object({
   name: z.string().min(1).max(200),
   url: httpsUrl.optional(),
   kind: ConfirmationSchema.optional(),
+  reliability: ReliabilitySchema.optional(),
   publishedAt: isoDateTime.optional(),
   checkedAt: isoDateTime.optional(),
 });
@@ -42,6 +53,7 @@ export const ImageSchema = z.object({
     .enum(["photo", "illustration", "logo", "screenshot", "official"])
     .optional()
     .describe("photo = photo de l'événement ; illustration = montre le sujet, pas l'événement (affiché comme tel) ; logo ; screenshot = capture officielle ; official = visuel officiel d'un éditeur"),
+  focus: z.enum(["center", "face", "top", "bottom"]).optional().describe("Point d'intérêt pour le recadrage : face = portrait (visage dans le tiers haut)"),
 });
 
 /** Illustration à trouver automatiquement par le site (Wikipédia ou Commons), avec licence et auteur. */
@@ -69,11 +81,15 @@ export const ChartTypeSchema = z.enum([
 
 const scalar = z.union([z.string(), z.number(), z.null()]);
 
-export const ChartSchema = z.object({
+/** Point d'une série : x = catégorie ou date (« J1 », « 2026-12 »), y = valeur réelle (null = donnée manquante). */
+export const ChartPointSchema = z.object({ x: z.union([z.string().min(1).max(60), z.number()]), y: z.number().nullable() });
+
+const ChartObjectSchema = z.object({
   id,
   type: ChartTypeSchema,
   title: z.string().min(1).max(200),
   description: z.string().max(600).optional(),
+  period: z.string().max(80).optional().describe("Période couverte (ex. « saison 2026-2027 », « 1er au 20 décembre 2026 »)"),
   unit: z.string().max(30).optional().describe("Unité affichée (%, °C, M€, buts…)"),
   xKey: z.string().max(60).optional().describe("Clé de l'axe des catégories dans data (défaut : 'label')"),
   series: z
@@ -82,15 +98,103 @@ export const ChartSchema = z.object({
         key: z.string().min(1).max(60),
         label: z.string().min(1).max(120),
         color: z.string().max(30).optional(),
+        points: z
+          .array(ChartPointSchema)
+          .max(500)
+          .optional()
+          .describe("Autre écriture des données : points {x, y} de cette série. Si une série a des points, data est recalculé à partir des points."),
       }),
     )
     .max(12)
     .optional()
     .describe("Séries numériques à tracer. Défaut : une série 'value'."),
-  data: z.array(z.record(z.string(), scalar)).max(500).describe("Lignes de données réelles et sourcées"),
+  data: z.array(z.record(z.string(), scalar)).max(500).default([]).describe("Lignes de données réelles et sourcées (facultatif si les séries portent des points)"),
   max: z.number().optional().describe("Valeur maximale pour les indicateurs de progression"),
   source: SourceSchema.describe("Source obligatoire : jamais de données inventées"),
   asOf: z.string().max(40).describe("Date de référence des données"),
+  verifiedAt: isoDateTime.optional().describe("Heure de la dernière vérification réelle des données"),
+});
+
+type ChartObject = z.infer<typeof ChartObjectSchema>;
+
+/**
+ * Les séries écrites en points {x, y} sont converties en lignes `data` (format lu par le moteur de graphiques).
+ * Les points font foi : `data` est entièrement recalculé dès qu'une série en porte, ce qui rend la conversion
+ * idempotente et compatible avec les actualisations partielles (une série remplacée ne laisse pas de lignes périmées).
+ */
+export function chartRowsFromPoints(chart: ChartObject): ChartObject {
+  const withPoints = (chart.series ?? []).filter((s) => s.points && s.points.length);
+  if (!withPoints.length) return chart;
+  const xKey = chart.xKey || "label";
+  const rows = new Map<string, Record<string, string | number | null>>();
+  for (const s of withPoints) {
+    for (const p of s.points ?? []) {
+      const k = `${typeof p.x}:${p.x}`;
+      const row = rows.get(k) ?? { [xKey]: p.x };
+      row[s.key] = p.y;
+      rows.set(k, row);
+    }
+  }
+  return { ...chart, data: [...rows.values()].slice(0, 500) };
+}
+
+export const ChartSchema = ChartObjectSchema.transform(chartRowsFromPoints);
+
+/** Tableau de données (bloc `table`). Valeurs réelles et sourcées uniquement. */
+export const TableSchema = z.object({
+  id: id.optional(),
+  title: z.string().max(200).optional(),
+  caption: z.string().max(300).optional(),
+  columns: z.array(z.string().max(120)).min(1).max(12),
+  rows: z.array(z.array(scalar).max(12)).max(200),
+  source: SourceSchema.optional(),
+  asOf: z.string().max(40).optional().describe("Date de référence des données"),
+  verifiedAt: isoDateTime.optional(),
+});
+
+export const VideoPlatformSchema = z.enum(["youtube", "dailymotion", "vimeo", "twitch", "official-site", "other"]);
+
+/** Vidéo : uniquement un lien officiel (chaîne du club, de l'éditeur, du média). Jamais un flux non autorisé. */
+export const VideoSchema = z.object({
+  url: httpsUrl,
+  title: z.string().max(300),
+  provider: z.string().max(60).optional().describe("Ancien champ libre (ex. « YouTube »), toujours accepté"),
+  platform: VideoPlatformSchema.optional().describe("Plateforme d'hébergement"),
+  channel: z.string().max(120).optional().describe("Chaîne ou compte officiel qui publie la vidéo"),
+  official: z.boolean().optional().describe("true = publiée par l'ayant droit (club, éditeur, ligue, diffuseur)"),
+  duration: z
+    .string()
+    .regex(/^(?:(?:\d{1,2}:)?\d{1,2}:\d{2}|PT(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+S)?)$/, "Durée attendue : « 3:12 », « 1:02:45 » ou ISO 8601 « PT3M12S »")
+    .optional(),
+  publishedAt: isoDateTime.optional(),
+});
+
+/** Lien utile (page officielle, document, billetterie…). */
+export const LinkSchema = z.object({
+  label: z.string().min(1).max(120),
+  url: httpsUrl,
+  kind: z.enum(["official", "source", "document", "video", "ticket", "live", "other"]).optional(),
+});
+
+const actionHref = z.string().max(600).refine((v) => /^https:\/\//i.test(v) || /^\/(?!\/)/.test(v), "Lien attendu : https://… ou chemin interne commençant par /");
+
+/** Suggestion d'action concrète proposée au lecteur (jamais exécutée automatiquement). */
+export const ActionSchema = z.object({
+  id: id.optional(),
+  label: z.string().min(1).max(160),
+  href: actionHref.optional().describe("https://… ou chemin interne du site (/planning, /psg…)"),
+  kind: z.enum(["read", "watch", "open", "task", "reminder", "calendar", "check", "other"]).default("other"),
+  due: z.string().max(60).optional().describe("Échéance telle qu'elle est connue (« avant 18 h », « 2026-12-23 »)"),
+});
+
+/** Personne, équipe, entreprise, produit ou lieu cité : sert au moteur d'images et à la recherche. */
+export const EntitySchema = z.object({
+  name: z.string().min(1).max(200),
+  type: z.enum(["person", "team", "company", "organization", "product", "place", "event", "work", "other"]),
+  role: z.string().max(120).optional().describe("Rôle dans l'article (ex. « entraîneur », « éditeur »)"),
+  wikipedia: z.string().min(1).max(200).optional().describe("Article Wikipédia exact : « fr:Parc des Princes »"),
+  commons: z.string().min(1).max(250).optional().describe("Fichier Wikimedia Commons exact : « File:… »"),
+  wikidata: z.string().regex(/^Q\d+$/, "Identifiant Wikidata attendu : Q suivi de chiffres").optional(),
 });
 
 /* ---------- Blocs éditoriaux ---------- */
@@ -100,16 +204,19 @@ export const BlockSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("image"), image: ImageSchema }),
   z.object({ type: z.literal("gallery"), images: z.array(ImageSchema).min(1).max(24) }),
   z.object({ type: z.literal("chart"), chart: ChartSchema }),
-  z.object({
-    type: z.literal("table"),
-    caption: z.string().max(300).optional(),
-    columns: z.array(z.string().max(120)).min(1).max(12),
-    rows: z.array(z.array(scalar).max(12)).max(200),
-    source: SourceSchema.optional(),
-  }),
+  z.object({ type: z.literal("table"), ...TableSchema.shape }),
   z.object({ type: z.literal("quote"), text: z.string().min(1).max(2000), author: z.string().max(200), role: z.string().max(200).optional(), source: SourceSchema.optional() }),
-  z.object({ type: z.literal("stat"), label: z.string().max(200), value: z.string().max(60), unit: z.string().max(30).optional(), delta: z.string().max(60).optional(), source: SourceSchema.optional() }),
-  z.object({ type: z.literal("video"), url: httpsUrl, title: z.string().max(300), provider: z.string().max(60).optional() }),
+  z.object({
+    type: z.literal("stat"),
+    label: z.string().max(200),
+    value: z.string().max(60),
+    unit: z.string().max(30).optional(),
+    delta: z.string().max(60).optional(),
+    period: z.string().max(80).optional(),
+    source: SourceSchema.optional(),
+    verifiedAt: isoDateTime.optional(),
+  }),
+  z.object({ type: z.literal("video"), ...VideoSchema.shape }),
   z.object({ type: z.literal("alert"), level: z.enum(["info", "warning", "critical"]), title: z.string().max(200), text: z.string().max(2000).optional() }),
   z.object({
     type: z.literal("timeline"),
@@ -119,6 +226,14 @@ export const BlockSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("list"), ordered: z.boolean().optional(), items: z.array(z.string().max(1000)).min(1).max(60) }),
 ]);
 
+/** Partie d'un article détaillé : intertitre puis texte et/ou blocs. */
+export const ArticleSectionSchema = z.object({
+  id: id.optional(),
+  title: z.string().min(1).max(200),
+  text: text.optional().describe("Paragraphes séparés par une ligne vide. **gras** et [lien](https://…) acceptés."),
+  blocks: z.array(BlockSchema).max(40).optional(),
+});
+
 export const ArticleSchema = z.object({
   id,
   title: z.string().min(1).max(300),
@@ -127,19 +242,46 @@ export const ArticleSchema = z.object({
   importance: z.enum(["lead", "major", "standard", "brief"]).default("standard"),
   urgent: z.boolean().optional(),
   confirmation: ConfirmationSchema.optional(),
+  reliability: ReliabilitySchema.optional().describe("Niveau de fiabilité de l'information, plus fin que confirmation"),
   summary: z.string().min(1).max(1500),
   cover: ImageSchema.optional(),
   illustration: IllustrationSchema.optional().describe("Si aucune photo autorisée de l'événement : sujet à illustrer, résolu par le site avec licence et crédit"),
+  gallery: z.array(ImageSchema).max(24).optional().describe("Images supplémentaires sous licence (affichées en galerie plein écran sur la page de l'article)"),
+  subjects: z.array(z.string().min(1).max(120)).max(8).optional().describe("Sujets exacts à illustrer, du plus au moins central : noms complets de personnes, équipes, entreprises, produits, jeux, lieux (ex. « Ousmane Dembélé »)"),
   blocks: z.array(BlockSchema).max(80).default([]),
+  body: text.optional().describe("Article détaillé en texte continu (paragraphes séparés par une ligne vide), affiché avant les sections"),
+  sections: z.array(ArticleSectionSchema).max(20).optional().describe("Article détaillé découpé en parties avec intertitres"),
   context: text.optional(),
   consequences: text.optional(),
-  keyFigures: z.array(z.object({ label: z.string().max(200), value: z.string().max(60) })).max(12).optional(),
+  keyFigures: z
+    .array(z.object({ label: z.string().max(200), value: z.string().max(60), unit: z.string().max(30).optional(), source: SourceSchema.optional() }))
+    .max(12)
+    .optional(),
+  entities: z.array(EntitySchema).max(20).optional().describe("Personnes, équipes, entreprises, produits, lieux cités (moteur d'images, recherche)"),
+  links: z.array(LinkSchema).max(12).optional().describe("Liens utiles (pages officielles, documents)"),
+  actions: z.array(ActionSchema).max(6).optional().describe("Suggestions d'actions concrètes pour le lecteur"),
   tags: z.array(z.string().max(40)).max(12).optional(),
   related: z.array(id).max(8).optional().describe("Identifiants d'articles associés"),
   sources: z.array(SourceSchema).min(1).describe("Au moins une source consultable"),
   publishedAt: isoDateTime.optional(),
   checkedAt: isoDateTime.optional(),
 });
+
+/**
+ * Contenu détaillé d'un article sous forme de blocs, pour l'affichage : `body` (texte continu), puis les
+ * blocs historiques, puis chaque section (intertitre en gras, texte, blocs). Les anciens articles, sans
+ * body ni sections, renvoient exactement leurs `blocks`.
+ */
+export function articleContentBlocks(article: Pick<Article, "blocks" | "body" | "sections">): Block[] {
+  const out: Block[] = [];
+  if (article.body?.trim()) out.push({ type: "text", text: article.body });
+  out.push(...article.blocks);
+  for (const s of article.sections ?? []) {
+    out.push({ type: "text", text: s.text?.trim() ? `**${s.title}**\n\n${s.text}` : `**${s.title}**` });
+    out.push(...(s.blocks ?? []));
+  }
+  return out;
+}
 
 /* ---------- Rubriques ---------- */
 
@@ -512,6 +654,7 @@ export const BriefingSchema = z.object({
   motivation: z.object({ text: z.string().max(1000), tip: z.string().max(600).optional() }).optional(),
   anecdote: z.object({ id, title: z.string().max(200), text: z.string().max(2000), year: z.string().max(20).optional(), source: SourceSchema }).optional(),
   joke: z.object({ id, text: z.string().max(600) }).optional(),
+  actions: z.array(ActionSchema).max(12).optional().describe("Suggestions d'actions du jour (préparer un rendu, partir plus tôt…), jamais exécutées automatiquement"),
   freshness: z.partialRecord(z.enum(SECTION_KEYS), isoDateTime).default({}).describe("Dernière vérification réelle, par rubrique"),
   sources: z.array(SourceSchema).default([]),
 });
@@ -538,6 +681,12 @@ export type GameInfo = z.infer<typeof GameInfoSchema>;
 export type Gaming = z.infer<typeof GamingSchema>;
 export type InnovationRef = z.infer<typeof InnovationRefSchema>;
 export type Confirmation = z.infer<typeof ConfirmationSchema>;
+export type Reliability = z.infer<typeof ReliabilitySchema>;
+export type Table = z.infer<typeof TableSchema>;
+export type Video = z.infer<typeof VideoSchema>;
+export type Entity = z.infer<typeof EntitySchema>;
+export type Action = z.infer<typeof ActionSchema>;
+export type ArticleSection = z.infer<typeof ArticleSectionSchema>;
 
 /** Une mise à jour partielle : mêmes rubriques, toutes facultatives. */
 export const BriefingUpdateSchema = z

@@ -21,6 +21,34 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/** Rubriques (et sous-listes) dont l'absence dans une republication ferait disparaître du contenu publié. */
+const GUARDED_LISTS = ["schedule", "importantEmails", "courseSummaries", "darsInnovations", "lastSunInnovations"] as const;
+const GUARDED_GROUPS = ["news", "technology", "psg", "football", "gaming", "gameDevelopment"] as const;
+
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const nonEmpty = (v: unknown) => (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null);
+
+/**
+ * Une republication complète remplace le fichier du jour. Si elle omet une rubrique (clé absente) qui contient
+ * du contenu dans l'édition publiée, c'est presque toujours une mise à jour partielle envoyée au mauvais endroit :
+ * elle effacerait l'édition. On la refuse ; pour vider volontairement une rubrique, il suffit de l'envoyer vide.
+ */
+export function droppedSections(previous: unknown, input: unknown): string[] {
+  if (!isRecord(previous) || !isRecord(input)) return [];
+  const dropped: string[] = [];
+  for (const key of GUARDED_LISTS) if (nonEmpty(previous[key]) && !(key in input)) dropped.push(key);
+  for (const key of GUARDED_GROUPS) {
+    const before = previous[key];
+    if (!isRecord(before)) continue;
+    const after = input[key];
+    for (const [sub, value] of Object.entries(before)) {
+      if (!nonEmpty(value)) continue;
+      if (!isRecord(after) || !(sub in after)) dropped.push(`${key}.${sub}`);
+    }
+  }
+  return dropped;
+}
+
 /** Publication complète. Idempotente : republier le même contenu ne crée aucune nouvelle version. */
 export async function publishBriefing(input: unknown, actor: string): Promise<PublishResult> {
   const checked = validateBriefing(input);
@@ -33,6 +61,17 @@ export async function publishBriefing(input: unknown, actor: string): Promise<Pu
     const previous = parseJson(existing);
     if (previous.ok && canonical(previous.data) === canonical(input)) {
       return { ok: true, status: "unchanged", date: briefing.date, updatedAt: briefing.updatedAt, file };
+    }
+    const dropped = previous.ok && validateBriefing(previous.data).ok ? droppedSections(previous.data, input) : [];
+    if (dropped.length) {
+      return {
+        ok: false,
+        status: "invalid",
+        errors: [
+          `Republication incomplète refusée : ${dropped.join(", ")} ${dropped.length > 1 ? "contiennent" : "contient"} du contenu dans l'édition publiée mais ${dropped.length > 1 ? "sont absentes" : "est absente"} du nouveau fichier.`,
+          "Pour modifier une seule rubrique, publie une actualisation partielle (PATCH /api/v1/briefings/AAAA-MM-JJ ou data/updates/). Pour vider volontairement une rubrique, envoie-la vide ([]).",
+        ],
+      };
     }
   }
   await store.writeBriefing(briefing.date, `${JSON.stringify(input, null, 2)}\n`, `briefing(${briefing.date}): ${existing === null ? "publication" : "mise à jour"} via ${actor}`);

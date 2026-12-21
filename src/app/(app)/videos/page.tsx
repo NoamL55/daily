@@ -73,7 +73,7 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
         Les matchs en direct ne sont pas intégrables : ils restent chez les diffuseurs officiels.
       </p>
 
-      <nav aria-label="Chaînes officielles" className="scroll-x no-scrollbar -mx-4 mb-3 flex gap-2 px-4 py-1 md:mx-0 md:px-0">
+      <nav aria-label="Chaînes officielles" className="scroll-x no-scrollbar -mx-3 mb-3 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
         <Pill to={href(state, { chaine: undefined })} active={!channel}>Toutes</Pill>
         {OFFICIAL_CHANNELS.map((c) => (
           <Pill key={c.key} to={href(state, { chaine: c.key })} active={channel?.key === c.key}>{c.label}</Pill>

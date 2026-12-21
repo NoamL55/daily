@@ -1,7 +1,7 @@
 import "server-only";
 import { allArticles, listEditions, loadBriefing, type ArticleSection } from "./briefings";
 import { withEdition, type Tone } from "./nav";
-import type { Article, Block, Briefing } from "./schema/briefing";
+import { articleContentBlocks, type Article, type Block, type Briefing } from "./schema/briefing";
 import { DATE_RE, getStore } from "./store";
 
 /* ---------- Rubriques interrogeables ---------- */
@@ -216,7 +216,7 @@ function entry(section: SearchSection, title: string, summary: string, body: str
 function articleEntry(article: Article, section: ArticleSection, date: string): Entry {
   const summary = join([article.subtitle, article.summary, article.tags?.join(", ")]);
   const body = join([
-    ...article.blocks.map(blockText),
+    ...articleContentBlocks(article).map(blockText),
     article.context,
     article.consequences,
     article.category,

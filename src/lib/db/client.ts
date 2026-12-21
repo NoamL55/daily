@@ -193,6 +193,32 @@ export const MIGRATIONS: string[] = [
     edition_date TEXT NOT NULL,
     PRIMARY KEY (project, item_id)
   )`,
+  // Tentatives auprès des services externes (Réglages › Intégrations). Aucun secret ni donnée personnelle.
+  `CREATE TABLE IF NOT EXISTS service_runs (
+    id BIGSERIAL PRIMARY KEY,
+    service TEXT NOT NULL,
+    ok BOOLEAN NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    error TEXT,
+    detail TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS service_runs_service_at ON service_runs (service, at DESC)`,
+  // Moteur d'images (docs/DAILY-IMAGE-ENGINE.md) : résolutions réussies, partagées entre instances.
+  `CREATE TABLE IF NOT EXISTS media_cache (key TEXT PRIMARY KEY, value JSONB NOT NULL, fetched_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  // Image choisie pour chaque article d'une édition : stabilité et anti-répétition sur 30 jours.
+  `CREATE TABLE IF NOT EXISTS media_usage (
+    edition TEXT NOT NULL,
+    section TEXT NOT NULL,
+    article_id TEXT NOT NULL,
+    media_key TEXT NOT NULL,
+    url TEXT NOT NULL,
+    signature TEXT NOT NULL,
+    tier TEXT NOT NULL,
+    image JSONB NOT NULL,
+    chosen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (edition, section, article_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS media_usage_edition_key ON media_usage (edition, media_key)`,
 ];
 
 async function migrate(d: Db) {

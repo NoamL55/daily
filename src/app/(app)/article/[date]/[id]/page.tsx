@@ -7,12 +7,14 @@ import { ArticleCard, SECTION_META, articleHref, readingMinutes } from "@/compon
 import { GameFacts, TrailerEmbed } from "@/components/sections/Gaming";
 import { Card, Chip } from "@/components/ui/Card";
 import { FavoriteButton } from "@/components/ui/FavoriteButton";
+import { Gallery } from "@/components/ui/Gallery";
 import { ConfirmationBadge } from "@/components/ui/Meta";
 import { Photo } from "@/components/ui/Photo";
 import { allArticles, loadBriefing } from "@/lib/briefings";
 import { enrichBriefing } from "@/lib/enrich";
+import { licenseUrl } from "@/lib/media/keys";
 import { withEdition } from "@/lib/nav";
-import type { ImageRef } from "@/lib/schema/briefing";
+import { articleContentBlocks, type ImageRef } from "@/lib/schema/briefing";
 import { formatDateTime, formatLongDate, todayParis } from "@/lib/time";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -36,7 +38,13 @@ function CoverCaption({ image }: { image: ImageRef }) {
     <figcaption className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-3 text-[12.5px] text-fg3 md:px-7">
       {image.caption ? <span className="w-full text-[13.5px] text-fg2 md:w-auto md:flex-1">{image.caption}</span> : null}
       {image.credit ? <span>Crédit : {image.credit}</span> : null}
-      {image.license ? <span>Licence : {image.license}</span> : null}
+      {image.license ? (
+        licenseUrl(image.license) ? (
+          <a href={licenseUrl(image.license)!} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Licence : {image.license}</a>
+        ) : (
+          <span>Licence : {image.license}</span>
+        )
+      ) : null}
       {image.source ? (
         sourceIsLink ? (
           <a href={image.source} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">Source de l&apos;image<ExternalLink size={11} aria-hidden /></a>
@@ -91,6 +99,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ date: 
   const game = section === "jeux" ? (briefing.gaming.articles.find((item) => item.id === article.id)?.game ?? null) : null;
 
   const keyFigures = article.keyFigures ?? [];
+  // Anciennes éditions : le champ gallery peut être absent.
+  const gallery = article.gallery ?? [];
+  const contentBlocks = articleContentBlocks(article);
   const tags = article.tags ?? [];
   const favorite = { id: article.id, date, title: article.title, section: meta.label, href: articleHref(date, article.id), summary: article.summary, image: article.cover?.url };
 
@@ -121,7 +132,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ date: 
           {article.cover ? (
             <figure>
               <div className="relative flex min-h-[460px] md:min-h-[600px]">
-                <Photo image={article.cover} credit={false} priority className="!absolute inset-0 size-full" />
+                <Photo image={article.cover} credit={false} priority hoverZoom={false} sizes="100vw" className="!absolute inset-0 size-full" />
                 <div className="photo-scrim absolute inset-0" aria-hidden />
                 <div className="on-photo relative mt-auto w-full p-5 md:p-8">{heading}</div>
               </div>
@@ -151,7 +162,34 @@ export default async function ArticlePage({ params }: { params: Promise<{ date: 
 
               {game?.trailer ? <TrailerEmbed trailer={game.trailer} /> : null}
 
-              {article.blocks.length ? <Blocks blocks={article.blocks} /> : null}
+              {gallery.length ? <Gallery images={article.cover ? [article.cover, ...gallery] : gallery} label="Images de l'article" /> : null}
+
+              {contentBlocks.length ? <Blocks blocks={contentBlocks} /> : null}
+
+              {article.actions?.length ? (
+                <section aria-labelledby="article-actions" className="border-t border-line pt-6">
+                  <h2 id="article-actions" className="title mb-3 text-[22px]">À faire</h2>
+                  <ul className="space-y-2">
+                    {article.actions.map((a, i) => (
+                      <li key={a.id ?? i} className="flex flex-wrap items-baseline gap-x-2">
+                        {a.href ? (a.href.startsWith("/") ? <Link href={a.href} className="font-medium underline underline-offset-4">{a.label}</Link> : <a href={a.href} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">{a.label}</a>) : <span className="font-medium">{a.label}</span>}
+                        {a.due ? <span className="text-[13px] text-fg3">· {a.due}</span> : null}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              {article.links?.length ? (
+                <section aria-labelledby="article-liens" className="border-t border-line pt-6">
+                  <h2 id="article-liens" className="title mb-3 text-[22px]">Liens utiles</h2>
+                  <ul className="space-y-2">
+                    {article.links.map((l) => (
+                      <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium underline underline-offset-4">{l.label}<ExternalLink size={13} aria-hidden /></a></li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
 
               {article.context ? (
                 <section aria-labelledby="article-contexte" className="border-t border-line pt-6">

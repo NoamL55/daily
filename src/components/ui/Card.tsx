@@ -32,7 +32,7 @@ export function CardHeader({ icon, title, href, meta, children }: { icon?: React
   return (
     <header className="flex items-center justify-between gap-3 px-5 pt-4">
       <h2 className="min-w-0">{href ? <Link href={href} className="pressable block rounded-lg">{heading}</Link> : heading}</h2>
-      <div className="flex flex-none items-center gap-2 text-[12.5px] text-fg3">{meta}{children}</div>
+      <div className="flex min-w-0 max-w-[62%] items-center justify-end gap-2 text-[12.5px] text-fg3">{meta}{children}</div>
     </header>
   );
 }

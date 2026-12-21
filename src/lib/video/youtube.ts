@@ -1,4 +1,5 @@
 import "server-only";
+import { recordRun } from "@/lib/service-runs";
 import type { Match } from "@/lib/football/types";
 
 /**
@@ -112,8 +113,10 @@ async function channelVideos(channel: (typeof OFFICIAL_CHANNELS)[number]): Promi
     const text = await res.text();
     const videos = parseFeed(text.slice(0, MAX_BYTES), channel);
     cache.set(channel.id, { at: Date.now(), videos });
+    void recordRun("youtube", true);
     return videos;
-  } catch {
+  } catch (error) {
+    void recordRun("youtube", false, { error });
     // Flux indisponible : on garde l'ancienne liste si elle existe, sinon rien (jamais d'invention).
     return hit?.videos ?? [];
   }

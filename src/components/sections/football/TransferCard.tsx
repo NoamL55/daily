@@ -51,7 +51,7 @@ function Direction({ transfer }: { transfer: Transfer }) {
   const incoming = transfer.direction === "in";
   const Icon = incoming ? ArrowDownLeft : ArrowUpRight;
   return (
-    <span className="inline-flex min-w-0 items-center gap-1 text-[13px] text-fg2">
+    <span className="flex w-full min-w-0 max-w-full items-center gap-1 text-[13px] text-fg2">
       <Icon size={14} className="flex-none" style={{ color: incoming ? "var(--ok)" : "var(--warn)" }} aria-hidden />
       <span className="truncate">{incoming ? "Arrivée" : "Départ"}{transfer.club ? (incoming ? ` · en provenance de ${transfer.club}` : ` · vers ${transfer.club}`) : " · club non précisé"}</span>
     </span>

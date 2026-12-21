@@ -128,7 +128,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
             </div>
           ) : null}
 
-          <nav aria-label="Rubriques du match" className="scroll-x no-scrollbar -mx-4 my-5 flex gap-2 px-4 py-1 md:mx-0 md:px-0">
+          <nav aria-label="Rubriques du match" className="scroll-x no-scrollbar -mx-3 my-5 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
             {TABS.map((t) => {
               const active = t.key === tab;
               return (

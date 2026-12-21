@@ -117,6 +117,37 @@ export function toScheduleEvents(entries: AgendaEntry[], date: string): Schedule
     });
 }
 
+/**
+ * Toutes les entrées d'un jour au format de la frise du planning, y compris celles sans horaire
+ * (journée entière, échéance, journée par défaut) : le planning montre exactement ce que montre l'agenda.
+ */
+export function entriesToSchedule(entries: AgendaEntry[], date: string): ScheduleEvent[] {
+  return entries
+    .filter((e) => entryOnDay(e, date))
+    .map((e) => {
+      const timedToday = Boolean(e.start) && !e.allDay && parisDate(e.start!) === date;
+      const endToday = timedToday && e.end && parisDate(e.end) === date ? parisHHMM(e.end) : undefined;
+      const place = [e.location, e.campus].filter(Boolean).join(", ");
+      const details = [
+        !e.start && e.due ? `Échéance à ${parisHHMM(e.due)}` : "",
+        e.teacher ? `Intervenant : ${e.teacher}` : "",
+        e.status === "changed" && e.changes?.length ? `Modifié : ${e.changes.map(describeChange).join(" ; ")}` : "",
+        ...(e.notes ?? []),
+      ].filter(Boolean).join(" · ");
+      return {
+        id: e.key.replace(/[^a-z0-9._-]/gi, "-").replace(/^[^a-z0-9]+/i, "x").slice(0, 120),
+        start: timedToday ? parisHHMM(e.start!) : undefined,
+        end: endToday,
+        title: e.title.slice(0, 200),
+        location: place ? place.slice(0, 200) : undefined,
+        category: e.scheduleCategory ?? CATEGORY_TO_SCHEDULE[e.category],
+        priority: e.priority === "high" || e.priority === "urgent" ? "high" : undefined,
+        description: details ? details.slice(0, 1000) : undefined,
+        status: e.status === "cancelled" ? "cancelled" : (e.confirmation ?? "confirmed"),
+      } satisfies ScheduleEvent;
+    });
+}
+
 function formatChangeValue(field: string, v: string | null): string {
   if (v === null || v === "") return "non renseigné";
   if (/horaire/.test(field) && !Number.isNaN(Date.parse(v)) && v.includes("T")) {
@@ -143,3 +174,30 @@ export type AgendaViewId = (typeof AGENDA_VIEWS)[number]["id"] | "jour";
 
 export const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export const WEEKDAYS_SHORT = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+
+/** Libellé de la source d'une entrée (affiché sur sa carte). */
+export const SOURCE_LABEL: Record<AgendaEntry["source"], string> = {
+  myges: "MyGES",
+  manual: "DAILY",
+  briefing: "Briefing",
+  default: "Journée par défaut",
+  football: "Fournisseur sportif",
+};
+
+/**
+ * Lien « Ajouter un devoir » depuis un cours MyGES : matière, intervenant et, si l'agenda chargé le connaît,
+ * échéance au début du prochain cours de la même matière. Rien n'est inventé : sans prochain cours connu, pas d'échéance.
+ */
+export function homeworkHref(entry: AgendaEntry, entries: AgendaEntry[]): string | null {
+  if (entry.source !== "myges" || !entry.start) return null;
+  const subject = entry.subject ?? entry.title;
+  const key = subject.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const next = entries
+    .filter((e) => e.source === "myges" && e.status !== "cancelled" && e.start && Date.parse(e.start) > Date.parse(entry.start!))
+    .filter((e) => (e.subject ?? e.title).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() === key)
+    .sort((a, b) => Date.parse(a.start!) - Date.parse(b.start!))[0];
+  const params = new URLSearchParams({ devoir: "1", matiere: subject.slice(0, 120) });
+  if (entry.teacher) params.set("prof", entry.teacher.slice(0, 120));
+  if (next?.start) params.set("echeance", isoToLocalInput(next.start));
+  return `/taches?${params.toString()}`;
+}

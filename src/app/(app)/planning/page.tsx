@@ -1,57 +1,41 @@
 import Link from "next/link";
 import { CalendarDays, CalendarRange, CalendarX2, Info, ListChecks } from "lucide-react";
 import { MygesSyncWatcher } from "@/components/sections/agenda/MygesSyncWatcher";
-import { parisInstant, toScheduleEvents } from "@/components/sections/agenda/shared";
+import { entriesToSchedule } from "@/components/sections/agenda/shared";
 import { ScheduleTimeline } from "@/components/sections/Schedule";
 import { Card, CardHeader, Chip, Empty, PageTitle, Stat } from "@/components/ui/Card";
-import { FreshnessChip } from "@/components/ui/Meta";
-import { loadBriefing } from "@/lib/briefings";
+import { DataStateBadge } from "@/components/ui/DataStateBadge";
+import { briefingSectionState } from "@/lib/data-state";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import { CATEGORY_META, STATUS_LABEL, eventDuration, sortEvents } from "@/lib/schedule";
-import { defaultDaySchedule, mergeDayDefaults } from "@/lib/habitual";
 import type { DayType } from "@/lib/planner/daytype";
-import { loadDayTypes } from "@/lib/planner/days";
-import { loadAgenda, type AgendaLoad } from "@/lib/planner/load";
+import { loadDays, type DayPlan } from "@/lib/planner/day";
 import type { ScheduleEvent } from "@/lib/schema/briefing";
 import { addDays, formatDuration, formatLongDate, formatTime, weekdayOf } from "@/lib/time";
 
 export const metadata = { title: "Planning" };
 
-type DayView = { date: string; events: ScheduleEvent[]; origin: "agenda" | "edition" | "habitual"; hasEdition: boolean; day?: DayType };
+type DayView = { date: string; events: ScheduleEvent[]; origin: DayPlan["origin"]; hasEdition: boolean; day?: DayType };
 
-/** Planning d'un jour de la semaine : celui de son édition si elle existe, sinon le planning habituel (non confirmé). */
-async function loadDay(date: string, editions: string[], day: DayType | undefined): Promise<DayView> {
-  let hasEdition = false;
-  if (editions.includes(date)) {
-    try {
-      const outcome = await loadBriefing(date);
-      if (outcome?.ok && outcome.value.briefing.status !== "draft") {
-        hasEdition = true;
-        const schedule = outcome.value.briefing.schedule;
-        if (schedule.length) return { date, events: sortEvents(mergeDayDefaults(schedule, day ? defaultDaySchedule(day) : [])), origin: "edition", hasEdition, day };
-      }
-    } catch {
-      // Stockage indisponible pour ce jour : on retombe sur le planning habituel, marqué non confirmé.
-    }
-  }
-  return { date, events: sortEvents(day ? defaultDaySchedule(day) : []), origin: "habitual", hasEdition, day };
-}
+/** Frise d'un jour : exactement les entrées de la source commune (loadDays), converties au format du planning. */
+const toView = (plan: DayPlan): DayView => ({ date: plan.date, events: sortEvents(entriesToSchedule(plan.entries, plan.date)), origin: plan.origin, hasEdition: plan.hasEdition, day: plan.day });
 
 const DAY_STYLE: Record<DayType["kind"], { label: string; color: string }> = {
   holiday: { label: "Férié", color: "#e8b84a" },
   leave: { label: "Congé", color: "#2fd08f" },
   school: { label: "École", color: "#a56bff" },
   work: { label: "Travail", color: "#4c8dff" },
+  vacation: { label: "Vacances scolaires", color: "#e8b84a" },
   rest: { label: "Repos", color: "#94a3b8" },
 };
 
-/** Type de la journée selon la règle du planning (férié, congé, école, travail, repos). */
+/** Type de la journée selon la règle du planning (férié, congé, école, travail, vacances, repos). */
 function DayBadge({ day }: { day: DayType }) {
   const style = DAY_STYLE[day.kind];
   return (
     <Chip color={style.color} title={[day.label, ...day.reasons, day.conflict].filter(Boolean).join(" · ")}>
-      {day.kind === "holiday" || day.kind === "leave" ? day.label : style.label}
+      {day.kind === "holiday" || day.kind === "leave" || day.kind === "vacation" ? day.label : style.label}{day.presumed && day.kind === "school" ? " (présumée)" : ""}
       {day.conflict ? " ⚠" : ""}
     </Chip>
   );
@@ -68,32 +52,15 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
 
   const monday = addDays(date, -((weekdayOf(date) + 6) % 7));
   const weekDates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  // Agenda (cours MyGES + éléments manuels) quand la base est prête ; sinon briefing, puis planning habituel.
-  const agenda: AgendaLoad = await loadAgenda(parisInstant(monday), parisInstant(addDays(monday, 7)));
-  const agendaDay = (d: string) => (agenda.databaseReady && !agenda.error ? sortEvents(toScheduleEvents(agenda.entries, d)) : []);
-  // Règle du planning : férié, puis congé, puis école (MyGES ou calendrier d'alternance), puis travail, sinon repos.
-  const dayTypes = await loadDayTypes(monday, addDays(monday, 6));
-  const withDefaults = (d: string, events: ScheduleEvent[]) => {
-    const day = dayTypes.get(d);
-    const hasCourses = agenda.entries.some((e) => e.source === "myges" && e.start && e.start.slice(0, 10) === d && e.status !== "cancelled");
-    return day ? sortEvents(mergeDayDefaults(events, defaultDaySchedule(day, hasCourses))) : events;
-  };
-
-  const dayAgenda = agendaDay(date);
-  const fromAgenda = dayAgenda.length > 0;
-  const fromBriefing = !fromAgenda && Boolean(briefing && briefing.schedule.length);
-  const events = withDefaults(date, fromAgenda ? dayAgenda : fromBriefing && briefing ? briefing.schedule : []);
-  const today = dayTypes.get(date);
+  // Source commune (cours MyGES, planificateur, briefing, journée par défaut) : la même que l'agenda.
+  const agenda = await loadDays(monday, addDays(monday, 6));
+  const week = agenda.days.map(toView);
+  const current = week.find((d) => d.date === date)!;
+  const events = current.events;
+  const today = current.day;
+  const fromAgenda = current.origin === "agenda";
+  const fromBriefing = current.origin === "edition";
   const confirmedSource = fromAgenda || fromBriefing;
-
-  const week = await Promise.all(
-    weekDates.map((d) => {
-      if (d === date) return Promise.resolve<DayView>({ date: d, events, origin: fromAgenda ? "agenda" : fromBriefing ? "edition" : "habitual", hasEdition: Boolean(briefing), day: today });
-      const fromDb = agendaDay(d);
-      if (fromDb.length) return Promise.resolve<DayView>({ date: d, events: withDefaults(d, fromDb), origin: "agenda", hasEdition: edition.editions.includes(d), day: dayTypes.get(d) });
-      return loadDay(d, edition.editions, dayTypes.get(d));
-    }),
-  );
   const mygesSync = agenda.myges?.lastSyncAt ?? null;
 
   const active = events.filter((e) => e.status !== "cancelled");
@@ -107,7 +74,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
     <div data-tone="planning">
       <PageTitle title="Planning" subtitle={`Journée du ${formatLongDate(date)}`} tone="planning">
         {!isToday ? <Chip color="var(--warn)">{archiveDate ? "Édition archivée" : "Dernière édition disponible"}</Chip> : null}
-        {fromAgenda ? <Chip color="var(--ok)">{mygesSync ? `MyGES, synchronisé à ${formatTime(mygesSync)}` : "Agenda DAILY"}</Chip> : <FreshnessChip checkedAt={briefing?.freshness.schedule} />}
+        {fromAgenda ? <Chip color="var(--ok)">{mygesSync ? `MyGES, synchronisé à ${formatTime(mygesSync)}` : "Agenda DAILY"}</Chip> : <DataStateBadge {...briefingSectionState(briefing, "schedule", { present: Boolean(briefing?.schedule.length) })} />}
         <Link href="/agenda" className="pressable inline-flex items-center gap-1.5 rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold"><CalendarRange size={14} aria-hidden />Agenda</Link>
         <Link href="/taches" className="pressable inline-flex items-center gap-1.5 rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold"><ListChecks size={14} aria-hidden />Tâches</Link>
       </PageTitle>
@@ -117,7 +84,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
           <DayBadge day={today} />
           <span className="text-fg2">{today.reasons.join(" · ")}</span>
           {today.conflict ? <span className="w-full text-warn">{today.conflict}</span> : null}
-          <Link href="/taches" className="ml-auto text-[12.5px] font-semibold underline underline-offset-2">Poser un congé ou une période d&apos;école</Link>
+          <Link href="/taches" className="ml-auto text-[12.5px] font-semibold underline underline-offset-2">Poser un congé, une période d&apos;école ou de travail, des vacances</Link>
         </div>
       ) : null}
 
@@ -222,7 +189,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
               );
             })}
           </ol>
-          <p className="px-5 pb-4 text-[12.5px] text-fg3">Chaque jour vient de l&apos;agenda (cours MyGES et éléments manuels) s&apos;il contient des événements, sinon du briefing publié, sinon du planning habituel, jamais présenté comme confirmé.</p>
+          <p className="px-5 pb-4 text-[12.5px] text-fg3">Même source que l&apos;agenda : cours MyGES, éléments manuels et créneaux du briefing, sans doublon, complétés par la journée par défaut (férié, congé, école, travail, vacances) qui n&apos;est jamais présentée comme confirmée.</p>
         </Card>
       </div>
     </div>

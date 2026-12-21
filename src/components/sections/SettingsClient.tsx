@@ -121,6 +121,10 @@ export function SettingsClient({ info }: { info: SettingsInfo }) {
               <span className="inline-flex items-center gap-2"><GraduationCap size={16} className="text-fg3" aria-hidden />MyGES : cours, notes et absences</span>
               <ChevronRight size={17} className="flex-none text-fg3" aria-hidden />
             </Link>
+            <Link href="/reglages/integrations" className="pressable hover-fill well mt-2 flex items-center justify-between gap-3 px-4 py-3.5 text-[15px] font-medium">
+              <span className="inline-flex items-center gap-2"><Plug size={16} className="text-fg3" aria-hidden />État des services : diagnostic et synchronisation</span>
+              <ChevronRight size={17} className="flex-none text-fg3" aria-hidden />
+            </Link>
           </div>
         </Card>
 

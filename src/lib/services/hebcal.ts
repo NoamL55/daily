@@ -1,4 +1,5 @@
 import "server-only";
+import { recordRun } from "@/lib/service-runs";
 
 export type LiveShabbat = { parasha: string | null; candleLighting: string | null; havdalah: string | null; convention: string; fetchedAt: string; sourceUrl: string };
 
@@ -13,7 +14,10 @@ export async function getLiveShabbat(): Promise<LiveShabbat | null> {
   const url = `https://www.hebcal.com/shabbat?cfg=json&geonameid=${PARIS_GEONAME}&b=18&M=on&lg=fr&leyning=off`;
   try {
     const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
-    if (!res.ok) return cache?.value ?? null;
+    if (!res.ok) {
+      void recordRun("hebcal", false, { error: `Hebcal a répondu ${res.status}` });
+      return cache?.value ?? null;
+    }
     const body = (await res.json()) as { items?: Array<{ category: string; title: string; date: string; hebrew?: string }> };
     const items = body.items ?? [];
     const candles = items.find((i) => i.category === "candles");
@@ -28,8 +32,10 @@ export async function getLiveShabbat(): Promise<LiveShabbat | null> {
       sourceUrl: "https://www.hebcal.com/shabbat?geonameid=2988507",
     };
     cache = { at: Date.now(), value };
+    void recordRun("hebcal", true);
     return value;
-  } catch {
+  } catch (error) {
+    void recordRun("hebcal", false, { error });
     return cache?.value ?? null;
   }
 }

@@ -1,7 +1,9 @@
-import { CircleCheck, CircleHelp, ExternalLink, Map as MapIcon, OctagonAlert, Route, Shuffle, TrainFront, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleHelp, ExternalLink, House, Map as MapIcon, OctagonAlert, Route, Shuffle, TrainFront, TriangleAlert } from "lucide-react";
+import { CommuteBoard } from "@/components/sections/Commute";
 import { Line8Map, TRANSPORT_STATUS, effectiveStatus } from "@/components/sections/Line8";
 import { Card, CardHeader, Chip, Empty, PageTitle } from "@/components/ui/Card";
 import { FreshnessChip, SourceList } from "@/components/ui/Meta";
+import { loadCommute } from "@/lib/commute-load";
 import { LINE8_COLOR, tripConfig } from "@/lib/line8";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import type { Transport } from "@/lib/schema/briefing";
@@ -42,7 +44,7 @@ function OfficialLinks() {
 
 export default async function Page({ searchParams }: { searchParams: PageSearch }) {
   const TRIP = tripConfig();
-  const { briefing, archiveDate } = await pageEdition(searchParams);
+  const [{ briefing, archiveDate }, commute] = await Promise.all([pageEdition(searchParams), loadCommute()]);
   const transport = briefing?.transport ?? null;
   const statusKey = effectiveStatus(transport);
   const status = TRANSPORT_STATUS[statusKey];
@@ -75,6 +77,13 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
       </PageTitle>
 
       <div className="grid gap-3 xl:grid-cols-12">
+        <Card tone="transport" className="xl:col-span-12" index={0} label="Mon trajet aujourd'hui">
+          <CardHeader icon={<House size={17} />} title="Mon trajet aujourd'hui" meta={<span>{commute.day.label}</span>} />
+          <div className="p-5 pt-3">
+            {/* Le briefing ne précise pas le sens d'une perturbation : son impact vaut pour l'aller comme pour le retour. */}
+            <CommuteBoard initial={commute} impacts={{ aller: { label: impact.title, color: impact.color }, retour: { label: impact.title, color: impact.color } }} />
+          </div>
+        </Card>
         <Card tone="transport" tinted className="xl:col-span-7" index={0} label="État de la ligne 8">
           <div className="p-5 md:p-6">
             <div className="flex items-center gap-3">

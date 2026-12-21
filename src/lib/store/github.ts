@@ -1,3 +1,4 @@
+import { recordRun } from "@/lib/service-runs";
 import { DATE_RE, PROJECT_RE, UPDATE_NAME_RE, StoreError, type BriefingStore, type FileIndex, type VersionInfo } from "./types";
 
 type TreeEntry = { path: string; sha: string; type: string };
@@ -33,8 +34,13 @@ export class GithubStore implements BriefingStore {
     try {
       res = await fetch(`https://api.github.com/repos/${this.repo}${pathname}`, { ...init, headers, cache: "no-store", signal: AbortSignal.timeout(12_000) });
     } catch {
+      void recordRun("github", false, { error: "GitHub est injoignable" });
       throw new StoreError("GitHub est injoignable", "unavailable");
     }
+    // Journal des intégrations : statut et quota restant de l'API (jamais le jeton ni le chemin lu).
+    const quota = res.headers.get("x-ratelimit-remaining");
+    const healthy = res.ok || res.status === 304 || res.status === 404 || res.status === 409;
+    void recordRun("github", healthy, { error: healthy ? undefined : `GitHub a répondu ${res.status}`, detail: quota !== null && /^\d+$/.test(quota) ? `Quota API restant : ${quota}` : undefined });
     if ((res.status === 403 || res.status === 429) && res.headers.get("x-ratelimit-remaining") === "0") {
       throw new StoreError("Quota de l'API GitHub atteint, réessayer dans quelques minutes", "unavailable");
     }

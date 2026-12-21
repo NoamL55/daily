@@ -1,4 +1,5 @@
 import "server-only";
+import { recordRun } from "@/lib/service-runs";
 
 export type WeatherCondition = "clear" | "partly" | "cloudy" | "fog" | "rain" | "snow" | "storm";
 
@@ -57,7 +58,10 @@ export async function getWeather(): Promise<Weather | null> {
     "&timezone=Europe%2FParis&forecast_days=7";
   try {
     const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
-    if (!res.ok) return cache?.key === key ? cache.value : null;
+    if (!res.ok) {
+      void recordRun("weather", false, { error: `Open-Meteo a répondu ${res.status}` });
+      return cache?.key === key ? cache.value : null;
+    }
     const api = (await res.json()) as Api;
     const num = (v: unknown) => (typeof v === "number" ? v : Number(v));
     const nowKey = String(api.current.time).slice(0, 13);
@@ -116,8 +120,10 @@ export async function getWeather(): Promise<Weather | null> {
       daily,
     };
     cache = { key, at: Date.now(), value };
+    void recordRun("weather", true);
     return value;
-  } catch {
+  } catch (error) {
+    void recordRun("weather", false, { error: error instanceof Error && error.name === "TimeoutError" ? "Open-Meteo ne répond pas (délai dépassé)" : error });
     return cache?.key === key ? cache.value : null;
   }
 }

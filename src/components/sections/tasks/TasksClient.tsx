@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Columns3, List, Plus, Repeat } from "lucide-react";
 import { Chip, Empty } from "@/components/ui/Card";
 import { useNow } from "@/components/ui/Live";
@@ -9,8 +10,11 @@ import { PLANNER_CATEGORIES, type PlannerItem } from "@/lib/planner/schema";
 import { addDays, formatDateTime, formatDuration } from "@/lib/time";
 import { MONTHS, WEEKDAYS_SHORT, daysBetween, mondayOf, parisDate } from "../agenda/shared";
 import { apiErrorMessage } from "../agenda/MygesBanner";
-import { CATEGORY_COLOR, CATEGORY_LABEL, KANBAN_COLUMNS, KIND_LABEL, PRIORITY_COLOR, PRIORITY_LABEL, STATUS_LABEL, sortKey, type EditableKind } from "./labels";
-import { TaskSheet, type SaveResult, type TaskPayload } from "./TaskSheet";
+import { CATEGORY_COLOR, CATEGORY_LABEL, KIND_LABEL, PRIORITY_COLOR, PRIORITY_LABEL, sortKey, type EditableKind } from "./labels";
+import { KanbanBoard } from "./Kanban";
+import { HOMEWORK_PARAMS, homeworkDraft } from "./prefill";
+import { QuickAdd } from "./QuickAdd";
+import { TaskSheet, type SaveResult, type TaskDraft, type TaskPayload } from "./TaskSheet";
 
 export type TasksView = "liste" | "calendrier" | "kanban";
 
@@ -53,16 +57,54 @@ function TaskSummary({ item, today }: { item: PlannerItem; today: string }) {
 /** Gestion des devoirs, rendez-vous, tâches et projets : liste, calendrier et kanban. */
 export function TasksClient({ initial, view, today }: { initial: PlannerItem[]; view: TasksView; today: string }) {
   const [items, setItems] = useState<PlannerItem[]>(initial);
-  const [sheet, setSheet] = useState<{ open: boolean; item: PlannerItem | null }>({ open: false, item: null });
+  const [sheet, setSheet] = useState<{ open: boolean; item: PlannerItem | null; defaults?: Partial<TaskDraft> }>({ open: false, item: null });
   const [toast, setToast] = useState<{ text: string; undo?: () => void; bad?: boolean } | null>(null);
   const [kind, setKind] = useState<string>("");
   const [category, setCategory] = useState<string>("");
   const [priority, setPriority] = useState<string>("");
   const [showDone, setShowDone] = useState(false);
   const [month, setMonth] = useState(today.slice(0, 7));
-  const [dragOver, setDragOver] = useState<string | null>(null);
 
   const closeSheet = useCallback(() => setSheet({ open: false, item: null }), []);
+
+  // Ajout rapide (?nouveau=1, depuis la barre mobile) : ouvre la feuille de création puis retire le paramètre de l'adresse.
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const wantsNew = searchParams.get("nouveau") === "1";
+  const [quickAdd, setQuickAdd] = useState(false);
+  if (wantsNew !== quickAdd) {
+    setQuickAdd(wantsNew);
+    if (wantsNew) setSheet({ open: true, item: null });
+  }
+  useEffect(() => {
+    if (!wantsNew) return;
+    const rest = new URLSearchParams(searchParams.toString());
+    rest.delete("nouveau");
+    router.replace(rest.size ? `${pathname}?${rest.toString()}` : pathname, { scroll: false });
+  }, [wantsNew, searchParams, pathname, router]);
+
+  // « Ajouter un devoir » depuis un cours de l'agenda (?devoir=1&matiere=…&prof=…&echeance=…) : formulaire prérempli, à valider.
+  const homework = homeworkDraft(searchParams);
+  const wantsHomework = homework !== null;
+  const [homeworkOpen, setHomeworkOpen] = useState(false);
+  if (wantsHomework !== homeworkOpen) {
+    setHomeworkOpen(wantsHomework);
+    if (homework) setSheet({ open: true, item: null, defaults: homework });
+  }
+  useEffect(() => {
+    if (!wantsHomework) return;
+    const rest = new URLSearchParams(searchParams.toString());
+    for (const k of HOMEWORK_PARAMS) rest.delete(k);
+    router.replace(rest.size ? `${pathname}?${rest.toString()}` : pathname, { scroll: false });
+  }, [wantsHomework, searchParams, pathname, router]);
+
+  // Les messages disparaissent seuls (8 s quand ils proposent « Annuler »).
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), toast.undo ? 8000 : 4000);
+    return () => window.clearTimeout(t);
+  }, [toast]);
 
   const filtered = useMemo(
     () =>
@@ -145,6 +187,8 @@ export function TasksClient({ initial, view, today }: { initial: PlannerItem[]; 
         </button>
       </div>
 
+      <QuickAdd today={today} onPropose={(defaults) => setSheet({ open: true, item: null, defaults })} />
+
       <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filtres">
         <select aria-label="Filtrer par type" className={selectCls} value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="">Tous les types</option>
@@ -169,55 +213,11 @@ export function TasksClient({ initial, view, today }: { initial: PlannerItem[]; 
 
       <div className="mt-4">
         {view === "kanban" ? (
-          <div className="grid gap-3 md:grid-cols-3">
-            {KANBAN_COLUMNS.map((col) => {
-              const list = filtered.filter((i) => i.status === col);
-              return (
-                <section
-                  key={col}
-                  aria-label={STATUS_LABEL[col]}
-                  onDragOver={(e) => { e.preventDefault(); setDragOver(col); }}
-                  onDragLeave={() => setDragOver((c) => (c === col ? null : c))}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDragOver(null);
-                    const id = e.dataTransfer.getData("text/plain");
-                    const it = items.find((x) => x.id === id);
-                    if (it && it.status !== col) void patch(id, { status: col });
-                  }}
-                  className="well min-h-[160px] p-2.5"
-                  style={dragOver === col ? { boxShadow: "inset 0 0 0 2px var(--tone)" } : undefined}
-                >
-                  <h3 className="title mb-2 flex items-center justify-between px-1 text-[14px]">{STATUS_LABEL[col]}<span className="num text-[12.5px] text-fg3">{list.length}</span></h3>
-                  <ul className="space-y-2">
-                    {list.map((item) => (
-                      <li
-                        key={item.id}
-                        draggable
-                        onDragStart={(e) => { e.dataTransfer.setData("text/plain", item.id); e.dataTransfer.effectAllowed = "move"; }}
-                        className="glass-clear cursor-grab rounded-[var(--radius-sm)] p-2.5 active:cursor-grabbing"
-                      >
-                        <button type="button" onClick={() => open(item)} className="pressable flex w-full text-left"><TaskSummary item={item} today={today} /></button>
-                        <div className="mt-2 flex items-center justify-between gap-2">
-                          <Chip color={PRIORITY_COLOR[item.priority]}>{PRIORITY_LABEL[item.priority]}</Chip>
-                          <select
-                            aria-label={`Déplacer « ${item.title} » vers…`}
-                            className="h-8 rounded-full bg-fill2 px-2.5 text-[12.5px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--tone)]"
-                            value=""
-                            onChange={(e) => e.target.value && void patch(item.id, { status: e.target.value as PlannerItem["status"] })}
-                          >
-                            <option value="">Déplacer vers…</option>
-                            {KANBAN_COLUMNS.filter((c) => c !== col).map((c) => <option key={c} value={c}>{STATUS_LABEL[c]}</option>)}
-                          </select>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {!list.length ? <p className="px-1 py-4 text-center text-[12.5px] text-fg3">Dépose une carte ici</p> : null}
-                </section>
-              );
-            })}
-          </div>
+          <KanbanBoard
+            items={filtered}
+            onMove={(id, status) => void patch(id, { status })}
+            renderSummary={(item) => <button type="button" onClick={() => open(item)} className="pressable flex min-w-0 flex-1 text-left"><TaskSummary item={item} today={today} /></button>}
+          />
         ) : view === "calendrier" ? (
           <MonthCalendar items={filtered} month={month} setMonth={setMonth} today={today} onOpen={open} />
         ) : (
@@ -225,7 +225,7 @@ export function TasksClient({ initial, view, today }: { initial: PlannerItem[]; 
         )}
       </div>
 
-      <TaskSheet open={sheet.open} item={sheet.item} onClose={closeSheet} onSave={save} onDelete={(i) => void remove(i)} />
+      <TaskSheet open={sheet.open} item={sheet.item} defaults={sheet.defaults} onClose={closeSheet} onSave={save} onDelete={(i) => void remove(i)} />
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+var(--safe-bottom,0px))] z-40 flex justify-center px-3 md:bottom-6">
         {toast ? (

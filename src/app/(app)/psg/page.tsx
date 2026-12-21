@@ -16,8 +16,11 @@ import { TransferCard } from "@/components/sections/football/TransferCard";
 import { RESULT_META, isLive, parisDate, parisMonth, parisShortDay, resultFor, type PsgResult } from "@/components/sections/football/format";
 import { Card, CardHeader, Empty, PageTitle, Stat } from "@/components/ui/Card";
 import { ConfirmationBadge } from "@/components/ui/Meta";
+import { DataStateBadge } from "@/components/ui/DataStateBadge";
+import { briefingSectionState } from "@/lib/data-state";
 import { COMPETITIONS, competitionKey, currentSeason, filterSeason, isPsg, matchDetail, ORIGIN_LABEL, providerInfo, psgOverview, psgSeasonMatches, recentSeasons, seasonMatches, squad, standings, summarize, type Match, type PsgSeason, type SeasonFilters, type SeasonMatch, type SquadPlayer } from "@/lib/football";
 import { loadMercato } from "@/lib/football/mercato";
+import { reconcileLastResult } from "@/lib/football/reconcile";
 import { byRecent, sortByProgress } from "@/lib/football/transfers";
 import type { Cached } from "@/lib/football/cache";
 import { withEdition } from "@/lib/nav";
@@ -164,7 +167,9 @@ async function OverviewView({ briefing, archiveDate, info }: { briefing: Briefin
   const live = all.find(isLive);
   const next = live ?? all.find((m) => m.status === "scheduled");
   const finished = all.filter((m) => m.status === "finished");
-  const last = finished[finished.length - 1];
+  // Dernier résultat réconcilié avec le briefing : le plus récent gagne, une divergence est signalée.
+  const lastResult = reconcileLastResult(finished, psg?.matches ?? []);
+  const last = lastResult?.match;
   const lead = psg ? (psg.news.find((a) => a.importance === "lead") ?? psg.news[0]) : undefined;
   const otherNews = psg ? psg.news.filter((a) => a !== lead).slice(0, 2) : [];
   const concerned = psg ? psg.injuries.filter((i) => i.status !== "available") : [];
@@ -179,7 +184,17 @@ async function OverviewView({ briefing, archiveDate, info }: { briefing: Briefin
         </section>
         <section className="flex flex-col lg:col-span-5" aria-label="Dernier résultat">
           <SectionTitle icon={<Trophy size={18} />}>Dernier résultat</SectionTitle>
-          {last ? <Scoreboard match={last} href={`/psg/match/${last.id}`} compact /> : <Card tone="psg" className="flex-1"><Empty icon={<Trophy size={26} />} title="Aucun résultat">Le fournisseur ne renvoie aucun match terminé.</Empty></Card>}
+          {last ? <Scoreboard match={last} href={lastResult?.origin === "provider" ? `/psg/match/${last.id}` : undefined} compact /> : <Card tone="psg" className="flex-1"><Empty icon={<Trophy size={26} />} title="Aucun résultat">Ni le fournisseur ni le briefing ne contiennent de match terminé.</Empty></Card>}
+          {lastResult ? (
+            <p className="mt-2 flex items-start gap-1.5 px-1 text-[12.5px] text-fg3" role={lastResult.divergence ? "note" : undefined}>
+              {lastResult.divergence ? <TriangleAlert size={14} className="mt-px flex-none" style={{ color: "var(--warn)" }} aria-hidden /> : null}
+              <span>
+                Source : {lastResult.origin === "provider" ? info.attribution.name : "briefing quotidien"}
+                {lastResult.confirmedByBoth ? ", confirmé par le briefing" : ""}
+                {lastResult.divergence ? `. ${lastResult.divergence.message}` : ""}
+              </span>
+            </p>
+          ) : null}
         </section>
 
         <Card tone="psg" className="pb-4 lg:col-span-5" label="Forme récente">
@@ -865,9 +880,10 @@ export default async function PsgPage({ searchParams }: { searchParams: PageSear
   return (
     <div data-tone="psg">
       <PageTitle title="PSG" subtitle="Matchs, direct, classements, effectif et infirmerie du Paris Saint-Germain." tone="psg">
+        <DataStateBadge {...briefingSectionState(briefing, "psg", { present: Boolean(psg && (psg.news.length || psg.matches.length || psg.injuries.length)) })} />
       </PageTitle>
 
-      <nav aria-label="Rubriques PSG" className="scroll-x no-scrollbar -mx-4 mb-5 flex gap-2 px-4 py-1 md:mx-0 md:px-0">
+      <nav aria-label="Rubriques PSG" className="scroll-x no-scrollbar -mx-3 mb-5 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
         {VIEWS.map((v) => {
           const active = v.key === view;
           return (

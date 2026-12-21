@@ -142,7 +142,7 @@ function ResultsView({ data, journee, date }: { data: LeagueData; journee: strin
   return (
     <div className="space-y-5">
       {groups.length > 3 ? (
-        <nav aria-label="Choisir une journée" className="scroll-x no-scrollbar -mx-4 flex gap-2 px-4 py-1 md:mx-0 md:px-0">
+        <nav aria-label="Choisir une journée" className="scroll-x no-scrollbar -mx-3 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
           <Pill to={href(data.def.key, "resultats", date)} active={!journee}>Dernières journées</Pill>
           {groups.map((g) => <Pill key={g.key} to={href(data.def.key, "resultats", date, { journee: g.key })} active={journee === g.key}>{g.label}</Pill>)}
         </nav>
@@ -171,7 +171,7 @@ export default async function FootballPage({ searchParams }: { searchParams: Pag
     <div data-tone={TONE}>
       <PageTitle title="Football" subtitle="Classements, résultats et calendrier des grands championnats et des coupes d'Europe." tone={TONE} />
 
-      <nav aria-label="Compétitions" className="scroll-x no-scrollbar -mx-4 mb-3 flex gap-2 px-4 py-1 md:mx-0 md:px-0">
+      <nav aria-label="Compétitions" className="scroll-x no-scrollbar -mx-3 mb-3 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
         {LEAGUES.map((l) => <Pill key={l.key} to={href(l.key, view, archiveDate)} active={l.key === def.key}>{l.name}</Pill>)}
       </nav>
       <nav aria-label={`Rubriques, ${def.name}`} className="mb-5 flex gap-2 px-0 py-1">

@@ -1,9 +1,21 @@
+import type { ScheduleEvent } from "../schema/briefing";
 import type { PlannerItem } from "./schema";
 
-/** Entrée d'agenda unifiée : cours MyGES, événement ou tâche manuels. */
+/**
+ * Entrée d'agenda unifiée. Sources :
+ * - "myges" : cours MyGES ; "manual" : élément du planificateur (tâche, rendez-vous, congé, période…) ;
+ * - "briefing" : créneau publié dans le briefing du jour ; "default" : journée par défaut (rythme, férié), jamais confirmée ;
+ * - "football" : match du PSG (option).
+ */
 export type AgendaEntry = {
   key: string;
-  source: "myges" | "manual";
+  source: "myges" | "manual" | "briefing" | "default" | "football";
+  /** Type de l'élément du planificateur (source "manual"). */
+  kind?: PlannerItem["kind"];
+  /** Catégorie d'origine d'un créneau du briefing ou de la journée par défaut (pour le planning). */
+  scheduleCategory?: ScheduleEvent["category"];
+  /** Niveau de confirmation d'un créneau du briefing ou par défaut ("assumed" = non vérifié). */
+  confirmation?: ScheduleEvent["status"];
   id: string;
   title: string;
   category: "school" | "work" | "appointment" | "task" | "leisure" | "holiday" | "personal";
@@ -34,7 +46,7 @@ export const CATEGORY_STYLE: Record<AgendaEntry["category"], { label: string; co
   appointment: { label: "Rendez-vous", color: "#ff9d3d" },
   task: { label: "Tâche", color: "#2fd08f" },
   leisure: { label: "Loisir", color: "#ff5c9a" },
-  holiday: { label: "Vacances", color: "#e8b84a" },
+  holiday: { label: "Vacances, congés", color: "#e8b84a" },
   personal: { label: "Personnel", color: "#94a3b8" },
 };
 
@@ -73,6 +85,27 @@ export function expandRecurrence(item: PlannerItem, from: Date, to: Date): Array
   return out;
 }
 
+/** Catégorie d'agenda d'un élément du planificateur selon son type. */
+export function categoryOfKind(i: Pick<PlannerItem, "kind" | "category">): AgendaEntry["category"] {
+  switch (i.kind) {
+    case "holiday":
+    case "leave":
+    case "vacation":
+      return "holiday";
+    case "school-period":
+      return "school";
+    case "work-period":
+    case "work-task":
+      return "work";
+    case "appointment":
+      return "appointment";
+    case "homework":
+      return "task";
+    default:
+      return i.category;
+  }
+}
+
 export function buildAgenda(courses: CourseLike[], items: PlannerItem[], from: Date, to: Date): AgendaEntry[] {
   const notes = new Map<string, string[]>();
   for (const i of items) if (i.kind === "course-note" && i.externalId) notes.set(i.externalId, [...(notes.get(i.externalId) ?? []), i.title]);
@@ -98,13 +131,13 @@ export function buildAgenda(courses: CourseLike[], items: PlannerItem[], from: D
 
   for (const i of items) {
     if (i.kind === "course-note") continue;
-    const category: AgendaEntry["category"] = i.kind === "holiday" || i.kind === "leave" ? "holiday" : i.kind === "school-period" ? "school" : i.kind === "appointment" ? "appointment" : i.kind === "work-task" ? "work" : i.kind === "homework" ? "task" : i.category;
+    const category = categoryOfKind(i);
     if (i.startAt) {
       for (const occ of expandRecurrence(i, from, to)) {
-        entries.push({ key: `manual:${i.id}:${occ.start.toISOString()}`, source: "manual", id: i.id, title: i.title, category, start: occ.start.toISOString(), end: occ.end?.toISOString() ?? null, allDay: i.allDay, due: i.dueAt ?? null, location: i.location ?? undefined, subject: i.subject ?? undefined, status: i.status, priority: i.priority, occurrence: i.recurrence ? occ.start.toISOString() : undefined });
+        entries.push({ key: `manual:${i.id}:${occ.start.toISOString()}`, source: "manual", kind: i.kind, id: i.id, title: i.title, category, start: occ.start.toISOString(), end: occ.end?.toISOString() ?? null, allDay: i.allDay, due: i.dueAt ?? null, location: i.location ?? undefined, subject: i.subject ?? undefined, status: i.status, priority: i.priority, occurrence: i.recurrence ? occ.start.toISOString() : undefined });
       }
     } else if (i.dueAt) {
-      entries.push({ key: `manual:${i.id}`, source: "manual", id: i.id, title: i.title, category, start: null, end: null, allDay: false, due: i.dueAt, subject: i.subject ?? undefined, status: i.status, priority: i.priority });
+      entries.push({ key: `manual:${i.id}`, source: "manual", kind: i.kind, id: i.id, title: i.title, category, start: null, end: null, allDay: false, due: i.dueAt, subject: i.subject ?? undefined, status: i.status, priority: i.priority });
     }
   }
   return entries.sort((a, b) => Date.parse(a.start ?? a.due ?? "9999") - Date.parse(b.start ?? b.due ?? "9999"));

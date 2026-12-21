@@ -3,6 +3,7 @@
  *   docs/briefing.schema.json         briefing complet
  *   docs/briefing-update.schema.json  actualisation partielle
  *   docs/innovations.schema.json      base cumulative des innovations (data/innovations/<projet>.json)
+ *   docs/CHATGPT-BRIEFING-SCHEMA.json copie du schéma du briefing, référencée par le guide ChatGPT
  * Usage : npm run schema:build
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -49,6 +50,8 @@ export function serialize(schema: JsonSchema): string {
 }
 
 export const SCHEMA_FILES = { briefing: "briefing.schema.json", update: "briefing-update.schema.json", innovations: "innovations.schema.json" } as const;
+/** Copies identiques, sous un nom destiné à ChatGPT (docs/CHATGPT-BRIEFING-GUIDE.md). */
+export const SCHEMA_COPIES = { "CHATGPT-BRIEFING-SCHEMA.json": "briefing" } as const satisfies Record<string, keyof typeof SCHEMA_FILES>;
 
 function main() {
   const docs = path.join(process.cwd(), "docs");
@@ -57,6 +60,10 @@ function main() {
   for (const key of Object.keys(SCHEMA_FILES) as Array<keyof typeof SCHEMA_FILES>) {
     writeFileSync(path.join(docs, SCHEMA_FILES[key]), serialize(schemas[key]), "utf8");
     console.log(`écrit : ${path.join("docs", SCHEMA_FILES[key])}`);
+  }
+  for (const [file, key] of Object.entries(SCHEMA_COPIES)) {
+    writeFileSync(path.join(docs, file), serialize(schemas[key]), "utf8");
+    console.log(`écrit : ${path.join("docs", file)}`);
   }
 }
 

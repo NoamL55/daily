@@ -6,7 +6,7 @@ import { EMAIL_STATE, sortEmails } from "@/components/sections/Emails";
 import { Line8Map, TRANSPORT_STATUS, effectiveStatus } from "@/components/sections/Line8";
 import { InjuryCard, MatchCard } from "@/components/sections/Psg";
 import { ScheduleTimeline } from "@/components/sections/Schedule";
-import { parisInstant, toScheduleEvents } from "@/components/sections/agenda/shared";
+import { entriesToSchedule } from "@/components/sections/agenda/shared";
 import { ShabbatCard } from "@/components/sections/Shabbat";
 import { HourlyStrip, WeatherIcon, weatherBackdrop } from "@/components/sections/Weather";
 import { Card, CardHeader, Chip, Empty } from "@/components/ui/Card";
@@ -17,16 +17,19 @@ import { buildDigest } from "@/lib/digest";
 import { anchorId, deepLink } from "@/lib/links";
 import { MatchCard as ProviderMatchCard } from "@/components/sections/football/MatchCard";
 import { isPsg, psgOverview } from "@/lib/football";
+import { reconcileLastResult } from "@/lib/football/reconcile";
+import { emailsCheck } from "@/lib/data-state";
+import { CommuteSummary } from "@/components/sections/Commute";
+import { loadCommute } from "@/lib/commute-load";
 import { PRIORITY_META, PROJECT_META, STATUS_META } from "@/lib/innovation-meta";
 import { loadInnovations } from "@/lib/innovations";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
-import { defaultDaySchedule, mergeDayDefaults } from "@/lib/habitual";
-import { loadDayTypes } from "@/lib/planner/days";
-import { loadAgenda } from "@/lib/planner/load";
+import { loadDay } from "@/lib/planner/day";
+import { sortEvents } from "@/lib/schedule";
 import { getLiveShabbat } from "@/lib/services/hebcal";
 import { getWeather } from "@/lib/services/weather";
-import { addDays, formatDateTime, formatLongDate, formatTime, parisParts, weekdayOf } from "@/lib/time";
+import { formatDateTime, formatLongDate, formatTime, parisParts, weekdayOf } from "@/lib/time";
 
 export const metadata = { title: "Aujourd'hui" };
 
@@ -39,14 +42,18 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
   const { edition, briefing, archiveDate } = await pageEdition(searchParams);
   const date = briefing?.date ?? edition.today;
   const isFriday = weekdayOf(date) === 5;
-  const [weather, liveShabbat, football] = await Promise.all([
+  const [weather, liveShabbat, football, commute] = await Promise.all([
     archiveDate ? null : getWeather(),
     isFriday && !archiveDate ? getLiveShabbat() : null,
     // Matchs du PSG : fournisseur de données sportives (le briefing n'a plus à les publier).
     archiveDate ? null : psgOverview().catch(() => null),
+    archiveDate ? null : loadCommute().catch(() => null),
   ]);
   const providerNext = football?.next.value.find((m) => m.status === "scheduled" || m.status === "live" || m.status === "halftime") ?? null;
-  const providerLast = football?.last.value.filter((m) => m.status === "finished").at(-1) ?? null;
+  // Dernier résultat : le match terminé le plus récent, fournisseur ou briefing (jamais deux vérités).
+  const reconciled = reconcileLastResult(football?.last.value ?? [], briefing?.psg.matches ?? []);
+  const providerLast = reconciled?.origin === "provider" ? (reconciled.match as NonNullable<typeof football>["last"]["value"][number]) : null;
+  const lastDivergence = reconciled?.divergence?.message ?? null;
   const providerResult = providerLast?.score ? (() => {
     const psgHome = isPsg(providerLast.home);
     const mine = psgHome ? providerLast.score.home : providerLast.score.away;
@@ -61,18 +68,17 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
   const news = articles.filter((a) => a !== headline && ["monde", "france", "paris"].includes(a.section)).slice(0, 5);
   const tech = articles.filter((a) => a !== headline && a.section === "tech").slice(0, 3);
 
-  // Planning : agenda du jour (cours MyGES + éléments manuels) quand la base est prête et non vide, sinon briefing, puis planning habituel.
-  const agendaToday = archiveDate ? null : await loadAgenda(parisInstant(edition.today), parisInstant(addDays(edition.today, 1)));
-  const agendaEvents = agendaToday?.databaseReady && !agendaToday.error ? toScheduleEvents(agendaToday.entries, edition.today) : [];
-  const fromAgenda = agendaEvents.length > 0;
-  const agendaSync = agendaToday?.myges?.lastSyncAt ?? null;
-  const usesHabit = !briefing || briefing.schedule.length === 0;
-  // Règle du planning : férié, congé, école (MyGES ou calendrier d'alternance), travail, sinon repos.
-  const todayType = (await loadDayTypes(date, date)).get(date);
-  const hasCoursesToday = agendaEvents.some((e) => e.category === "school" && e.status !== "cancelled");
-  const dayDefaults = todayType ? defaultDaySchedule(todayType, hasCoursesToday) : [];
-  const schedule = mergeDayDefaults(usesHabit ? [] : briefing.schedule, dayDefaults);
+  // Planning : même source que les pages Planning et Agenda (cours MyGES, planificateur, briefing, journée par défaut).
+  const plan = archiveDate ? null : await loadDay(edition.today).catch(() => null);
+  const planEvents = plan ? sortEvents(entriesToSchedule(plan.entries, edition.today)) : [];
+  const fromAgenda = plan?.origin === "agenda";
+  const agendaSync = plan?.myges?.lastSyncAt ?? null;
+  // Archives : on garde le contexte historique (planning publié ce jour-là), sans données actuelles.
+  const archiveSchedule = archiveDate && briefing ? briefing.schedule : [];
+  const usesHabit = plan ? plan.origin === "habitual" : !briefing || briefing.schedule.length === 0;
+  const schedule = plan ? planEvents : archiveSchedule;
   const emails = briefing ? sortEmails(briefing.importantEmails) : [];
+  const mailCheck = emailsCheck(briefing);
   const openEmails = emails.filter((e) => e.state !== "resolved");
   const transport = briefing?.transport ?? null;
   const tStatus = TRANSPORT_STATUS[effectiveStatus(transport)];
@@ -80,7 +86,9 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
 
   const matches = briefing ? [...briefing.psg.matches].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff)) : [];
   const nextMatch = matches.find((m) => m.status === "scheduled" || m.status === "live");
-  const lastMatch = [...matches].reverse().find((m) => m.status === "finished");
+  const briefingLast = [...matches].reverse().find((m) => m.status === "finished");
+  // Si le fournisseur a un résultat plus récent, celui du briefing n'est pas affiché à côté.
+  const lastMatch = reconciled && reconciled.origin === "provider" ? undefined : briefingLast;
   const unavailable = briefing?.psg.injuries.filter((i) => i.status === "out" || i.status === "doubtful") ?? [];
   const games = articles.filter((a) => a !== headline && a.section === "jeux").slice(0, 3);
   // Innovations signalées aujourd'hui : simples renvois vers les fiches de la base cumulative.
@@ -97,11 +105,9 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
     psgNext: providerNext,
     psgLast: providerLast,
     psgLastResult: providerResult,
-    schedule: fromAgenda
-      ? { events: mergeDayDefaults(agendaEvents, dayDefaults), source: "agenda", date: edition.today, isToday: true }
-      : schedule.length
-        ? { events: schedule, source: usesHabit ? "habituel" : "briefing", date, isToday: !archiveDate && date === edition.today }
-        : null,
+    schedule: schedule.length
+      ? { events: schedule, source: fromAgenda ? "agenda" : usesHabit ? "habituel" : "briefing", date: plan ? edition.today : date, isToday: Boolean(plan) }
+      : null,
     weather: weather ? { location: weather.location, temperature: weather.current.temperature, label: weather.current.label, min: weather.today.min, max: weather.today.max } : null,
     innovations: resolvedRefs.map(({ ref, item }) => ({ project: ref.project, id: ref.id, name: item?.name ?? null, note: ref.note, isNew: ref.isNew })),
     isFriday,
@@ -160,10 +166,8 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
       <Card index={1} tone="planning" className="pb-5 md:col-span-2 xl:col-span-1">
         <CardHeader icon={<CalendarDays size={17} />} title="Planning" href={link("/planning")} meta={fromAgenda ? <Chip color="var(--ok)">{agendaSync ? `MyGES, synchronisé à ${formatTime(agendaSync)}` : "Agenda"}</Chip> : usesHabit ? <span className="text-warn">Habituel, non confirmé</span> : <FreshnessChip checkedAt={briefing?.freshness.schedule} />} />
         <div className="px-5 pt-4">
-          {fromAgenda ? (
-            <ScheduleTimeline events={mergeDayDefaults(agendaEvents, dayDefaults)} date={edition.today} isToday compact />
-          ) : schedule.length ? (
-            <ScheduleTimeline events={schedule} date={date} isToday={!archiveDate && date === edition.today} compact />
+          {schedule.length ? (
+            <ScheduleTimeline events={schedule} date={plan ? edition.today : date} isToday={Boolean(plan)} compact />
           ) : (
             <Empty icon={<CalendarDays size={26} />} title="Rien de prévu" className="!py-10">Aucun événement connu pour cette journée.</Empty>
           )}
@@ -185,8 +189,10 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
                 </span>
               </Link>
             ))
+          ) : mailCheck.verified ? (
+            <Empty icon={<Mail size={24} />} title="Aucun mail important" className="!py-6">Boîte vérifiée : rien à signaler.</Empty>
           ) : (
-            <Empty icon={<Mail size={24} />} title="Aucun mail important" className="!py-6">{briefing ? "Rien à signaler dans ce briefing." : "Les mails sont sélectionnés dans le briefing."}</Empty>
+            <Empty icon={<Mail size={24} />} title="Mails non vérifiés" className="!py-6">{briefing ? "Ce briefing ne dit pas que la boîte a été vérifiée : l'absence de mail n'est pas confirmée." : "Les mails sont sélectionnés dans le briefing."}</Empty>
           )}
         </div>
       </Card>
@@ -236,6 +242,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
               <div className="truncate text-[13px] text-fg2">{!transport ? "Aucune vérification dans ce briefing." : tripImpact.length ? `${tripImpact.length} perturbation${tripImpact.length > 1 ? "s" : ""} sur ton trajet` : transport.disruptions.length ? "Ton trajet n'est pas touché" : (transport.summary ?? "Rien à signaler sur ton trajet")}</div>
             </div>
           </div>
+          {commute ? <div className="mt-4"><CommuteSummary initial={commute} /></div> : null}
           <div className="mt-5"><Line8Map transport={transport} compact /></div>
         </div>
       </Card>
@@ -255,6 +262,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
         <div className="space-y-2.5 px-4 pt-3">
           {providerNext ? <ProviderMatchCard match={providerNext} inset /> : nextMatch ? <MatchCard match={nextMatch} compact /> : null}
           {providerLast ? <ProviderMatchCard match={providerLast} result={providerResult} inset /> : lastMatch ? <MatchCard match={lastMatch} compact /> : null}
+          {lastDivergence ? <p className="px-1 text-[12px] text-fg3">{lastDivergence}</p> : null}
           {!providerNext && !providerLast && !nextMatch && !lastMatch && unavailable[0] ? <InjuryCard injury={unavailable[0]} compact /> : null}
           {!providerNext && !providerLast && !nextMatch && !lastMatch && !unavailable.length && psgNews[0] && briefing ? (
             <div className="-mx-2">{psgNews.slice(0, 2).map((a) => <ArticleRow key={a.id} article={a} section="psg" date={briefing.date} />)}</div>

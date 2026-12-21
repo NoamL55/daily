@@ -1,7 +1,9 @@
 import { CalendarRange, ChartSpline, Clock, CloudOff, Droplets, Info, Shirt, Sun, Sunrise, Sunset, TriangleAlert, Umbrella, Wind } from "lucide-react";
 import { DaylightArc, HourlyStrip, WeatherCharts, WeatherIcon, WeekForecast, weatherBackdrop } from "@/components/sections/Weather";
 import { Card, CardHeader, Empty, PageTitle } from "@/components/ui/Card";
-import { FreshnessChip, SourceList } from "@/components/ui/Meta";
+import { SourceList } from "@/components/ui/Meta";
+import { DataStateBadge } from "@/components/ui/DataStateBadge";
+import { briefingSectionState, serviceState } from "@/lib/data-state";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import { getWeather } from "@/lib/services/weather";
 import { formatLongDate, formatTime } from "@/lib/time";
@@ -44,7 +46,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
 
   const noteCard = hasNote && note ? (
     <Card tone="weather" index={7}>
-      <CardHeader icon={<Shirt size={17} />} title="Conseil du briefing" meta={<FreshnessChip checkedAt={note.checkedAt ?? briefing?.freshness.weather} />} />
+      <CardHeader icon={<Shirt size={17} />} title="Conseil du briefing" meta={<DataStateBadge {...briefingSectionState(briefing, "weather", { present: true, checkedAt: note.checkedAt })} sources={note.sources} />} />
       <div className="space-y-3 p-5 pt-3">
         {archiveDate ? <p className="text-[12.5px] text-warn">Rédigé pour le {formatLongDate(archiveDate)}, pas pour aujourd&apos;hui.</p> : null}
         {note.alert ? (
@@ -83,7 +85,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
   return (
     <div data-tone="weather">
       <PageTitle title="Météo" subtitle={`${weather.location}, prévisions en direct`} tone="weather">
-        <FreshnessChip checkedAt={weather.fetchedAt} freshMinutes={30} staleMinutes={120} />
+        <DataStateBadge state={serviceState({ lastSuccessAt: weather.fetchedAt, maxAgeMinutes: 120 })} checkedAt={weather.fetchedAt} source="Open-Meteo" />
       </PageTitle>
       {archiveBanner}
 

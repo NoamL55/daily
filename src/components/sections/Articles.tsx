@@ -7,7 +7,7 @@ import { Photo } from "@/components/ui/Photo";
 import type { ArticleSection } from "@/lib/briefings";
 import { articleHref } from "@/lib/links";
 import type { Tone } from "@/lib/nav";
-import type { Article } from "@/lib/schema/briefing";
+import { articleContentBlocks, type Article } from "@/lib/schema/briefing";
 
 export const SECTION_META: Record<ArticleSection, { label: string; tone: Tone; href: string }> = {
   monde: { label: "Monde", tone: "news", href: "/actus?c=monde" },
@@ -23,7 +23,7 @@ export { articleHref };
 
 /** Temps de lecture estimé (230 mots par minute), au moins une minute. */
 export function readingMinutes(article: Article): number {
-  const text = [article.summary, article.context, article.consequences, ...article.blocks.map((b) => (b.type === "text" ? b.text : b.type === "quote" ? b.text : b.type === "list" ? b.items.join(" ") : ""))].join(" ");
+  const text = [article.summary, article.context, article.consequences, ...articleContentBlocks(article).map((b) => (b.type === "text" ? b.text : b.type === "quote" ? b.text : b.type === "list" ? b.items.join(" ") : ""))].join(" ");
   return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 230));
 }
 

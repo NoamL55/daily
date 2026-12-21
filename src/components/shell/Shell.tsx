@@ -1,15 +1,16 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Ellipsis, History, Palette, RefreshCw, Search, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { ChevronLeft, ChevronRight, Ellipsis, History, Palette, Plus, RefreshCw, Search, X } from "lucide-react";
+import { AnimatePresence, motion, useDragControls } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { AppearanceSheet } from "@/components/glass/AppearanceSheet";
 import { Logo, LogoMark } from "@/components/glass/Logo";
 import { DeepLinkFocus } from "@/components/ui/DeepLinkFocus";
-import { NAV, withEdition } from "@/lib/nav";
+import { activeNavItem, MOBILE_TABS, QUICK_TASK_HREF, withEdition } from "@/lib/nav";
 import { NAV_ICONS } from "./icons";
+import { SheetNav, SidebarNav } from "./NavGroups";
 
 export type ShellStatus = {
   today: string;
@@ -21,9 +22,7 @@ export type ShellStatus = {
   editions: string[];
 };
 
-const MOBILE_TABS = ["/", "/actus", "/tech", "/psg"];
-
-function isActive(pathname: string, href: string) {
+function onPath(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -56,6 +55,8 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
   const edition = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) && requested !== status.today ? requested : null;
   const editionLabel = edition ? new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${edition}T12:00:00Z`)) : null;
   const link = (href: string) => withEdition(href, edition);
+  const activeItem = activeNavItem(pathname, params);
+  const activeTab = MOBILE_TABS.find((t) => t.paths.some((p) => onPath(pathname, p)) || (activeItem !== null && t.groups.includes(activeItem.group)))?.href ?? null;
   const stateCopy = STATE_COPY[status.state];
   // Navigation entre éditions existantes (la liste est triée de la plus récente à la plus ancienne).
   const position = edition ? status.editions.indexOf(edition) : -1;
@@ -65,6 +66,16 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- referme le menu au changement de page
   useEffect(() => setMoreOpen(false), [pathname]);
+
+  // Feuille « Plus » : fermeture au clavier (Échap).
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMoreOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [moreOpen]);
+  // Le glisser vers le bas ne part que de la poignée et de l'en-tête : le reste de la feuille défile normalement.
+  const sheetDrag = useDragControls();
 
   const refresh = () => startRefresh(() => router.refresh());
 
@@ -85,24 +96,7 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
       {/* Barre latérale — ordinateur */}
       <aside className="glass-thick fixed bottom-3 left-3 top-3 z-30 hidden w-[244px] flex-col overflow-hidden md:flex">
         <div className="px-5 pb-3 pt-5"><Link href="/" aria-label="DAILY, briefing du jour"><Logo /></Link></div>
-        <nav aria-label="Rubriques" className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2.5 pb-3">
-          {NAV.map((item, i) => {
-            const Icon = NAV_ICONS[item.icon];
-            const active = isActive(pathname, item.href);
-            const gap = i > 0 && NAV[i - 1].group !== item.group;
-            return (
-              <Link
-                key={item.href}
-                href={link(item.href)}
-                aria-current={active ? "page" : undefined}
-                className={`pressable hover-fill flex items-center gap-3 rounded-[14px] px-3 py-[9px] text-[14.5px] font-medium ${gap ? "!mt-3" : ""} ${active ? "bg-fill2 text-fg shadow-[inset_0_1px_0_var(--glass-shine)]" : "text-fg2"}`}
-              >
-                <Icon size={18} strokeWidth={active ? 2.3 : 1.9} style={active ? { color: "var(--accent)" } : undefined} aria-hidden />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <SidebarNav activeHref={activeItem?.href ?? null} activeGroup={activeItem?.group ?? null} link={link} />
         <div className="border-t border-line px-4 py-3.5">
           <div className="flex items-center gap-2 text-[13px] text-fg2"><span className={`dot ${status.state === "fresh" ? "pulse-dot" : ""}`} style={{ color: stateCopy.color }} />{stateCopy.text}</div>
           {status.updatedLabel ? <div className="mt-0.5 pl-4 text-[12.5px] text-fg3">Actualisé {status.updatedLabel}</div> : null}
@@ -153,29 +147,34 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
 
       <main id="contenu" className="px-3 pb-[calc(108px+var(--safe-bottom))] md:px-5 md:pb-10">{children}</main>
 
-      {/* Barre d'onglets flottante — iPhone */}
+      {/* Barre d'onglets flottante — iPhone : quatre rubriques, « Plus », et l'ajout rapide de tâche à part. */}
       <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(10px+var(--safe-bottom))] md:hidden">
-        <div className="glass-thick glass-liquid mx-auto flex max-w-md items-stretch justify-between !rounded-full p-1.5">
-          {NAV.filter((n) => MOBILE_TABS.includes(n.href)).map((item) => {
-            const Icon = NAV_ICONS[item.icon];
-            const active = isActive(pathname, item.href);
-            return (
-              <Link key={item.href} href={link(item.href)} aria-current={active ? "page" : undefined} className="pressable relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-semibold">
-                {active ? <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-fill2 shadow-[inset_0_1px_0_var(--glass-shine)]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} /> : null}
-                <Icon size={21} strokeWidth={active ? 2.3 : 1.9} className="relative" style={{ color: active ? "var(--accent)" : "var(--fg-2)" }} aria-hidden />
-                <span className={`relative truncate ${active ? "text-fg" : "text-fg2"}`}>{item.label === "Actualités" ? "Actus" : item.label === "Tech & IA" ? "Tech" : item.label}</span>
-              </Link>
-            );
-          })}
-          <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} className="pressable relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-semibold">
-            {!MOBILE_TABS.some((h) => isActive(pathname, h)) ? <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-fill2 shadow-[inset_0_1px_0_var(--glass-shine)]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} /> : null}
-            <Ellipsis size={21} className="relative text-fg2" aria-hidden />
-            <span className="relative text-fg2">Plus</span>
-          </button>
+        <div className="mx-auto flex max-w-md items-center gap-2">
+          <div className="glass-thick glass-liquid flex min-w-0 flex-1 items-stretch justify-between !rounded-full p-1.5">
+            {MOBILE_TABS.map((tab) => {
+              const Icon = NAV_ICONS[tab.icon];
+              const active = activeTab === tab.href && !moreOpen;
+              return (
+                <Link key={tab.href} href={link(tab.href)} aria-current={active ? "page" : undefined} className="pressable relative flex min-h-11 min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-semibold">
+                  {active ? <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-fill2 shadow-[inset_0_1px_0_var(--glass-shine)]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} /> : null}
+                  <Icon size={21} strokeWidth={active ? 2.3 : 1.9} className="relative" style={{ color: active ? "var(--accent)" : "var(--fg-2)" }} aria-hidden />
+                  <span className={`relative max-w-full truncate ${active ? "text-fg" : "text-fg2"}`}>{tab.label}</span>
+                </Link>
+              );
+            })}
+            <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} className="pressable relative flex min-h-11 min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-semibold">
+              {moreOpen || activeTab === null ? <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-fill2 shadow-[inset_0_1px_0_var(--glass-shine)]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} /> : null}
+              <Ellipsis size={21} className="relative" style={{ color: moreOpen || activeTab === null ? "var(--accent)" : "var(--fg-2)" }} aria-hidden />
+              <span className={`relative ${moreOpen || activeTab === null ? "text-fg" : "text-fg2"}`}>Plus</span>
+            </button>
+          </div>
+          <Link href={QUICK_TASK_HREF} aria-label="Nouvelle tâche" title="Nouvelle tâche" className="glass-thick glass-liquid pressable grid size-[60px] flex-none select-none place-items-center !rounded-full">
+            <Plus size={24} strokeWidth={2.3} style={{ color: "var(--accent)" }} aria-hidden />
+          </Link>
         </div>
       </nav>
 
-      {/* Feuille « Plus » — iPhone */}
+      {/* Feuille « Plus » — iPhone : tous les groupes de rubriques */}
       <AnimatePresence>
         {moreOpen ? (
           <>
@@ -185,33 +184,31 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
               role="dialog"
               aria-modal="true"
               aria-label="Toutes les rubriques"
-              className="glass-thick fixed inset-x-2 bottom-2 z-50 max-h-[82dvh] overflow-y-auto p-4 pb-[calc(16px+var(--safe-bottom))] md:hidden"
+              className="glass-thick fixed inset-x-2 bottom-2 z-50 max-h-[85dvh] overflow-y-auto overscroll-contain p-4 pb-[calc(16px+var(--safe-bottom))] md:hidden"
               initial={{ y: "105%" }}
               animate={{ y: 0 }}
               exit={{ y: "105%" }}
               transition={{ type: "spring", bounce: 0, duration: 0.42 }}
               drag="y"
+              dragListener={false}
+              dragControls={sheetDrag}
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.6 }}
               onDragEnd={(_, info) => (info.offset.y > 90 || info.velocity.y > 500) && setMoreOpen(false)}
             >
-              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-fill2" aria-hidden />
-              <div className="mb-3 flex items-center justify-between">
+              <div className="-mx-4 -mt-4 touch-none px-4 pb-3 pt-4" onPointerDown={(e) => sheetDrag.start(e)}>
+                <div className="mx-auto h-1.5 w-10 rounded-full bg-fill2" aria-hidden />
+              </div>
+              <div className="mb-3 flex touch-none items-center justify-between gap-2" onPointerDown={(e) => sheetDrag.start(e)}>
                 <h2 className="display text-[22px]">Rubriques</h2>
-                <button type="button" onClick={() => setMoreOpen(false)} aria-label="Fermer" className="pressable grid size-9 place-items-center rounded-full bg-fill2"><X size={18} /></button>
+                <div className="flex items-center gap-2">
+                  <Link href={QUICK_TASK_HREF} onClick={() => setMoreOpen(false)} className="pressable inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold text-white" style={{ background: "var(--accent)" }}>
+                    <Plus size={16} aria-hidden />Tâche
+                  </Link>
+                  <button type="button" onClick={() => setMoreOpen(false)} aria-label="Fermer" className="pressable grid size-11 place-items-center rounded-full bg-fill2"><X size={18} aria-hidden /></button>
+                </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                {NAV.map((item) => {
-                  const Icon = NAV_ICONS[item.icon];
-                  const active = isActive(pathname, item.href);
-                  return (
-                    <Link key={item.href} href={link(item.href)} onClick={() => setMoreOpen(false)} aria-current={active ? "page" : undefined} className={`pressable well flex flex-col items-center gap-1.5 px-1 py-3.5 text-center text-[12.5px] font-medium ${active ? "!bg-fill2 text-fg" : "text-fg2"}`}>
-                      <Icon size={22} style={active ? { color: "var(--accent)" } : undefined} aria-hidden />
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
+              <SheetNav activeHref={activeItem?.href ?? null} link={link} onNavigate={() => setMoreOpen(false)} />
             </motion.div>
           </>
         ) : null}

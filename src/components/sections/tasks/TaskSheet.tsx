@@ -6,7 +6,7 @@ import { Bell, Link2, Plus, Trash2, X } from "lucide-react";
 import { PLANNER_CATEGORIES, type PlannerItem } from "@/lib/planner/schema";
 import { addDays } from "@/lib/time";
 import { isoToLocalInput, localInputToIso, parisDate, parisInstant } from "../agenda/shared";
-import { CATEGORY_LABEL, KIND_DEFAULT_CATEGORY, KIND_LABEL, PRIORITY_LABEL, STATUS_LABEL, WEEKDAY_OPTIONS, type EditableKind } from "./labels";
+import { CATEGORY_LABEL, KIND_DEFAULT_CATEGORY, KIND_LABEL, PERIOD_KINDS, PRIORITY_LABEL, STATUS_LABEL, WEEKDAY_OPTIONS, type EditableKind } from "./labels";
 
 export type SaveResult = { ok: true } | { ok: false; message: string; details: string[] };
 
@@ -219,7 +219,7 @@ function SheetBody({ item, defaults, onClose, onSave, onDelete }: { item: Planne
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor={id("kind")}>Type</Label>
-                <select id={id("kind")} className={field} value={d.kind} onChange={(e) => { const k = e.target.value as EditableKind; setD((p) => ({ ...p, kind: k, category: KIND_DEFAULT_CATEGORY[k], allDay: k === "holiday" ? true : p.allDay })); }}>
+                <select id={id("kind")} className={field} value={d.kind} onChange={(e) => { const k = e.target.value as EditableKind; setD((p) => ({ ...p, kind: k, category: KIND_DEFAULT_CATEGORY[k], allDay: PERIOD_KINDS.includes(k) ? true : p.allDay })); }}>
                   {(Object.keys(KIND_LABEL) as EditableKind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
                 </select>
               </div>
@@ -364,7 +364,12 @@ function SheetBody({ item, defaults, onClose, onSave, onDelete }: { item: Planne
                 ))}
                 <button type="button" onClick={() => set("reminders", [...d.reminders, 30])} className={smallBtn}><Plus size={14} aria-hidden />Rappel</button>
               </div>
-              <p className="mt-1 text-[12px] text-fg3">Les rappels sont enregistrés ; les notifications seront activées plus tard.</p>
+              {/* Aucun mécanisme ne délivre encore les rappels (ni Web Push, ni tâche planifiée) : on le dit clairement. */}
+              <p className="mt-1 text-[12px] text-fg3" role="note">
+                {d.reminders.length
+                  ? `Rappel${d.reminders.length > 1 ? "s" : ""} enregistré${d.reminders.length > 1 ? "s" : ""}, notification non active : aucune alerte ne sera envoyée pour l'instant.`
+                  : "Notifications non actives : un rappel est enregistré mais ne déclenche encore aucune alerte."}
+              </p>
             </fieldset>
           </div>
 
@@ -384,4 +389,6 @@ function SheetBody({ item, defaults, onClose, onSave, onDelete }: { item: Planne
 }
 
 export type TaskPayload = ReturnType<typeof payloadOf>;
+/** Champs du formulaire (valeurs préremplies : saisie rapide, devoir depuis un cours). */
+export type TaskDraft = Draft;
 export const tomorrowDraft = (today: string): Partial<Draft> => ({ due: `${addDays(today, 1)}T18:00` });

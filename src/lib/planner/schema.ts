@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PLANNER_KINDS = ["homework", "appointment", "work-task", "personal-project", "study-session", "event", "holiday", "leave", "school-period", "course-note"] as const;
+export const PLANNER_KINDS = ["homework", "appointment", "work-task", "personal-project", "study-session", "event", "holiday", "leave", "school-period", "work-period", "vacation", "course-note"] as const;
 export const PLANNER_CATEGORIES = ["school", "work", "appointment", "task", "leisure", "holiday", "personal"] as const;
 
 const iso = z.string().refine((v) => !Number.isNaN(Date.parse(v)), "Date ISO attendue");

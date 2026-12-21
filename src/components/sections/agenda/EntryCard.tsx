@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef } from "react";
-import { Building2, MapPin, StickyNote, User, X } from "lucide-react";
+import { Building2, ClipboardPlus, MapPin, StickyNote, User, X } from "lucide-react";
 import { Chip } from "@/components/ui/Card";
 import { CATEGORY_STYLE, type AgendaEntry } from "@/lib/planner/agenda";
 import { formatDateTime, formatDuration } from "@/lib/time";
-import { describeChange, durationMinutes, parisDate, parisHHMM } from "./shared";
+import { SOURCE_LABEL, describeChange, durationMinutes, homeworkHref, parisDate, parisHHMM } from "./shared";
 
 export function entryTime(e: AgendaEntry): string {
   if (e.allDay) return "Journée entière";
@@ -22,13 +22,25 @@ export function StatusChips({ entry }: { entry: AgendaEntry }) {
       {entry.status === "cancelled" ? <Chip color="var(--bad)">Annulé</Chip> : null}
       {entry.status === "changed" ? <Chip color="var(--warn)">Modifié</Chip> : null}
       {entry.source === "manual" && entry.status === "done" ? <Chip color="var(--ok)">Terminé</Chip> : null}
+      {entry.confirmation === "assumed" ? <Chip color="var(--warn)">Non confirmé</Chip> : entry.confirmation === "tentative" ? <Chip color="var(--warn)">À confirmer</Chip> : null}
       {entry.priority === "urgent" ? <Chip color="var(--bad)">Urgent</Chip> : entry.priority === "high" ? <Chip color="var(--warn)">Prioritaire</Chip> : null}
     </>
   );
 }
 
 /** Carte complète d'une entrée : matière, horaires, salle, campus, intervenant, modifications, notes. */
-export function EntryCard({ entry, progress, showDate }: { entry: AgendaEntry; progress?: number | null; showDate?: boolean }) {
+/** Bouton « Ajouter un devoir » (cours MyGES) : ouvre Tâches avec matière, intervenant et échéance préremplis. */
+export function HomeworkLink({ href }: { href: string | null }) {
+  if (!href) return null;
+  return (
+    <Link href={href} className="pressable mt-2 inline-flex items-center gap-1.5 rounded-full bg-fill2 px-3.5 py-1.5 text-[13px] font-semibold">
+      <ClipboardPlus size={14} aria-hidden />Ajouter un devoir
+    </Link>
+  );
+}
+
+/** `homework` : lien « Ajouter un devoir » à afficher dans la carte (seulement si la carte n'est pas elle-même un bouton). */
+export function EntryCard({ entry, progress, showDate, homework }: { entry: AgendaEntry; progress?: number | null; showDate?: boolean; homework?: string | null }) {
   const style = CATEGORY_STYLE[entry.category];
   const cancelled = entry.status === "cancelled";
   const minutes = durationMinutes(entry);
@@ -43,7 +55,7 @@ export function EntryCard({ entry, progress, showDate }: { entry: AgendaEntry; p
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-fg2">
         <span className="num">{showDate && (entry.start ?? entry.due) ? `${new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Paris" }).format(new Date((entry.start ?? entry.due)!))} · ` : ""}{entryTime(entry)}</span>
         {minutes && !entry.allDay ? <span>{formatDuration(minutes)}</span> : null}
-        <span>{style.label}{entry.source === "myges" ? " · MyGES" : ""}</span>
+        <span>{style.label}{entry.source !== "manual" ? ` · ${SOURCE_LABEL[entry.source]}` : ""}</span>
         {entry.location ? <span className="inline-flex items-center gap-1"><MapPin size={12} aria-hidden />{entry.location}</span> : null}
         {entry.campus ? <span className="inline-flex items-center gap-1"><Building2 size={12} aria-hidden />{entry.campus}</span> : null}
         {entry.teacher ? <span className="inline-flex items-center gap-1"><User size={12} aria-hidden />{entry.teacher}</span> : null}
@@ -74,6 +86,7 @@ export function EntryCard({ entry, progress, showDate }: { entry: AgendaEntry; p
       ) : entry.awaitingSummary ? (
         <p className="mt-1.5 text-[12px] text-fg3">Pas encore de résumé : raconte ce cours à ChatGPT pour qu&apos;il l&apos;ajoute.</p>
       ) : null}
+      {homework ? <HomeworkLink href={homework} /> : null}
       {progress != null ? (
         <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-fill2" role="progressbar" aria-label="Avancement du cours" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
           <div className="h-full rounded-full" style={{ width: `${progress}%`, background: style.color }} />
@@ -84,7 +97,7 @@ export function EntryCard({ entry, progress, showDate }: { entry: AgendaEntry; p
 }
 
 /** Feuille de détail d'une entrée (vues semaine, mois) : Échap ferme, le focus revient au déclencheur. */
-export function EntryDialog({ entry, onClose }: { entry: AgendaEntry | null; onClose: () => void }) {
+export function EntryDialog({ entry, onClose, entries = [] }: { entry: AgendaEntry | null; onClose: () => void; entries?: AgendaEntry[] }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!entry) return;
@@ -120,6 +133,7 @@ export function EntryDialog({ entry, onClose }: { entry: AgendaEntry | null; onC
               <button type="button" onClick={onClose} aria-label="Fermer" className="pressable grid size-9 flex-none place-items-center rounded-full bg-fill2"><X size={18} /></button>
             </div>
             <EntryCard entry={entry} />
+            <HomeworkLink href={homeworkHref(entry, entries)} />
             {entry.source === "manual" ? <Link href="/taches" className="pressable mt-3 inline-block rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold">Modifier dans Tâches</Link> : null}
             {entry.start && entry.end && parisDate(entry.start) !== parisDate(entry.end) ? <p className="mt-2 text-[12.5px] text-fg3">Jusqu&apos;au {formatDateTime(entry.end)}</p> : null}
           </motion.div>

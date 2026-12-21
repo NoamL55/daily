@@ -8,6 +8,8 @@ import "server-only";
  * Corrige par rapport à l'intégration existante : réponse 204 = liste vide, durée réelle
  * du jeton, User-Agent explicite, coefficient « N.C. » = non communiqué (jamais 1).
  */
+import { decodeEntities, htmlToText } from "@/lib/html-entities";
+
 const AUTH_URL = "https://authentication.kordis.fr/oauth/authorize?response_type=token&client_id=skolae-app";
 const API = "https://api.kordis.fr";
 const UA = "daily/1.0";
@@ -160,8 +162,9 @@ export function normalizeAbsences(raw: Array<Record<string, unknown>> | null): M
   return (raw ?? []).map((a) => ({ course: String(a.course_name ?? "Cours"), date: new Date(Number(a.date)).toISOString(), justified: Boolean(a.justified), trimester: typeof a.trimester_name === "string" ? a.trimester_name : undefined }));
 }
 
+/** HTML MyGES → texte brut, entités décodées (&eacute;, &#039;…) : jamais injecté comme HTML. */
 export function stripHtml(html: unknown): string {
-  return typeof html === "string" ? html.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim() : "";
+  return htmlToText(html);
 }
 
 export type MygesProjectStep = { title: string; course?: string; dueAt: string; description: string };
@@ -174,7 +177,7 @@ export function normalizeProjectSteps(raw: Array<Record<string, unknown>> | null
 export type MygesNews = { id: string; title: string; date: string; text: string };
 export function normalizeNews(raw: { content?: Array<Record<string, unknown>> } | Array<Record<string, unknown>> | null): MygesNews[] {
   const list = Array.isArray(raw) ? raw : (raw?.content ?? []);
-  return list.map((n) => ({ id: String(n.ne_id ?? n.id ?? ""), title: String(n.title ?? "Actualité"), date: new Date(Number(n.date)).toISOString(), text: stripHtml(n.html).slice(0, 4000) }));
+  return list.map((n) => ({ id: String(n.ne_id ?? n.id ?? ""), title: decodeEntities(String(n.title ?? "Actualité")).trim() || "Actualité", date: new Date(Number(n.date)).toISOString(), text: stripHtml(n.html).slice(0, 4000) }));
 }
 
 /* ---------- Cours de l'année, supports et projets ----------

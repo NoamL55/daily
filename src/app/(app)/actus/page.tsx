@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Newspaper } from "lucide-react";
 import { ArticleCard, ArticleHero, ArticleRow } from "@/components/sections/Articles";
 import { Card, Empty, PageTitle } from "@/components/ui/Card";
-import { FreshnessChip } from "@/components/ui/Meta";
+import { DataStateBadge } from "@/components/ui/DataStateBadge";
+import { briefingSectionState } from "@/lib/data-state";
 import type { Article } from "@/lib/schema/briefing";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
@@ -63,7 +64,7 @@ export default async function ActusPage({ searchParams }: { searchParams: PageSe
   return (
     <div data-tone="news">
       <PageTitle title="Actualités" subtitle={`Édition du ${formatLongDate(date)}`} tone="news">
-        <FreshnessChip checkedAt={briefing.freshness.news} />
+        <DataStateBadge {...briefingSectionState(briefing, "news", { present: everything.length > 0 })} />
       </PageTitle>
 
       <nav aria-label="Rubriques d'actualité" className="scroll-x no-scrollbar -mx-1 mb-5 flex gap-2 px-1 py-1">

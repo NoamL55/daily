@@ -5,6 +5,9 @@ import { Card, CardHeader, Chip, Empty, Stat } from "@/components/ui/Card";
 import { Countdown } from "@/components/ui/Live";
 import type { GradeBook } from "@/lib/grades/compute";
 import type { MygesNews } from "@/lib/myges/client";
+import { NEWS_MAX_AGE_DAYS, prepareNews } from "@/lib/myges/news";
+import { serviceState } from "@/lib/data-state";
+import { DataStateBadge } from "@/components/ui/DataStateBadge";
 import type { AgendaEntry } from "@/lib/planner/agenda";
 import type { PlannerItem } from "@/lib/planner/schema";
 import { formatDateTime, formatDay, formatDuration, formatShortDate, formatTime } from "@/lib/time";
@@ -204,22 +207,42 @@ export function ShareCard({ share7, share30, sync }: { share7: Share; share30: S
   );
 }
 
+function NewsItemRow({ n }: { n: MygesNews }) {
+  return (
+    <li className="well px-3.5 py-2.5">
+      <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">{n.title}</span><span className="flex-none text-[12px] text-fg3">{formatDay(n.date)}</span></div>
+      {n.text ? <p className="clamp-3 mt-0.5 whitespace-pre-line text-[13px] text-fg2">{n.text}</p> : null}
+    </li>
+  );
+}
+
 export function NewsCard({ news }: { news: { data: MygesNews[]; fetchedAt: string } | null }) {
+  // Entités décodées, plus récentes d'abord ; au-delà de 60 jours, repliées sous « Données anciennes ».
+  const { recent, old } = prepareNews(news?.data ?? []);
+  const state = news ? serviceState({ lastSuccessAt: news.fetchedAt, maxAgeMinutes: 48 * 60 }) : "unverified";
   return (
     <Card tone="planning" className={`pb-4 ${OVERVIEW_SLOTS.news}`} index={7}>
-      <CardHeader icon={<Megaphone size={17} />} title="Actualités de l'école" />
-      {news?.data.length ? (
+      <CardHeader icon={<Megaphone size={17} />} title="Actualités de l'école" meta={<DataStateBadge state={state} checkedAt={news?.fetchedAt} source="MyGES" showTime={false} />} />
+      {recent.length ? (
         <ul className="grid gap-2 px-4 pt-3 md:grid-cols-2">
-          {news.data.slice(0, 6).map((n) => (
-            <li key={n.id} className="well px-3.5 py-2.5">
-              <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">{n.title}</span><span className="flex-none text-[12px] text-fg3">{formatDay(n.date)}</span></div>
-              {n.text ? <p className="clamp-3 mt-0.5 whitespace-pre-line text-[13px] text-fg2">{n.text}</p> : null}
-            </li>
-          ))}
+          {recent.slice(0, 6).map((n) => <NewsItemRow key={n.id} n={n} />)}
         </ul>
+      ) : news ? (
+        <Empty icon={<Megaphone size={24} />} title="Aucune actualité récente" className="!py-6">MyGES ne publie aucune actualité de moins de {NEWS_MAX_AGE_DAYS} jours.</Empty>
       ) : (
-        <Empty icon={<Megaphone size={24} />} title="Aucune actualité" className="!py-6">Les actualités MyGES apparaîtront après une synchronisation réussie.</Empty>
+        <Empty icon={<Megaphone size={24} />} title="Actualités non vérifiées" className="!py-6">Aucune synchronisation MyGES réussie : les actualités ne sont pas encore connues.</Empty>
       )}
+      {old.length ? (
+        <details className="group mx-4 mt-2">
+          <summary className="pressable flex cursor-pointer list-none items-center gap-2 rounded-lg px-1 py-1.5 text-[12.5px] text-fg3 [&::-webkit-details-marker]:hidden">
+            <DataStateBadge state="stale" showTime={false} />
+            <span>{old.length} actualité{old.length > 1 ? "s" : ""} de plus de {NEWS_MAX_AGE_DAYS} jours</span>
+          </summary>
+          <ul className="grid gap-2 pt-2 md:grid-cols-2">
+            {old.slice(0, 6).map((n) => <NewsItemRow key={n.id} n={n} />)}
+          </ul>
+        </details>
+      ) : null}
       <SourceLine source="MyGES" at={news?.fetchedAt} />
     </Card>
   );

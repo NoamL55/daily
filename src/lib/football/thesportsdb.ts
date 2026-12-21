@@ -1,5 +1,6 @@
 import "server-only";
 import { configureLimiter, limitedFetch } from "./cache";
+import { recordRun } from "@/lib/service-runs";
 import type { FootballDataProvider, Lineup, LineupPlayer, Match, MatchDetail, MatchEvent, MatchEventKind, MatchStatus, SquadPlayer, Standing, TeamInfo } from "./types";
 
 /**
@@ -16,10 +17,19 @@ configureLimiter(ID, 12); // Limite réelle observée : blocage Cloudflare vers 
 type Raw = Record<string, string | null | undefined>;
 
 async function get<T>(path: string): Promise<T> {
-  const res = await limitedFetch(ID, `${BASE()}/${path}`, { headers: { Accept: "application/json" } });
-  const text = await res.text();
-  if (!text.trim().startsWith("{")) throw new Error("Réponse non JSON (limite du fournisseur ?)");
-  return JSON.parse(text) as T;
+  try {
+    const res = await limitedFetch(ID, `${BASE()}/${path}`, { headers: { Accept: "application/json" } });
+    const text = await res.text();
+    if (!text.trim().startsWith("{")) throw new Error("Réponse non JSON (limite du fournisseur ?)");
+    const value = JSON.parse(text) as T;
+    void recordRun("thesportsdb", true, { detail: THESPORTSDB_FREE() ? "Clé gratuite : listes tronquées, environ 12 appels par minute" : undefined });
+    return value;
+  } catch (error) {
+    // Un refus du limiteur local n'est pas une tentative auprès du fournisseur : rien à noter.
+    const local = error instanceof Error && /^(Limite de requêtes|Fournisseur en pause)/.test(error.message);
+    if (!local) void recordRun("thesportsdb", false, { error });
+    throw error;
+  }
 }
 
 const num = (v: string | null | undefined): number | undefined => {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CommuteSettingsSection } from "@/components/sections/CommuteSettings";
 import { SettingsClient, type SettingsInfo } from "@/components/sections/SettingsClient";
 import { PageTitle } from "@/components/ui/Card";
 import { requireSession } from "@/lib/auth/guard";
@@ -32,6 +33,7 @@ export default async function ReglagesPage() {
     <div>
       <PageTitle title="Réglages" subtitle="Apparence, installation, publication et session." />
       <SettingsClient info={info} />
+      <CommuteSettingsSection />
     </div>
   );
 }
