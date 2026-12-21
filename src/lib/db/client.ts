@@ -1,0 +1,190 @@
+import "server-only";
+
+/**
+ * Accès SQL minimal : une fonction `query(texte, paramètres)` qui renvoie des lignes.
+ * - Production : Neon (pilote HTTP serverless), via DATABASE_URL posée par l'intégration Vercel.
+ * - Tests : PGlite (Postgres en mémoire), injecté par setDatabase().
+ * Toutes les requêtes sont paramétrées : aucune valeur n'est concaténée dans le SQL.
+ */
+export type Row = Record<string, unknown>;
+export type Db = { query<T extends Row = Row>(text: string, params?: unknown[]): Promise<T[]> };
+
+let injected: Db | null = null;
+let neonDb: Db | null = null;
+let migrated: Promise<void> | null = null;
+
+export function setDatabase(db: Db | null) {
+  injected = db;
+  migrated = null;
+}
+
+export function databaseConfigured(): boolean {
+  return Boolean(injected || process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.DAILY_LOCAL_DB);
+}
+
+export class DatabaseUnavailable extends Error {
+  constructor() {
+    super("Base de données non configurée : ajouter Neon au projet Vercel (voir DEPLOYMENT.md)");
+  }
+}
+
+async function base(): Promise<Db> {
+  if (injected) return injected;
+  if (neonDb) return neonDb;
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!url && process.env.DAILY_LOCAL_DB && process.env.NODE_ENV !== "production" || (!url && process.env.DAILY_LOCAL_DB && process.env.DAILY_E2E === "1")) {
+    // Développement et tests de bout en bout : Postgres embarqué (PGlite) dans un dossier local.
+    const mod = "@electric-sql/pglite";
+    const { PGlite } = (await import(/* turbopackIgnore: true */ /* webpackIgnore: true */ mod)) as typeof import("@electric-sql/pglite");
+    // Une seule instance par processus, même si Next charge ce module dans plusieurs graphes.
+    const g = globalThis as unknown as { __dailyPglite?: InstanceType<typeof PGlite> };
+    g.__dailyPglite ??= new PGlite(process.env.DAILY_LOCAL_DB);
+    const pg = g.__dailyPglite;
+    neonDb = { query: async (text, params = []) => (await pg.query(text, params as never[])).rows as never };
+    return neonDb;
+  }
+  if (!url) throw new DatabaseUnavailable();
+  const { neon } = await import("@neondatabase/serverless");
+  const sql = neon(url);
+  neonDb = { query: async (text, params = []) => (await sql.query(text, params)) as never };
+  return neonDb;
+}
+
+export async function db(): Promise<Db> {
+  const d = await base();
+  if (!migrated) migrated = migrate(d).catch((e) => {
+    migrated = null;
+    throw e;
+  });
+  await migrated;
+  return d;
+}
+
+/** Schéma idempotent, appliqué au premier accès. */
+export const MIGRATIONS: string[] = [
+  `CREATE TABLE IF NOT EXISTS planner_items (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT,
+    category TEXT NOT NULL DEFAULT 'personal',
+    subject TEXT,
+    start_at TIMESTAMPTZ,
+    end_at TIMESTAMPTZ,
+    all_day BOOLEAN NOT NULL DEFAULT FALSE,
+    due_at TIMESTAMPTZ,
+    priority TEXT NOT NULL DEFAULT 'normal',
+    status TEXT NOT NULL DEFAULT 'todo',
+    estimate_minutes INTEGER,
+    location TEXT,
+    recurrence TEXT,
+    subtasks JSONB NOT NULL DEFAULT '[]'::jsonb,
+    links JSONB NOT NULL DEFAULT '[]'::jsonb,
+    reminders JSONB NOT NULL DEFAULT '[]'::jsonb,
+    position DOUBLE PRECISION NOT NULL DEFAULT 0,
+    source TEXT NOT NULL DEFAULT 'manual',
+    external_id TEXT,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS planner_items_time ON planner_items (start_at, due_at) WHERE deleted = FALSE`,
+  `CREATE TABLE IF NOT EXISTS myges_account (
+    id TEXT PRIMARY KEY DEFAULT 'owner',
+    username_enc TEXT,
+    token_enc TEXT,
+    token_expires_at TIMESTAMPTZ,
+    key_version INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'disconnected',
+    last_sync_at TIMESTAMPTZ,
+    last_error TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS myges_events (
+    reservation_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    type TEXT,
+    modality TEXT,
+    start_at TIMESTAMPTZ NOT NULL,
+    end_at TIMESTAMPTZ NOT NULL,
+    teacher TEXT,
+    room TEXT,
+    campus TEXT,
+    color TEXT,
+    status TEXT NOT NULL DEFAULT 'scheduled',
+    changes JSONB NOT NULL DEFAULT '[]'::jsonb,
+    raw_hash TEXT,
+    first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS myges_data (
+    kind TEXT PRIMARY KEY,
+    payload JSONB NOT NULL,
+    fetched_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS myges_runs (
+    id BIGSERIAL PRIMARY KEY,
+    started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ok BOOLEAN NOT NULL,
+    summary TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_places (
+    id TEXT PRIMARY KEY,
+    label TEXT NOT NULL,
+    address TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'other',
+    prep_minutes INTEGER NOT NULL DEFAULT 0
+  )`,
+  // Carnet de notes propre à DAILY (jamais écrasé par MyGES : voir docs/ECOLE.md).
+  `CREATE TABLE IF NOT EXISTS grade_blocks (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    trimester INTEGER,
+    position DOUBLE PRECISION NOT NULL DEFAULT 0,
+    ects_target DOUBLE PRECISION,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS grade_subjects (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    myges_course TEXT UNIQUE,
+    block_id TEXT REFERENCES grade_blocks(id) ON DELETE SET NULL,
+    trimester INTEGER,
+    coef DOUBLE PRECISION,
+    ects DOUBLE PRECISION,
+    myges_coef DOUBLE PRECISION,
+    myges_ects DOUBLE PRECISION,
+    myges_average DOUBLE PRECISION,
+    teacher TEXT,
+    weighting JSONB,
+    hidden BOOLEAN NOT NULL DEFAULT FALSE,
+    position DOUBLE PRECISION NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS grade_entries (
+    id TEXT PRIMARY KEY,
+    subject_id TEXT NOT NULL REFERENCES grade_subjects(id) ON DELETE CASCADE,
+    label TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'cc',
+    value DOUBLE PRECISION NOT NULL,
+    out_of DOUBLE PRECISION NOT NULL DEFAULT 20,
+    weight DOUBLE PRECISION,
+    date TEXT,
+    source TEXT NOT NULL DEFAULT 'manual',
+    myges_key TEXT UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS grade_entries_subject ON grade_entries (subject_id)`,
+  `CREATE TABLE IF NOT EXISTS grade_settings (
+    id TEXT PRIMARY KEY DEFAULT 'owner',
+    weighting JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+];
+
+async function migrate(d: Db) {
+  for (const statement of MIGRATIONS) await d.query(statement);
+}

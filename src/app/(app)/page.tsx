@@ -1,0 +1,308 @@
+import { CalendarDays, CloudOff, CloudSun, Cpu, FlaskConical, Gamepad2, Lightbulb, Mail, Newspaper, Shield, Sparkles, TrainFront, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { ArticleHero, ArticleRow } from "@/components/sections/Articles";
+import { EMAIL_STATE, sortEmails } from "@/components/sections/Emails";
+import { Line8Map, TRANSPORT_STATUS, effectiveStatus } from "@/components/sections/Line8";
+import { InjuryCard, MatchCard } from "@/components/sections/Psg";
+import { ScheduleTimeline } from "@/components/sections/Schedule";
+import { parisInstant, toScheduleEvents } from "@/components/sections/agenda/shared";
+import { ShabbatCard } from "@/components/sections/Shabbat";
+import { HourlyStrip, WeatherIcon, weatherBackdrop } from "@/components/sections/Weather";
+import { Card, CardHeader, Chip, Empty } from "@/components/ui/Card";
+import { BigClock } from "@/components/ui/Live";
+import { FreshnessChip, SourceLink } from "@/components/ui/Meta";
+import { allArticles } from "@/lib/briefings";
+import { MatchCard as ProviderMatchCard } from "@/components/sections/football/MatchCard";
+import { isPsg, psgOverview } from "@/lib/football";
+import { PRIORITY_META, PROJECT_META, STATUS_META } from "@/lib/innovation-meta";
+import { loadInnovations } from "@/lib/innovations";
+import { withEdition } from "@/lib/nav";
+import { pageEdition, type PageSearch } from "@/lib/page";
+import { habitualSchedule } from "@/lib/habitual";
+import { loadAgenda } from "@/lib/planner/load";
+import { getLiveShabbat } from "@/lib/services/hebcal";
+import { getWeather } from "@/lib/services/weather";
+import { addDays, formatDateTime, formatLongDate, formatTime, parisParts, weekdayOf } from "@/lib/time";
+
+export const metadata = { title: "Aujourd'hui" };
+
+function defaultGreeting(): string {
+  const { hour } = parisParts();
+  return hour < 5 ? "Bonne nuit" : hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
+}
+
+export default async function HomePage({ searchParams }: { searchParams: PageSearch }) {
+  const { edition, briefing, archiveDate } = await pageEdition(searchParams);
+  const date = briefing?.date ?? edition.today;
+  const isFriday = weekdayOf(date) === 5;
+  const [weather, liveShabbat, football] = await Promise.all([
+    archiveDate ? null : getWeather(),
+    isFriday && !archiveDate ? getLiveShabbat() : null,
+    // Matchs du PSG : fournisseur de données sportives (le briefing n'a plus à les publier).
+    archiveDate ? null : psgOverview().catch(() => null),
+  ]);
+  const providerNext = football?.next.value.find((m) => m.status === "scheduled" || m.status === "live" || m.status === "halftime") ?? null;
+  const providerLast = football?.last.value.filter((m) => m.status === "finished").at(-1) ?? null;
+  const providerResult = providerLast?.score ? (() => {
+    const psgHome = isPsg(providerLast.home);
+    const mine = psgHome ? providerLast.score.home : providerLast.score.away;
+    const theirs = psgHome ? providerLast.score.away : providerLast.score.home;
+    return mine > theirs ? ("W" as const) : mine < theirs ? ("L" as const) : ("D" as const);
+  })() : null;
+  const link = (href: string) => withEdition(href, archiveDate);
+
+  const articles = briefing ? allArticles(briefing) : [];
+  const headline =
+    articles.find((a) => a.article.id === briefing?.headlineArticleId) ?? articles.find((a) => a.article.importance === "lead") ?? articles.find((a) => a.section !== "tech" && a.section !== "psg") ?? articles[0];
+  const news = articles.filter((a) => a !== headline && ["monde", "france", "paris"].includes(a.section)).slice(0, 5);
+  const tech = articles.filter((a) => a !== headline && a.section === "tech").slice(0, 3);
+
+  // Planning : agenda du jour (cours MyGES + éléments manuels) quand la base est prête et non vide, sinon briefing, puis planning habituel.
+  const agendaToday = archiveDate ? null : await loadAgenda(parisInstant(edition.today), parisInstant(addDays(edition.today, 1)));
+  const agendaEvents = agendaToday?.databaseReady && !agendaToday.error ? toScheduleEvents(agendaToday.entries, edition.today) : [];
+  const fromAgenda = agendaEvents.length > 0;
+  const agendaSync = agendaToday?.myges?.lastSyncAt ?? null;
+  const usesHabit = !briefing || briefing.schedule.length === 0;
+  const schedule = usesHabit ? habitualSchedule(date) : briefing.schedule;
+  const emails = briefing ? sortEmails(briefing.importantEmails) : [];
+  const openEmails = emails.filter((e) => e.state !== "resolved");
+  const transport = briefing?.transport ?? null;
+  const tStatus = TRANSPORT_STATUS[effectiveStatus(transport)];
+  const tripImpact = transport?.disruptions.filter((d) => d.impactOnTrip !== "none") ?? [];
+
+  const matches = briefing ? [...briefing.psg.matches].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff)) : [];
+  const nextMatch = matches.find((m) => m.status === "scheduled" || m.status === "live");
+  const lastMatch = [...matches].reverse().find((m) => m.status === "finished");
+  const unavailable = briefing?.psg.injuries.filter((i) => i.status === "out" || i.status === "doubtful") ?? [];
+  const games = articles.filter((a) => a !== headline && a.section === "jeux").slice(0, 3);
+  // Innovations signalées aujourd'hui : simples renvois vers les fiches de la base cumulative.
+  const refs = briefing ? [...briefing.darsInnovations.map((r) => ({ ...r, project: "dars" as const })), ...briefing.lastSunInnovations.map((r) => ({ ...r, project: "le-dernier-soleil" as const }))] : [];
+  const bases = refs.length ? await Promise.all([loadInnovations("dars"), loadInnovations("le-dernier-soleil")]).catch(() => null) : null;
+  const flagged = refs.slice(0, 4).map((ref) => ({ ref, item: (ref.project === "dars" ? bases?.[0] : bases?.[1])?.file.items.find((i) => i.id === ref.id) ?? null }));
+  const psgNews = briefing?.psg.news ?? [];
+  const criticalAlerts = briefing?.technology.securityAlerts.filter((a) => a.severity === "critical" || a.severity === "high") ?? [];
+
+  return (
+    <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-2 xl:grid-cols-12 xl:gap-4">
+      {/* 1-4. Salutation, date, heure, dernière publication */}
+      <Card index={0} className="overflow-hidden p-5 md:col-span-2 md:p-7 xl:col-span-8" label="Briefing du jour">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <p className="text-[15px] capitalize text-fg2">{formatLongDate(date)}</p>
+            {/* Une salutation courte devient le titre ; une phrase plus longue (note de l'éditeur) passe en sous-titre. */}
+            <h1 className="display mt-1 text-[38px] md:text-[56px]">{briefing?.greeting && briefing.greeting.length <= 48 ? briefing.greeting : (process.env.DAILY_OWNER_NAME ? `${defaultGreeting()} ${process.env.DAILY_OWNER_NAME}` : defaultGreeting())}</h1>
+            {briefing?.greeting && briefing.greeting.length > 48 ? <p className="mt-2 max-w-2xl text-[15.5px] text-fg2">{briefing.greeting}</p> : null}
+          </div>
+          <BigClock className="display text-[44px] text-fg2 md:text-[64px]" />
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {edition.storeError ? (
+            <Chip color="var(--bad)"><TriangleAlert size={12} aria-hidden />{edition.storeError}</Chip>
+          ) : !briefing ? (
+            <Chip color="var(--fg-3)">Aucun briefing publié pour l'instant</Chip>
+          ) : archiveDate ? (
+            <Chip color="var(--info)">Édition archivée</Chip>
+          ) : edition.isToday ? (
+            <Chip color="var(--ok)"><span className="dot pulse-dot !size-[6px]" />Briefing publié à {formatTime(briefing.publishedAt ?? briefing.generatedAt)}</Chip>
+          ) : (
+            <Chip color="var(--warn)"><TriangleAlert size={12} aria-hidden />Le briefing du jour n'est pas encore publié : voici celui du {formatLongDate(briefing.date)}</Chip>
+          )}
+          {briefing ? <span className="text-[13px] text-fg3">Généré {formatDateTime(briefing.generatedAt)}, modifié {formatDateTime(briefing.updatedAt)}</span> : null}
+          {edition.loaded?.appliedUpdates.length ? <Chip color="var(--accent)">{edition.loaded.appliedUpdates.length} actualisation{edition.loaded.appliedUpdates.length > 1 ? "s" : ""} dans la journée</Chip> : null}
+        </div>
+        {edition.failures.length || edition.loaded?.rejectedUpdates.length ? (
+          <div role="alert" className="mt-4 rounded-[var(--radius-sm)] px-4 py-3 text-[13.5px]" style={{ background: "color-mix(in srgb, var(--bad) 13%, transparent)", boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--bad) 34%, transparent)" }}>
+            <div className="font-semibold">Une publication a échoué : les nouvelles données ne sont pas affichées.</div>
+            <ul className="mt-1 list-disc pl-5 text-fg2">
+              {edition.failures.slice(0, 2).map((f) => <li key={f.date}>Briefing du {f.date} refusé : {f.errors[0]}{f.errors.length > 1 ? ` (+ ${f.errors.length - 1})` : ""}</li>)}
+              {edition.loaded?.rejectedUpdates.slice(0, 2).map((u) => <li key={u.name}>Actualisation {u.name} refusée : {u.errors[0]}</li>)}
+            </ul>
+            <Link href="/admin" className="mt-1.5 inline-block font-medium underline underline-offset-2">Voir et corriger dans Publication</Link>
+          </div>
+        ) : null}
+      </Card>
+
+      {/* 5. Planning */}
+      <Card index={1} tone="planning" className="pb-5 xl:col-span-4 xl:row-span-2">
+        <CardHeader icon={<CalendarDays size={17} />} title="Planning" href={link("/planning")} meta={fromAgenda ? <Chip color="var(--ok)">{agendaSync ? `MyGES, synchronisé à ${formatTime(agendaSync)}` : "Agenda"}</Chip> : usesHabit ? <span className="text-warn">Habituel, non confirmé</span> : <FreshnessChip checkedAt={briefing?.freshness.schedule} />} />
+        <div className="px-5 pt-4">
+          {fromAgenda ? (
+            <ScheduleTimeline events={agendaEvents} date={edition.today} isToday compact />
+          ) : schedule.length ? (
+            <ScheduleTimeline events={schedule} date={date} isToday={!archiveDate && date === edition.today} compact />
+          ) : (
+            <Empty icon={<CalendarDays size={26} />} title="Rien de prévu" className="!py-10">Aucun événement connu pour cette journée.</Empty>
+          )}
+          <p className="mt-3 text-[12px] text-fg3">Source : {fromAgenda ? (agendaSync ? `agenda, MyGES synchronisé à ${formatTime(agendaSync)}` : "agenda DAILY") : usesHabit ? "planning habituel, non confirmé" : "briefing"}</p>
+        </div>
+      </Card>
+
+      {/* 6. Mails importants */}
+      <Card index={2} tone="mails" className="pb-4 xl:col-span-4">
+        <CardHeader icon={<Mail size={17} />} title="Mails importants" href={link("/mails")} meta={openEmails.length ? <Chip>{openEmails.length} à suivre</Chip> : null} />
+        <div className="space-y-1 px-3 pt-3">
+          {emails.length ? (
+            emails.slice(0, 3).map((email) => (
+              <Link key={email.id} href={link("/mails")} className={`pressable hover-fill flex items-start gap-3 rounded-[var(--radius-xs)] px-2 py-2 ${email.state === "resolved" ? "opacity-60" : ""}`}>
+                <span className="dot mt-[7px]" style={{ color: EMAIL_STATE[email.state].color }} title={EMAIL_STATE[email.state].label} />
+                <span className="min-w-0">
+                  <span className="block truncate text-[14.5px] font-semibold">{email.subject}</span>
+                  <span className="block truncate text-[13px] text-fg2">{email.from} · {EMAIL_STATE[email.state].label}{email.state !== "resolved" && email.deadline ? ` · échéance ${email.deadline}` : ""}</span>
+                </span>
+              </Link>
+            ))
+          ) : (
+            <Empty icon={<Mail size={24} />} title="Aucun mail important" className="!py-6">{briefing ? "Rien à signaler dans ce briefing." : "Les mails sont sélectionnés dans le briefing."}</Empty>
+          )}
+        </div>
+      </Card>
+
+      {/* 7. Météo */}
+      <Card index={3} tone="weather" className="relative overflow-hidden pb-4 xl:col-span-4">
+        {weather ? (
+          <>
+            <div className="absolute inset-0 opacity-55" style={{ background: weatherBackdrop(weather.current.condition, weather.current.isDay) }} aria-hidden />
+            <div className="on-photo relative">
+              <Link href="/meteo" className="pressable block px-5 pt-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="muted text-[14px] font-medium">{weather.location}</div>
+                    <div className="num display text-[64px] leading-none">{weather.current.temperature}°</div>
+                  </div>
+                  <div className="text-right">
+                    <WeatherIcon condition={weather.current.condition} isDay={weather.current.isDay} size={38} className="ml-auto" />
+                    <div className="mt-1 text-[14px] font-medium">{weather.current.label}</div>
+                    <div className="muted num text-[13px]">Max {weather.today.max}° · Min {weather.today.min}°</div>
+                  </div>
+                </div>
+              </Link>
+              <div className="mt-2 px-3"><HourlyStrip weather={weather} count={10} /></div>
+              {briefing?.weather?.advice ? <p className="muted mx-5 mt-2 border-t border-white/15 pt-2.5 text-[13.5px]">{briefing.weather.advice}</p> : null}
+            </div>
+          </>
+        ) : (
+          <>
+            <CardHeader icon={<CloudSun size={17} />} title="Météo" href="/meteo" />
+            <Empty icon={<CloudOff size={26} />} title={archiveDate ? "Météo non archivée" : "Météo indisponible"}>{archiveDate ? "Les prévisions ne sont affichées que pour aujourd'hui." : "Le service météo ne répond pas. Aucune valeur n'est affichée plutôt qu'une valeur fausse."}</Empty>
+          </>
+        )}
+      </Card>
+
+      {/* 8. Transports */}
+      <Card index={4} tone="transport" className="pb-5 xl:col-span-4 xl:col-start-9 xl:row-start-3">
+        <CardHeader icon={<TrainFront size={17} />} title="Ligne 8" href={link("/transports")} meta={<FreshnessChip checkedAt={transport?.checkedAt} freshMinutes={60} staleMinutes={240} />} />
+        <div className="px-5 pt-3">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-9 flex-none place-items-center rounded-full text-[15px] font-bold text-[#1a1024]" style={{ background: "#CEADD2" }} aria-label="Métro ligne 8">8</span>
+            <div className="min-w-0">
+              <div className="font-semibold" style={{ color: `color-mix(in srgb, ${tStatus.color} 80%, var(--fg))` }}>{tStatus.label}</div>
+              <div className="truncate text-[13px] text-fg2">{!transport ? "Aucune vérification dans ce briefing." : tripImpact.length ? `${tripImpact.length} perturbation${tripImpact.length > 1 ? "s" : ""} sur ton trajet` : transport.disruptions.length ? "Ton trajet n'est pas touché" : (transport.summary ?? "Rien à signaler sur ton trajet")}</div>
+            </div>
+          </div>
+          <div className="mt-5"><Line8Map transport={transport} compact /></div>
+        </div>
+      </Card>
+
+      {/* 9. À la une */}
+      {headline && briefing ? (
+        <ArticleHero article={headline.article} section={headline.section} date={briefing.date} priority className="md:col-span-2 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-3 xl:min-h-[520px]" />
+      ) : (
+        <Card index={5} tone="news" className="grid min-h-[300px] place-items-center md:col-span-2 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-3">
+          <Empty icon={<Newspaper size={30} />} title="Pas encore d'actualités">Le briefing du matin est publié chaque jour vers 8 h. Les actualités apparaîtront ici dès sa publication.</Empty>
+        </Card>
+      )}
+
+      {/* 11. PSG */}
+      <Card index={6} tone="psg" className="pb-4 xl:col-span-4 xl:col-start-9 xl:row-start-4">
+        <CardHeader icon={<Shield size={17} />} title="PSG" href={link("/psg")} meta={unavailable.length ? <Chip color="var(--warn)">{unavailable.length} à l'infirmerie</Chip> : null} />
+        <div className="space-y-2.5 px-4 pt-3">
+          {providerNext ? <ProviderMatchCard match={providerNext} inset /> : nextMatch ? <MatchCard match={nextMatch} compact /> : null}
+          {providerLast ? <ProviderMatchCard match={providerLast} result={providerResult} inset /> : lastMatch ? <MatchCard match={lastMatch} compact /> : null}
+          {!providerNext && !providerLast && !nextMatch && !lastMatch && unavailable[0] ? <InjuryCard injury={unavailable[0]} compact /> : null}
+          {!providerNext && !providerLast && !nextMatch && !lastMatch && !unavailable.length && psgNews[0] && briefing ? (
+            <div className="-mx-2">{psgNews.slice(0, 2).map((a) => <ArticleRow key={a.id} article={a} section="psg" date={briefing.date} />)}</div>
+          ) : null}
+          {!providerNext && !providerLast && !nextMatch && !lastMatch && !unavailable.length && !psgNews.length ? <Empty icon={<Shield size={24} />} title="Pas d'information PSG" className="!py-6">Résultats, calendrier et infirmerie arrivent avec le briefing.</Empty> : null}
+        </div>
+      </Card>
+
+      {/* 9 bis. Autres actualités */}
+      <Card index={7} tone="news" className="pb-3 md:col-span-2 xl:col-span-7">
+        <CardHeader icon={<Newspaper size={17} />} title="Actualités" href={link("/actus")} meta={<FreshnessChip checkedAt={briefing?.freshness.news} freshMinutes={360} staleMinutes={1440} />} />
+        <div className="px-3 pt-2">
+          {news.length && briefing ? news.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />) : <Empty title="Aucune autre actualité" className="!py-6" />}
+        </div>
+      </Card>
+
+      {/* 10. Tech et IA */}
+      <Card index={8} tone="tech" className="pb-3 xl:col-span-5">
+        <CardHeader icon={<Cpu size={17} />} title="Tech & IA" href={link("/tech")} meta={criticalAlerts.length ? <span data-tone="security"><Chip>{criticalAlerts.length} alerte{criticalAlerts.length > 1 ? "s" : ""} de sécurité</Chip></span> : null} />
+        <div className="px-3 pt-2">
+          {tech.length && briefing ? tech.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />) : <Empty title="Aucune actualité tech" className="!py-6" />}
+        </div>
+      </Card>
+
+      {/* Jeux vidéo */}
+      <Card index={9} tone="gaming" className="pb-3 md:col-span-2 xl:col-span-7">
+        <CardHeader icon={<Gamepad2 size={17} />} title="Jeux vidéo" href={link("/jeux")} meta={<FreshnessChip checkedAt={briefing?.freshness.gaming} freshMinutes={720} staleMinutes={2880} />} />
+        <div className="px-3 pt-2">
+          {games.length && briefing ? games.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />) : <Empty title="Aucune actualité jeux vidéo" className="!py-6" />}
+        </div>
+      </Card>
+
+      {/* Innovations signalées aujourd'hui */}
+      <Card index={9} tone="innovation" className="pb-4 xl:col-span-5">
+        <CardHeader icon={<FlaskConical size={17} />} title="Innovations" href="/innovations" meta={refs.length ? <Chip>{refs.length} signalée{refs.length > 1 ? "s" : ""}</Chip> : null} />
+        <div className="space-y-2 px-4 pt-3">
+          {flagged.length ? (
+            flagged.map(({ ref, item }) => (
+              <Link key={`${ref.project}-${ref.id}`} href={PROJECT_META[ref.project].href} data-tone={PROJECT_META[ref.project].tone} className="pressable well block px-3.5 py-2.5">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate font-semibold">{item?.name ?? ref.id}</span>
+                  <Chip>{PROJECT_META[ref.project].short}</Chip>
+                </span>
+                <span className="clamp-2 mt-0.5 block text-[13px] text-fg2">{ref.note ?? item?.useCase ?? "Fiche introuvable dans la base."}</span>
+                {item ? <span className="mt-1 block text-[12px] text-fg3">Priorité {PRIORITY_META[item.priority].label.toLowerCase()} · {STATUS_META[item.status].label}</span> : <span className="mt-1 block text-[12px] text-warn">Fiche introuvable dans la base</span>}
+              </Link>
+            ))
+          ) : (
+            <Empty icon={<FlaskConical size={24} />} title="Rien de nouveau aujourd'hui" className="!py-6">Aucune découverte pertinente n'est signalée dans ce briefing. La base complète reste consultable.</Empty>
+          )}
+        </div>
+      </Card>
+
+      {/* Chabbat, le vendredi */}
+      {isFriday && (briefing?.shabbat || liveShabbat) ? (
+        <div className="md:col-span-2 xl:col-span-12">
+          <ShabbatCard shabbat={briefing?.shabbat ?? null} live={liveShabbat} compact />
+        </div>
+      ) : null}
+
+      {/* 12. Motivation et anecdote */}
+      <Card index={10} tone="motivation" tinted className="p-5 md:p-6 xl:col-span-6">
+        <div className="flex items-center gap-2 text-[15px]" style={{ color: "var(--tone)" }}><Sparkles size={17} aria-hidden /><h2 className="title">Pour bien démarrer</h2></div>
+        {briefing?.motivation ? (
+          <>
+            <p className="editorial mt-3 text-[23px] !leading-snug md:text-[27px]">{briefing.motivation.text}</p>
+            {briefing.motivation.tip ? <p className="well mt-4 px-4 py-3 text-[14.5px]"><span className="font-semibold">Le conseil du jour. </span>{briefing.motivation.tip}</p> : null}
+          </>
+        ) : (
+          <p className="mt-3 text-fg3">La motivation du jour arrive avec le briefing.</p>
+        )}
+      </Card>
+      <Card index={11} tone="tech" className="p-5 md:p-6 xl:col-span-6">
+        <div className="flex items-center gap-2 text-[15px]" style={{ color: "var(--tone)" }}><Lightbulb size={17} aria-hidden /><h2 className="title">Le saviez-vous</h2></div>
+        {briefing?.anecdote ? (
+          <>
+            <h3 className="title mt-3 text-[19px]">{briefing.anecdote.title}{briefing.anecdote.year ? <span className="num ml-2 text-[14px] font-medium text-fg3">{briefing.anecdote.year}</span> : null}</h3>
+            <p className="mt-1.5 text-[15px] text-fg2">{briefing.anecdote.text}</p>
+            <div className="mt-3"><SourceLink source={briefing.anecdote.source} /></div>
+          </>
+        ) : (
+          <p className="mt-3 text-fg3">L'anecdote informatique du jour arrive avec le briefing.</p>
+        )}
+        {briefing?.joke ? <p className="mt-4 border-t border-line pt-3 text-[14.5px] italic text-fg2">{briefing.joke.text}</p> : null}
+      </Card>
+    </div>
+  );
+}

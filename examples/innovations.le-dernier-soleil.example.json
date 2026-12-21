@@ -1,0 +1,494 @@
+{
+  "schemaVersion": "1.0",
+  "project": "le-dernier-soleil",
+  "updatedAt": "2026-12-21T08:00:00+01:00",
+  "demo": true,
+  "items": [
+    {
+      "id": "demo-lds-techno-a",
+      "name": "Technologie Démo A (jeu)",
+      "category": "Rendu graphique",
+      "discoveredAt": "2026-12-21",
+      "description": "[DÉMO] Fiche entièrement fictive A : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-lds/techno-a",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-lds/techno-a/documentation",
+      "githubUrl": "https://example.com/demo/demo-lds/techno-a/depot",
+      "license": "Licence Démo libre (fictive)",
+      "openSource": true,
+      "cost": {
+        "kind": "free"
+      },
+      "hardware": {
+        "compatibility": "compatible",
+        "detail": "Fonctionne sur la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "low",
+      "useCase": "[DÉMO] Cas d'utilisation fictif A dans le jeu.",
+      "benefits": [
+        "Bénéfice fictif A1",
+        "Bénéfice fictif A2"
+      ],
+      "risks": [
+        "Risque fictif A1"
+      ],
+      "dependencies": [],
+      "alternatives": [
+        "Alternative Démo A"
+      ],
+      "priority": "critical",
+      "maturity": "research",
+      "status": "to-study",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-12-21",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        }
+      ],
+      "engines": [
+        "Moteur Démo 5"
+      ],
+      "learningTime": "2 jours",
+      "video": {
+        "url": "https://example.com/demo/demo-lds/video-a",
+        "title": "[DÉMO] Vidéo de démonstration fictive"
+      },
+      "charts": [
+        {
+          "id": "demo-lds-chart-a",
+          "type": "bar",
+          "title": "[DÉMO] Gain fictif d'images par seconde",
+          "data": [
+            {
+              "label": "Sans",
+              "value": 48
+            },
+            {
+              "label": "Avec Technologie Démo A",
+              "value": 61
+            }
+          ],
+          "source": {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/graphique-demo-lds-chart-a",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          },
+          "asOf": "2026-12-21",
+          "unit": "i/s"
+        }
+      ]
+    },
+    {
+      "id": "demo-lds-techno-b",
+      "name": "Technologie Démo B (jeu)",
+      "category": "Audio",
+      "discoveredAt": "2026-12-17",
+      "updatedAt": "2026-12-21",
+      "description": "[DÉMO] Fiche entièrement fictive B : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-lds/techno-b",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-lds/techno-b/documentation",
+      "license": "Propriétaire (fictif)",
+      "openSource": false,
+      "cost": {
+        "kind": "freemium",
+        "detail": "Palier gratuit fictif, options payantes"
+      },
+      "hardware": {
+        "compatibility": "limited",
+        "detail": "Fonctionne en qualité réduite (valeur fictive)."
+      },
+      "difficulty": "medium",
+      "useCase": "[DÉMO] Cas d'utilisation fictif B dans le jeu.",
+      "benefits": [
+        "Bénéfice fictif B1",
+        "Bénéfice fictif B2"
+      ],
+      "risks": [
+        "Risque fictif B1"
+      ],
+      "dependencies": [
+        "Dépendance Démo B"
+      ],
+      "alternatives": [],
+      "priority": "high",
+      "maturity": "experimental",
+      "status": "promising",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-21",
+          "status": "promising",
+          "note": "Premiers essais fictifs encourageants."
+        }
+      ],
+      "engines": [
+        "Moteur Démo 5",
+        "Moteur Exemple Libre"
+      ],
+      "learningTime": "1 semaine"
+    },
+    {
+      "id": "demo-lds-techno-c",
+      "name": "Technologie Démo C (jeu)",
+      "category": "Animation",
+      "discoveredAt": "2026-11-28",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive C : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-lds/techno-c",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-lds/techno-c/documentation",
+      "license": "Propriétaire (fictif)",
+      "openSource": false,
+      "cost": {
+        "kind": "paid",
+        "detail": "Abonnement fictif de 10 € par mois"
+      },
+      "hardware": {
+        "compatibility": "incompatible",
+        "detail": "Demande plus de mémoire vidéo que la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "high",
+      "useCase": "[DÉMO] Cas d'utilisation fictif C dans le jeu.",
+      "benefits": [
+        "Bénéfice fictif C1",
+        "Bénéfice fictif C2"
+      ],
+      "risks": [
+        "Risque fictif C1"
+      ],
+      "dependencies": [],
+      "alternatives": [],
+      "priority": "medium",
+      "maturity": "beta",
+      "status": "to-test",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-11-28",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "to-test",
+          "note": "Planifiée pour un essai fictif."
+        }
+      ],
+      "engines": [
+        "Moteur Exemple Libre"
+      ],
+      "learningTime": "1 mois"
+    },
+    {
+      "id": "demo-lds-techno-d",
+      "name": "Technologie Démo D (jeu)",
+      "category": "Outils",
+      "discoveredAt": "2026-11-03",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive D : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-lds/techno-d",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-lds/techno-d/documentation",
+      "cost": {
+        "kind": "unknown"
+      },
+      "hardware": {
+        "compatibility": "unknown",
+        "detail": "Aucune mesure disponible."
+      },
+      "difficulty": "unknown",
+      "useCase": "[DÉMO] Cas d'utilisation fictif D dans le jeu.",
+      "benefits": [
+        "Bénéfice fictif D1",
+        "Bénéfice fictif D2"
+      ],
+      "risks": [
+        "Risque fictif D1"
+      ],
+      "dependencies": [
+        "Dépendance Démo D"
+      ],
+      "alternatives": [
+        "Alternative Démo D"
+      ],
+      "priority": "low",
+      "maturity": "stable",
+      "status": "validated",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-11-03",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "validated",
+          "note": "Essai fictif concluant."
+        }
+      ],
+      "engines": [
+        "Moteur Démo 5"
+      ],
+      "learningTime": "inconnu"
+    },
+    {
+      "id": "demo-lds-techno-e",
+      "name": "Technologie Démo E (jeu)",
+      "category": "Rendu graphique",
+      "discoveredAt": "2026-10-14",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive E : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-lds/techno-e",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-lds/techno-e/documentation",
+      "githubUrl": "https://example.com/demo/demo-lds/techno-e/depot",
+      "license": "Licence Démo libre (fictive)",
+      "openSource": true,
+      "cost": {
+        "kind": "free"
+      },
+      "hardware": {
+        "compatibility": "compatible",
+        "detail": "Fonctionne sur la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "medium",
+      "useCase": "[DÉMO] Cas d'utilisation fictif E dans le jeu.",
+      "benefits": [
+        "Bénéfice fictif E1",
+        "Bénéfice fictif E2"
+      ],
+      "risks": [
+        "Risque fictif E1"
+      ],
+      "dependencies": [],
+      "alternatives": [],
+      "priority": "low",
+      "maturity": "mature",
+      "status": "rejected",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-10-14",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "rejected",
+          "note": "Écartée après un essai fictif."
+        }
+      ],
+      "engines": [
+        "Moteur Démo 5",
+        "Moteur Exemple Libre"
+      ],
+      "learningTime": "3 jours"
+    },
+    {
+      "id": "demo-lds-techno-f",
+      "name": "Technologie Démo F (jeu)",
+      "category": "Audio",
+      "discoveredAt": "2026-09-22",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive F : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-lds/techno-f",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-lds/techno-f/documentation",
+      "githubUrl": "https://example.com/demo/demo-lds/techno-f/depot",
+      "license": "Licence Démo libre (fictive)",
+      "openSource": true,
+      "cost": {
+        "kind": "free"
+      },
+      "hardware": {
+        "compatibility": "compatible",
+        "detail": "Fonctionne sur la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "low",
+      "useCase": "[DÉMO] Cas d'utilisation fictif F dans le jeu.",
+      "benefits": [
+        "Bénéfice fictif F1",
+        "Bénéfice fictif F2"
+      ],
+      "risks": [
+        "Risque fictif F1"
+      ],
+      "dependencies": [
+        "Dépendance Démo F"
+      ],
+      "alternatives": [],
+      "priority": "high",
+      "maturity": "unknown",
+      "status": "integrated",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-09-22",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "integrated",
+          "note": "Intégrée dans une maquette fictive."
+        }
+      ],
+      "engines": [
+        "Moteur Exemple Libre"
+      ],
+      "learningTime": "1 jour"
+    },
+    {
+      "id": "demo-lds-techno-g",
+      "name": "Technologie Démo G (jeu)",
+      "category": "Animation",
+      "discoveredAt": "2026-09-05",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive G : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-lds/techno-g",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-lds/techno-g/documentation",
+      "license": "Propriétaire (fictif)",
+      "openSource": false,
+      "cost": {
+        "kind": "paid",
+        "detail": "Abonnement fictif de 10 € par mois"
+      },
+      "hardware": {
+        "compatibility": "limited",
+        "detail": "Fonctionne en qualité réduite (valeur fictive)."
+      },
+      "difficulty": "high",
+      "useCase": "[DÉMO] Cas d'utilisation fictif G dans le jeu.",
+      "benefits": [
+        "Bénéfice fictif G1",
+        "Bénéfice fictif G2"
+      ],
+      "risks": [
+        "Risque fictif G1"
+      ],
+      "dependencies": [],
+      "alternatives": [
+        "Alternative Démo G"
+      ],
+      "priority": "medium",
+      "maturity": "stable",
+      "status": "promising",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-09-05",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "promising",
+          "note": "Premiers essais fictifs encourageants."
+        }
+      ],
+      "engines": [
+        "Moteur Démo 5"
+      ],
+      "learningTime": "2 semaines"
+    },
+    {
+      "id": "demo-lds-techno-h",
+      "name": "Technologie Démo H (jeu)",
+      "category": "Outils",
+      "discoveredAt": "2026-08-19",
+      "description": "[DÉMO] Fiche entièrement fictive H : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-lds/techno-h",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-lds/techno-h/documentation",
+      "license": "Propriétaire (fictif)",
+      "openSource": false,
+      "cost": {
+        "kind": "freemium",
+        "detail": "Palier gratuit fictif, options payantes"
+      },
+      "hardware": {
+        "compatibility": "compatible",
+        "detail": "Fonctionne sur la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "medium",
+      "useCase": "[DÉMO] Cas d'utilisation fictif H dans le jeu.",
+      "benefits": [
+        "Bénéfice fictif H1",
+        "Bénéfice fictif H2"
+      ],
+      "risks": [
+        "Risque fictif H1"
+      ],
+      "dependencies": [
+        "Dépendance Démo H"
+      ],
+      "alternatives": [],
+      "priority": "medium",
+      "maturity": "beta",
+      "status": "to-study",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-08-19",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        }
+      ],
+      "engines": [
+        "Moteur Démo 5",
+        "Moteur Exemple Libre"
+      ],
+      "learningTime": "1 semaine"
+    }
+  ]
+}

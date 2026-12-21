@@ -1,0 +1,35 @@
+export type FileIndex = {
+  /** Dates (AAAA-MM-JJ) disposant d'un fichier de briefing, triées de la plus récente à la plus ancienne. */
+  briefings: string[];
+  /** Fichiers d'actualisation partielle par date, triés par nom (ordre d'application). */
+  updates: Record<string, string[]>;
+};
+
+export type VersionInfo = { version: string; date: string; message: string };
+
+export interface BriefingStore {
+  readonly kind: "fs" | "github";
+  index(): Promise<FileIndex>;
+  readBriefing(date: string): Promise<string | null>;
+  readUpdate(date: string, name: string): Promise<string | null>;
+  writeBriefing(date: string, json: string, message: string): Promise<void>;
+  writeUpdate(date: string, name: string, json: string, message: string): Promise<void>;
+  /** Base cumulative des innovations : un fichier par projet, data/innovations/<projet>.json. */
+  readInnovations(project: string): Promise<string | null>;
+  writeInnovations(project: string, json: string, message: string): Promise<void>;
+  history(date: string): Promise<VersionInfo[]>;
+  readVersion(date: string, version: string): Promise<string | null>;
+}
+
+export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const PROJECT_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
+export const UPDATE_NAME_RE = /^[a-z0-9][a-z0-9._-]{0,80}\.json$/i;
+
+export class StoreError extends Error {
+  constructor(
+    message: string,
+    public readonly code: "unauthorized" | "unavailable" | "conflict" | "invalid",
+  ) {
+    super(message);
+  }
+}

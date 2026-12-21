@@ -1,0 +1,701 @@
+openapi: 3.1.0
+info:
+  title: API DAILY
+  version: 0.2.0
+  summary: API privée du tableau de bord personnel DAILY.
+  description: |
+    Décrit les routes présentes sous `src/app/api`.
+
+    **Authentification.** Toutes les routes `/api/v1/*`, sauf `/api/v1/health`, exigent l'un des deux moyens :
+
+    - `Authorization: Bearer <jeton de publication>` (appels machine). Le site compare le SHA-256 du jeton
+      à la variable `DAILY_PUBLISH_TOKEN_SHA256`. Si l'en-tête `Authorization` est présent mais invalide,
+      la réponse est `401`, même si un cookie de session valide est aussi envoyé.
+    - Cookie de session `daily_session` (propriétaire connecté). Pour les écritures par session, la requête
+      doit venir du site lui-même (en-tête `Origin` identique à l'hôte, ou `Sec-Fetch-Site: same-origin`),
+      sinon `403`.
+
+    **Limitation de débit** (par adresse IP et par instance serveur) : 120 requêtes par minute en lecture,
+    30 par minute en écriture, 5 tentatives de connexion par 15 minutes. Dépassement : `429` avec `Retry-After`.
+    Jeton invalide : `401` ; à partir de la onzième requête à jeton invalide en 10 minutes, `429` avec `Retry-After`.
+
+    **Erreurs.** Corps `{ "error": "...", "details": ["..."] }` (`details` facultatif).
+    Erreurs de stockage : `400` (nom ou date invalide), `409` (conflit d'écriture, réessayer),
+    `502` (jeton GitHub du site refusé ou expiré), `503` (GitHub injoignable), `500` (erreur interne).
+
+    **Corps.** JSON, 2 000 000 caractères au plus (`413` au-delà). JSON illisible : `400`.
+
+    Le schéma complet d'un briefing est `docs/briefing.schema.json` et celui d'une base d'innovations
+    `docs/innovations.schema.json` (référence lisible : `docs/BRIEFING-SCHEMA.md`).
+servers:
+  - url: https://<ton-site>.vercel.app
+    description: Production (remplacer par l'adresse réelle)
+  - url: http://localhost:3000
+    description: Développement local
+tags:
+  - name: Authentification
+  - name: Briefings
+  - name: Innovations
+  - name: Service
+security:
+  - bearerAuth: []
+  - sessionCookie: []
+paths:
+  /api/auth/login:
+    post:
+      tags: [Authentification]
+      summary: Ouvre une session propriétaire
+      description: Vérifie le mot de passe et pose le cookie `daily_session` (HttpOnly, SameSite=Lax, Secure en production, 180 jours).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+                  description: Tronqué à 500 caractères.
+      responses:
+        "200":
+          description: Session ouverte.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: Cookie `daily_session`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+        "401":
+          description: Mot de passe incorrect (réponse retardée de 600 ms).
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403":
+          description: En-tête `Origin` différent de l'hôte, ou malformé.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: Authentification non configurée (`DAILY_PASSWORD_HASH` ou `DAILY_SESSION_SECRET` absent).
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  /api/auth/logout:
+    post:
+      tags: [Authentification]
+      summary: Ferme la session
+      description: Efface le cookie `daily_session`. Aucune authentification requise.
+      security: []
+      responses:
+        "200":
+          description: Cookie effacé.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+  /api/v1/health:
+    get:
+      tags: [Service]
+      summary: Disponibilité du service
+      description: Route publique. Ne renvoie aucune donnée personnelle et ne teste pas l'accès à GitHub.
+      security: []
+      responses:
+        "200":
+          description: Service disponible.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, time]
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string, const: daily }
+                  time: { type: string, format: date-time }
+  /api/v1/briefings:
+    get:
+      tags: [Briefings]
+      summary: Liste les éditions disponibles
+      description: Dates disposant d'un fichier de briefing, de la plus récente à la plus ancienne, hors dates futures et hors période de rétention (`DAILY_RETENTION_DAYS`). La validité des fichiers n'est pas contrôlée ici.
+      responses:
+        "200":
+          description: Liste des dates.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [editions]
+                properties:
+                  editions:
+                    type: array
+                    items: { $ref: "#/components/schemas/IsoDate" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+    post:
+      tags: [Briefings]
+      summary: Publie un briefing complet
+      description: |
+        Valide le briefing puis écrit `data/briefings/<date>.json`. Idempotent : republier un contenu
+        identique renvoie `unchanged` sans rien écrire.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Briefing" }
+      responses:
+        "200":
+          description: Briefing existant remplacé (`updated`) ou identique (`unchanged`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/PublishResult" } } }
+        "201":
+          description: Briefing créé (`created`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/PublishResult" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/StoreError" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "422":
+          description: Briefing refusé (schéma non respecté, identifiant en double, secret détecté). Erreurs dans `details`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+  /api/v1/briefings/latest:
+    get:
+      tags: [Briefings]
+      summary: Briefing actuellement affiché par le site
+      description: |
+        Renvoie le briefing valide et publié le plus récent (parmi les 15 dernières éditions), actualisations
+        appliquées. Si celui du jour est absent, invalide ou en brouillon, c'est le dernier valide qui est renvoyé,
+        avec `isToday: false`.
+      responses:
+        "200":
+          description: Briefing affiché.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, isToday, publication, appliedUpdates, rejectedUpdates, briefing]
+                properties:
+                  date: { $ref: "#/components/schemas/IsoDate" }
+                  isToday: { type: boolean }
+                  publication:
+                    type: object
+                    required: [state, failures]
+                    properties:
+                      state:
+                        type: string
+                        enum: [published, waiting]
+                        description: "`published` si le briefing du jour est affiché, `waiting` sinon."
+                      failures:
+                        type: array
+                        description: Publications plus récentes mais invalides.
+                        items:
+                          type: object
+                          required: [date, errors]
+                          properties:
+                            date: { $ref: "#/components/schemas/IsoDate" }
+                            errors: { type: array, items: { type: string } }
+                  appliedUpdates: { type: array, items: { $ref: "#/components/schemas/AppliedUpdate" } }
+                  rejectedUpdates: { type: array, items: { $ref: "#/components/schemas/RejectedUpdate" } }
+                  briefing: { $ref: "#/components/schemas/Briefing" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: Aucun briefing valide publié. Les erreurs des fichiers refusés sont dans `details`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "503":
+          description: Stockage des briefings indisponible (GitHub injoignable ou jeton refusé).
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  /api/v1/briefings/{date}:
+    parameters:
+      - $ref: "#/components/parameters/Date"
+    get:
+      tags: [Briefings]
+      summary: Lit le briefing d'une date
+      description: Renvoie le briefing de la date, actualisations appliquées. Les brouillons sont renvoyés aussi.
+      responses:
+        "200":
+          description: Briefing de la date.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, appliedUpdates, rejectedUpdates, briefing]
+                properties:
+                  date: { $ref: "#/components/schemas/IsoDate" }
+                  appliedUpdates: { type: array, items: { $ref: "#/components/schemas/AppliedUpdate" } }
+                  rejectedUpdates: { type: array, items: { $ref: "#/components/schemas/RejectedUpdate" } }
+                  briefing: { $ref: "#/components/schemas/Briefing" }
+        "400":
+          description: Date mal formée.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: Aucun briefing pour cette date.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "422":
+          description: Le briefing publié est invalide. Erreurs dans `details`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+    patch:
+      tags: [Briefings]
+      summary: Actualisation partielle
+      description: |
+        Le corps est le fragment de briefing à fusionner (l'équivalent du champ `patch` d'un fichier
+        d'actualisation). Seules les rubriques présentes sont modifiées ; les tableaux d'éléments sont
+        fusionnés par `id` ; `{ "id": "...", "_delete": true }` supprime un élément.
+        Le site crée `data/updates/<date>/<HHMMSS>-<empreinte>.json`.
+        Un patch qui ne change rien à l'état actuel du briefing renvoie `unchanged` sans créer de fichier.
+        Les clés `schemaVersion`, `date`, `timezone` et `generatedAt` sont ignorées.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Fragment de briefing.
+              properties:
+                _note:
+                  type: string
+                  maxLength: 300
+                  description: Motif de l'actualisation (retiré du patch, tronqué à 300 caractères).
+              additionalProperties: true
+            example:
+              _note: Incident ligne 8
+              transport:
+                status: disrupted
+                checkedAt: "2026-12-21T08:03:00+01:00"
+      responses:
+        "200":
+          description: Le patch ne change rien à l'état actuel (`unchanged`) ; `file` désigne alors le fichier du briefing.
+          content: { application/json: { schema: { $ref: "#/components/schemas/PublishResult" } } }
+        "201":
+          description: Actualisation créée (`created`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/PublishResult" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: Aucun briefing publié pour cette date.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409": { $ref: "#/components/responses/StoreError" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "422":
+          description: Actualisation refusée (date invalide, corps non objet, briefing existant invalide, ou résultat fusionné invalide). Erreurs dans `details`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+  /api/v1/briefings/{date}/articles:
+    parameters:
+      - $ref: "#/components/parameters/Date"
+    post:
+      tags: [Briefings]
+      summary: Ajoute ou met à jour un article
+      description: Raccourci vers une actualisation partielle qui ajoute l'article (ou le met à jour s'il porte un `id` existant) dans la rubrique indiquée. `gaming` et `gameDevelopment` visent `gaming.articles` et `gameDevelopment.articles` ; un article `gaming` peut porter les champs `kind` et `game`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [section, article]
+              properties:
+                section:
+                  type: string
+                  enum: [world, france, paris, technology, psg, gaming, gameDevelopment]
+                article:
+                  type: object
+                  description: Article complet (voir `ArticleSchema` dans `docs/BRIEFING-SCHEMA.md`).
+                  required: [id, title, summary, sources]
+      responses:
+        "200":
+          description: Article déjà enregistré à l'identique (`unchanged`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/PublishResult" } } }
+        "201":
+          description: Actualisation créée (`created`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/PublishResult" } } }
+        "400":
+          description: JSON illisible, ou champ `section` absent ou non permis.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: Aucun briefing publié pour cette date.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409": { $ref: "#/components/responses/StoreError" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "422":
+          description: Article refusé. Erreurs dans `details`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+  /api/v1/briefings/{date}/history:
+    parameters:
+      - $ref: "#/components/parameters/Date"
+    get:
+      tags: [Briefings]
+      summary: Versions précédentes du briefing complet
+      description: |
+        Avec le stockage GitHub : les 30 derniers commits ayant touché `data/briefings/<date>.json`
+        (`version` = identifiant du commit). En local : copies conservées dans `data/.history/`.
+        Les fichiers d'actualisation ne figurent pas dans cet historique. Une date mal formée renvoie une liste vide.
+      responses:
+        "200":
+          description: Liste des versions, de la plus récente à la plus ancienne.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, versions]
+                properties:
+                  date: { type: string }
+                  versions:
+                    type: array
+                    items:
+                      type: object
+                      required: [version, date, message]
+                      properties:
+                        version: { type: string, description: Identifiant à passer à la restauration. }
+                        date: { type: string, description: Date-heure de la version. }
+                        message: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+    post:
+      tags: [Briefings]
+      summary: Restaure une version précédente
+      description: |
+        Réécrit le briefing complet avec le contenu de la version indiquée et un `updatedAt` égal à l'heure
+        de la restauration : les actualisations antérieures ne s'appliquent plus.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: { type: string, description: Valeur `version` renvoyée par la lecture de l'historique. }
+      responses:
+        "200":
+          description: Version restaurée (`updated`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/PublishResult" } } }
+        "400":
+          description: JSON illisible, ou champ `version` absent.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: Version introuvable.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409": { $ref: "#/components/responses/StoreError" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "422":
+          description: La version restaurée ne respecte pas le schéma courant. Erreurs dans `details`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+  /api/v1/innovations/{project}:
+    parameters:
+      - $ref: "#/components/parameters/Project"
+    get:
+      tags: [Innovations]
+      summary: Lit la base cumulative des innovations d'un projet
+      description: |
+        Renvoie le contenu de `data/innovations/<projet>.json`. Un fichier absent donne une base vide
+        (`items: []`, `updatedAt` à l'origine des temps Unix). Avec `?format=markdown`, renvoie la version
+        lisible, identique aux fichiers `docs/NOUVEAUTES-*-POSSIBLES.md` générés.
+      parameters:
+        - name: format
+          in: query
+          required: false
+          description: "`markdown` pour la version lisible ; toute autre valeur ou absence : JSON."
+          schema: { type: string, enum: [markdown] }
+      responses:
+        "200":
+          description: Base du projet.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InnovationFile" }
+            text/markdown:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: Projet inconnu (ni `dars` ni `le-dernier-soleil`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "422":
+          description: La base enregistrée est invalide (schéma, doublon d'identifiant ou de nom, champ `project` incohérent). Erreurs dans `details`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+    patch:
+      tags: [Innovations]
+      summary: Ajoute ou actualise des fiches, sans doublon
+      description: |
+        Pour chaque élément de `items` : si une fiche de même `id` existe, ou à défaut de même nom normalisé
+        (minuscules, sans accents, lettres et chiffres seulement), elle est mise à jour par fusion ; sinon
+        l'élément, qui doit alors être une fiche complète, est ajouté.
+
+        Lors d'une mise à jour : l'`id` et le `discoveredAt` d'origine sont conservés ; les tableaux envoyés
+        (`benefits`, `risks`, `dependencies`, `alternatives`, `engines`, `images`, `tags`, `history`) remplacent
+        les précédents ; si `status` change et que `history` n'est pas fourni, une ligne d'historique est
+        ajoutée ; `updatedAt` de la fiche prend la date du jour s'il n'est pas fourni.
+
+        Si un élément est invalide ou si le contenu ressemble à un secret, rien n'est écrit.
+        Si aucune fiche n'est créée ni modifiée, rien n'est écrit non plus.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  description: Fiches complètes (ajout) ou partielles avec `id` ou `name` (mise à jour).
+                  items: { type: object, additionalProperties: true }
+            example:
+              items:
+                - id: moteur-inference-exemple
+                  status: to-test
+                  priority: high
+      responses:
+        "200":
+          description: Aucune fiche créée (fiches mises à jour ou inchangées).
+          content: { application/json: { schema: { $ref: "#/components/schemas/InnovationUpsertResult" } } }
+        "201":
+          description: Au moins une fiche créée.
+          content: { application/json: { schema: { $ref: "#/components/schemas/InnovationUpsertResult" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: Projet inconnu (ni `dars` ni `le-dernier-soleil`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409": { $ref: "#/components/responses/StoreError" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "422":
+          description: Innovations refusées (champ `items` absent ou vide, fiche invalide, secret détecté, base existante invalide, doublon). Erreurs dans `details`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/StoreError" }
+        "502": { $ref: "#/components/responses/StoreError" }
+        "503": { $ref: "#/components/responses/StoreError" }
+  /api/v1/validate:
+    post:
+      tags: [Briefings]
+      summary: Valide un briefing complet sans le publier
+      description: Applique le schéma, le contrôle des identifiants en double et la détection de secrets. Ne valide pas les fichiers d'actualisation. Compte comme une écriture pour la limitation de débit et le contrôle d'origine.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Briefing" }
+      responses:
+        "200":
+          description: Résultat de la validation (le code est 200 que le briefing soit valide ou non).
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    required: [valid, briefing]
+                    properties:
+                      valid: { type: boolean, const: true }
+                      briefing:
+                        $ref: "#/components/schemas/Briefing"
+                        description: Briefing normalisé (valeurs par défaut appliquées).
+                  - type: object
+                    required: [valid, errors]
+                    properties:
+                      valid: { type: boolean, const: false }
+                      errors: { type: array, items: { type: string } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Jeton de publication généré par `npm run secrets:new`. Seule son empreinte SHA-256 est stockée côté site.
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: daily_session
+      description: Session du propriétaire (JWT HS256, 180 jours), posée par `POST /api/auth/login`.
+  parameters:
+    Date:
+      name: date
+      in: path
+      required: true
+      description: Date de l'édition, `AAAA-MM-JJ`.
+      schema: { $ref: "#/components/schemas/IsoDate" }
+    Project:
+      name: project
+      in: path
+      required: true
+      description: Projet de la base d'innovations.
+      schema: { type: string, enum: [dars, le-dernier-soleil] }
+  responses:
+    BadRequest:
+      description: JSON illisible.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthorized:
+      description: Authentification requise, ou jeton invalide ou expiré. Après 10 jetons invalides en 10 minutes, la réponse devient 429.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Écriture par session depuis une autre origine.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    TooLarge:
+      description: Corps de plus de 2 000 000 caractères.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    TooManyRequests:
+      description: Limite de débit atteinte.
+      headers:
+        Retry-After:
+          schema: { type: integer }
+          description: Secondes à attendre.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    StoreError:
+      description: "Erreur de stockage : 400 nom ou date invalide, 409 conflit d'écriture, 502 jeton GitHub du site refusé, 503 GitHub injoignable, 500 erreur interne."
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    IsoDate:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+      examples: ["2026-12-21"]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        details: { type: array, items: { type: string } }
+    PublishResult:
+      type: object
+      required: [ok, status, date, updatedAt, file]
+      properties:
+        ok: { type: boolean, const: true }
+        status: { type: string, enum: [created, updated, unchanged] }
+        date: { $ref: "#/components/schemas/IsoDate" }
+        updatedAt: { type: string, format: date-time }
+        file: { type: string, description: "Chemin du fichier écrit, par exemple `data/briefings/2026-12-21.json`." }
+    AppliedUpdate:
+      type: object
+      required: [name, updatedAt]
+      properties:
+        name: { type: string, description: Nom du fichier d'actualisation. }
+        updatedAt: { type: string, format: date-time }
+        note: { type: string }
+    RejectedUpdate:
+      type: object
+      required: [name, errors]
+      properties:
+        name: { type: string }
+        errors: { type: array, items: { type: string } }
+    InnovationUpsertResult:
+      type: object
+      required: [ok, created, updated, unchanged, total]
+      properties:
+        ok: { type: boolean, const: true }
+        created: { type: array, items: { type: string }, description: Identifiants des fiches créées. }
+        updated: { type: array, items: { type: string }, description: Identifiants des fiches mises à jour. }
+        unchanged: { type: array, items: { type: string }, description: Identifiants des fiches trouvées mais inchangées. }
+        total: { type: integer, description: Nombre de fiches de la base après l'opération. }
+    InnovationFile:
+      type: object
+      description: Base cumulative d'un projet. Définition exhaustive dans `docs/innovations.schema.json` ; référence lisible dans `docs/BRIEFING-SCHEMA.md`.
+      required: [schemaVersion, project, updatedAt, items]
+      properties:
+        schemaVersion: { type: string, const: "1.0" }
+        project: { type: string, enum: [dars, le-dernier-soleil] }
+        updatedAt: { type: string, format: date-time }
+        demo: { type: boolean }
+        items:
+          type: array
+          maxItems: 2000
+          items: { $ref: "#/components/schemas/Innovation" }
+    Innovation:
+      type: object
+      description: Fiche d'une technologie.
+      required: [id, name, category, discoveredAt, description, officialSource, cost, hardware, difficulty, useCase, priority, maturity, status]
+      properties:
+        id: { type: string, maxLength: 120 }
+        name: { type: string, maxLength: 160 }
+        category: { type: string, maxLength: 60 }
+        discoveredAt: { $ref: "#/components/schemas/IsoDate" }
+        updatedAt: { $ref: "#/components/schemas/IsoDate" }
+        description: { type: string, maxLength: 3000 }
+        officialSource:
+          type: object
+          required: [name]
+          properties:
+            name: { type: string }
+            url: { type: string, format: uri }
+        cost:
+          type: object
+          required: [kind]
+          properties:
+            kind: { type: string, enum: [free, freemium, paid, unknown] }
+            detail: { type: string, maxLength: 300 }
+        hardware:
+          type: object
+          required: [compatibility]
+          properties:
+            compatibility: { type: string, enum: [compatible, limited, incompatible, unknown] }
+            detail: { type: string, maxLength: 500 }
+        difficulty: { type: string, enum: [low, medium, high, unknown] }
+        useCase: { type: string, maxLength: 2000 }
+        priority: { type: string, enum: [low, medium, high, critical] }
+        maturity: { type: string, enum: [research, experimental, beta, stable, mature, unknown] }
+        status: { type: string, enum: [to-study, promising, to-test, validated, rejected, integrated] }
+        target: { type: string, enum: [dars, dars-enterprise, both] }
+        engines: { type: array, items: { type: string } }
+        history:
+          type: array
+          items:
+            type: object
+            required: [date, status, note]
+            properties:
+              date: { $ref: "#/components/schemas/IsoDate" }
+              status: { type: string, enum: [to-study, promising, to-test, validated, rejected, integrated] }
+              note: { type: string, maxLength: 600 }
+      additionalProperties: true
+    Briefing:
+      type: object
+      description: Briefing complet, version de schéma 1.0. Définition exhaustive dans `docs/briefing.schema.json` ; référence lisible dans `docs/BRIEFING-SCHEMA.md`.
+      required: [schemaVersion, date, generatedAt, updatedAt]
+      properties:
+        schemaVersion: { type: string, const: "1.0" }
+        date: { $ref: "#/components/schemas/IsoDate" }
+        timezone: { type: string, const: Europe/Paris }
+        generatedAt: { type: string, format: date-time }
+        publishedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        status: { type: string, enum: [draft, published], default: published }
+      additionalProperties: true

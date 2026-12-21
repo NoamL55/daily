@@ -1,0 +1,48 @@
+{
+  "name": "daily",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "schema:build": "tsx scripts/build-schema.ts",
+    "validate:data": "tsx scripts/validate-data.ts",
+    "typecheck": "tsc --noEmit",
+    "auth:hash": "tsx scripts/hash-password.ts",
+    "secrets:new": "tsx scripts/new-secrets.ts",
+    "setup:vercel": "tsx scripts/setup-vercel.ts",
+    "innovations:md": "tsx scripts/build-innovations-md.ts"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "hls.js": "^1.7.5",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

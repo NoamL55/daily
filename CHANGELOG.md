@@ -1,0 +1,74 @@
+# Journal des modifications
+
+Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
+
+## 0.2.0 — 2026-12-21
+
+Schéma des briefings : `1.0` (ajouts facultatifs, sans changement de version). Schéma des innovations : `1.0`.
+
+### Ajouté
+
+- Rubrique « Jeux vidéo » (`gaming`) : articles avec fiche du jeu (`kind`, `game`), calendrier des sorties, graphiques ; moteur et informations techniques qualifiés `official` ou `hypothesis`. Page `/jeux`.
+- Rubrique « Développement de jeu » (`gameDevelopment`) : articles et graphiques.
+- Bases cumulatives des innovations, indépendantes du briefing : `data/innovations/dars.json` et `data/innovations/le-dernier-soleil.json`. Une fiche par technologie ; un fichier contenant deux fiches de même identifiant ou de même nom normalisé est refusé.
+- Renvois vers les fiches dans le briefing : `darsInnovations` et `lastSunInnovations` (`{ id, note, isNew }`).
+- API : `GET /api/v1/innovations/{projet}` (JSON, ou Markdown avec `?format=markdown`) et `PATCH /api/v1/innovations/{projet}` (ajout ou actualisation sans doublon, identifiant et date de découverte conservés, ligne d'historique à chaque changement d'état).
+- Cibles `gaming` et `gameDevelopment` pour `POST /api/v1/briefings/{date}/articles`.
+- Script `npm run innovations:md` et GitHub Action « Synchroniser les fiches d'innovations » : génération de `docs/NOUVEAUTES-DARS-POSSIBLES.md` et `docs/NOUVEAUTES-DERNIER-SOLEIL-POSSIBLES.md` depuis le JSON.
+- `docs/innovations.schema.json` (généré) et exemples `examples/innovations.*.example.json`.
+- `npm run validate:data` valide aussi les bases d'innovations et avertit d'un renvoi vers une fiche absente.
+- Archives : calendrier interactif ; un point marque uniquement les jours dont le briefing existe, un second repère les jours ayant reçu des actualisations.
+- Clés de fraîcheur `gaming`, `gameDevelopment`, `darsInnovations`, `lastSunInnovations`.
+- Script `npm run test:e2e`.
+
+### Modifié
+
+- Actualisation partielle par l'API : l'idempotence porte sur l'état du briefing. Un patch qui ne change rien n'écrit aucun fichier ; un patch déjà envoyé est réappliqué si l'état a changé entre-temps.
+- Détection de secrets resserrée : seule une valeur explicite est refusée (mot de passe suivi de `:` ou `=`, code suivi de 5 à 8 chiffres, nombre de 16 chiffres). La mention d'un mot de passe ou d'un code dans une phrase est acceptée.
+- Stockage GitHub : un quota d'API atteint est signalé comme tel, et non comme un jeton expiré.
+
+### Sécurité
+
+- `429` après 10 requêtes portant un jeton de publication invalide en 10 minutes.
+- Connexion : un en-tête `Origin` malformé répond `403` au lieu de provoquer une erreur.
+- Planning habituel déplacé dans un module réservé au serveur (`src/lib/habitual.ts`).
+- Manifeste de l'application sans raccourcis.
+- `.env.example` versionné (exception dans `.gitignore`).
+
+### Limitations connues
+
+- Une base d'innovations invalide s'affiche vide : pas de repli sur une version antérieure, pas d'historique restaurable.
+- La génération du Markdown échoue tant que les deux bases n'existent pas.
+- Le champ `version` de `package.json` vaut encore `0.1.0` au moment de la rédaction de cette entrée.
+- Aucun test en conditions réelles n'est encore consigné.
+
+## 0.1.0 — 2026-12-21
+
+Première version. Schéma des briefings : `1.0`.
+
+### Ajouté
+
+- Site Next.js 16 : page d'accueil et rubriques Planning, Mails, Météo, Transports, Actualités, Tech & IA, PSG, Chabbat, Projets GitHub, Archives, Recherche, Favoris, Réglages, Administration.
+- Schéma versionné des briefings (zod 4), validation, détection de contenus ressemblant à un secret, contrôle des identifiants en double, migration à la lecture des versions `0.9` et `1`.
+- Actualisations partielles par fichiers `data/updates/AAAA-MM-JJ/<nom>.json` : fusion par rubrique et par `id`, suppression par `_delete`, rejet d'une actualisation invalide sans effet sur le briefing.
+- Stockage GitHub lu à l'exécution (arbre git, blobs, cache de 20 secondes, ETag) et stockage local par fichiers pour le développement et les tests.
+- Repli sur le dernier briefing valide quand celui du jour est absent, invalide ou en brouillon.
+- API : publication complète, actualisation partielle, ajout d'article, lecture, historique, restauration, validation sans publication, état du service (`openapi.yaml`).
+- Authentification : mot de passe (empreinte scrypt), session de 180 jours en cookie HttpOnly signé HS256, jeton de publication pour les appels machine, proxy et contrôle dans chaque route, limiteur de débit en mémoire.
+- En-têtes de sécurité et politique de sécurité du contenu.
+- Météo en direct (Open-Meteo) et horaires de Chabbat en direct (Hebcal, Paris).
+- Plan de la ligne 8 ; état du trafic affiché seulement si sa vérification a moins de 4 heures.
+- Moteur de graphiques à 12 types piloté par JSON ; blocs éditoriaux à 11 types.
+- Apparence personnalisable et favoris, enregistrés sur l'appareil.
+- Application installable, service worker limité aux fichiers statiques, page hors connexion.
+- Scripts : `secrets:new`, `auth:hash`, `validate:data`, `schema:build`.
+- GitHub Actions : intégration continue et validation des données à chaque push touchant `data/`.
+- `vercel.json` : région Paris, builds ignorés pour les commits de données et de documentation.
+- Documentation : architecture, sécurité, déploiement, guide ChatGPT, référence du schéma, dossier de coordination.
+
+### Limitations connues
+
+- Aucun test en conditions réelles n'est encore consigné (déploiement Vercel, lecture de GitHub en production, publication par ChatGPT, iPhone).
+- Limiteur de débit et caches propres à chaque instance serveur.
+- Apparence et favoris non synchronisés entre appareils.
+- Pas de source de transport en direct.

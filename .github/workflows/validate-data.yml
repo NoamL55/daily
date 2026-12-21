@@ -1,0 +1,24 @@
+name: Valider les briefings
+
+# Chaque publication (par ChatGPT ou à la main) est contrôlée.
+# En cas d'échec, GitHub envoie un e-mail : le site, lui, continue d'afficher le dernier briefing valide.
+on:
+  push:
+    paths: ["data/**", "examples/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run validate:data

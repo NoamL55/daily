@@ -1,0 +1,389 @@
+{
+  "schemaVersion": "1.0",
+  "project": "dars",
+  "updatedAt": "2026-12-21T08:00:00+01:00",
+  "demo": true,
+  "items": [
+    {
+      "id": "demo-dars-techno-a",
+      "name": "Technologie Démo A",
+      "category": "Modèles IA locaux",
+      "discoveredAt": "2026-12-21",
+      "description": "[DÉMO] Fiche entièrement fictive A : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-dars/techno-a",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-dars/techno-a/documentation",
+      "githubUrl": "https://example.com/demo/demo-dars/techno-a/depot",
+      "license": "Licence Démo libre (fictive)",
+      "openSource": true,
+      "cost": {
+        "kind": "free"
+      },
+      "hardware": {
+        "compatibility": "compatible",
+        "detail": "Fonctionne sur la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "low",
+      "useCase": "[DÉMO] Fonctionnalité fictive A envisagée pour l'assistant.",
+      "benefits": [
+        "Bénéfice fictif A1",
+        "Bénéfice fictif A2"
+      ],
+      "risks": [
+        "Risque fictif A1"
+      ],
+      "dependencies": [],
+      "alternatives": [
+        "Alternative Démo A"
+      ],
+      "priority": "critical",
+      "maturity": "research",
+      "status": "to-study",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-12-21",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        }
+      ],
+      "target": "dars"
+    },
+    {
+      "id": "demo-dars-techno-b",
+      "name": "Technologie Démo B",
+      "category": "Voix",
+      "discoveredAt": "2026-12-17",
+      "updatedAt": "2026-12-21",
+      "description": "[DÉMO] Fiche entièrement fictive B : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-dars/techno-b",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-dars/techno-b/documentation",
+      "license": "Propriétaire (fictif)",
+      "openSource": false,
+      "cost": {
+        "kind": "freemium",
+        "detail": "Palier gratuit fictif, options payantes"
+      },
+      "hardware": {
+        "compatibility": "limited",
+        "detail": "Fonctionne en qualité réduite (valeur fictive)."
+      },
+      "difficulty": "medium",
+      "useCase": "[DÉMO] Fonctionnalité fictive B envisagée pour l'assistant.",
+      "benefits": [
+        "Bénéfice fictif B1",
+        "Bénéfice fictif B2"
+      ],
+      "risks": [
+        "Risque fictif B1"
+      ],
+      "dependencies": [
+        "Dépendance Démo B"
+      ],
+      "alternatives": [],
+      "priority": "high",
+      "maturity": "experimental",
+      "status": "promising",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-21",
+          "status": "promising",
+          "note": "Premiers essais fictifs encourageants."
+        }
+      ],
+      "target": "dars-enterprise"
+    },
+    {
+      "id": "demo-dars-techno-c",
+      "name": "Technologie Démo C",
+      "category": "Mémoire",
+      "discoveredAt": "2026-11-28",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive C : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-dars/techno-c",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-dars/techno-c/documentation",
+      "license": "Propriétaire (fictif)",
+      "openSource": false,
+      "cost": {
+        "kind": "paid",
+        "detail": "Abonnement fictif de 10 € par mois"
+      },
+      "hardware": {
+        "compatibility": "incompatible",
+        "detail": "Demande plus de mémoire vidéo que la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "high",
+      "useCase": "[DÉMO] Fonctionnalité fictive C envisagée pour l'assistant.",
+      "benefits": [
+        "Bénéfice fictif C1",
+        "Bénéfice fictif C2"
+      ],
+      "risks": [
+        "Risque fictif C1"
+      ],
+      "dependencies": [],
+      "alternatives": [],
+      "priority": "medium",
+      "maturity": "beta",
+      "status": "to-test",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-11-28",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "to-test",
+          "note": "Planifiée pour un essai fictif."
+        }
+      ],
+      "target": "both"
+    },
+    {
+      "id": "demo-dars-techno-d",
+      "name": "Technologie Démo D",
+      "category": "Automatisation",
+      "discoveredAt": "2026-11-03",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive D : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-dars/techno-d",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-dars/techno-d/documentation",
+      "cost": {
+        "kind": "unknown"
+      },
+      "hardware": {
+        "compatibility": "unknown",
+        "detail": "Aucune mesure disponible."
+      },
+      "difficulty": "unknown",
+      "useCase": "[DÉMO] Fonctionnalité fictive D envisagée pour l'assistant.",
+      "benefits": [
+        "Bénéfice fictif D1",
+        "Bénéfice fictif D2"
+      ],
+      "risks": [
+        "Risque fictif D1"
+      ],
+      "dependencies": [
+        "Dépendance Démo D"
+      ],
+      "alternatives": [
+        "Alternative Démo D"
+      ],
+      "priority": "low",
+      "maturity": "stable",
+      "status": "validated",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-11-03",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "validated",
+          "note": "Essai fictif concluant."
+        }
+      ],
+      "target": "dars"
+    },
+    {
+      "id": "demo-dars-techno-e",
+      "name": "Technologie Démo E",
+      "category": "Modèles IA locaux",
+      "discoveredAt": "2026-10-14",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive E : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-dars/techno-e",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-dars/techno-e/documentation",
+      "githubUrl": "https://example.com/demo/demo-dars/techno-e/depot",
+      "license": "Licence Démo libre (fictive)",
+      "openSource": true,
+      "cost": {
+        "kind": "free"
+      },
+      "hardware": {
+        "compatibility": "compatible",
+        "detail": "Fonctionne sur la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "medium",
+      "useCase": "[DÉMO] Fonctionnalité fictive E envisagée pour l'assistant.",
+      "benefits": [
+        "Bénéfice fictif E1",
+        "Bénéfice fictif E2"
+      ],
+      "risks": [
+        "Risque fictif E1"
+      ],
+      "dependencies": [],
+      "alternatives": [],
+      "priority": "low",
+      "maturity": "mature",
+      "status": "rejected",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-10-14",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "rejected",
+          "note": "Écartée après un essai fictif."
+        }
+      ],
+      "target": "dars-enterprise"
+    },
+    {
+      "id": "demo-dars-techno-f",
+      "name": "Technologie Démo F",
+      "category": "Voix",
+      "discoveredAt": "2026-09-22",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive F : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-dars/techno-f",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-dars/techno-f/documentation",
+      "githubUrl": "https://example.com/demo/demo-dars/techno-f/depot",
+      "license": "Licence Démo libre (fictive)",
+      "openSource": true,
+      "cost": {
+        "kind": "free"
+      },
+      "hardware": {
+        "compatibility": "compatible",
+        "detail": "Fonctionne sur la configuration d'exemple (valeur fictive)."
+      },
+      "difficulty": "low",
+      "useCase": "[DÉMO] Fonctionnalité fictive F envisagée pour l'assistant.",
+      "benefits": [
+        "Bénéfice fictif F1",
+        "Bénéfice fictif F2"
+      ],
+      "risks": [
+        "Risque fictif F1"
+      ],
+      "dependencies": [
+        "Dépendance Démo F"
+      ],
+      "alternatives": [],
+      "priority": "high",
+      "maturity": "unknown",
+      "status": "integrated",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-09-22",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "integrated",
+          "note": "Intégrée dans une maquette fictive."
+        }
+      ],
+      "target": "both"
+    },
+    {
+      "id": "demo-dars-techno-g",
+      "name": "Technologie Démo G",
+      "category": "Mémoire",
+      "discoveredAt": "2026-09-05",
+      "updatedAt": "2026-12-10",
+      "description": "[DÉMO] Fiche entièrement fictive G : cette technologie n'existe pas et sert uniquement à illustrer l'affichage.",
+      "officialSource": {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/demo-dars/techno-g",
+        "kind": "official"
+      },
+      "documentationUrl": "https://example.com/demo/demo-dars/techno-g/documentation",
+      "license": "Propriétaire (fictif)",
+      "openSource": false,
+      "cost": {
+        "kind": "paid",
+        "detail": "Abonnement fictif de 10 € par mois"
+      },
+      "hardware": {
+        "compatibility": "limited",
+        "detail": "Fonctionne en qualité réduite (valeur fictive)."
+      },
+      "difficulty": "high",
+      "useCase": "[DÉMO] Fonctionnalité fictive G envisagée pour l'assistant.",
+      "benefits": [
+        "Bénéfice fictif G1",
+        "Bénéfice fictif G2"
+      ],
+      "risks": [
+        "Risque fictif G1"
+      ],
+      "dependencies": [],
+      "alternatives": [
+        "Alternative Démo G"
+      ],
+      "priority": "medium",
+      "maturity": "stable",
+      "status": "promising",
+      "tags": [
+        "démo"
+      ],
+      "history": [
+        {
+          "date": "2026-09-05",
+          "status": "to-study",
+          "note": "Découverte (entrée fictive)."
+        },
+        {
+          "date": "2026-12-10",
+          "status": "promising",
+          "note": "Premiers essais fictifs encourageants."
+        }
+      ],
+      "target": "dars"
+    }
+  ]
+}

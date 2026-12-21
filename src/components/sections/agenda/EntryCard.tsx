@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef } from "react";
+import { Building2, MapPin, StickyNote, User, X } from "lucide-react";
+import { Chip } from "@/components/ui/Card";
+import { CATEGORY_STYLE, type AgendaEntry } from "@/lib/planner/agenda";
+import { formatDateTime, formatDuration } from "@/lib/time";
+import { describeChange, durationMinutes, parisDate, parisHHMM } from "./shared";
+
+export function entryTime(e: AgendaEntry): string {
+  if (e.allDay) return "Journée entière";
+  if (e.start) return `${parisHHMM(e.start)}${e.end ? ` – ${parisHHMM(e.end)}` : ""}`;
+  if (e.due) return `Échéance ${formatDateTime(e.due)}`;
+  return "Horaire inconnu";
+}
+
+export function StatusChips({ entry }: { entry: AgendaEntry }) {
+  return (
+    <>
+      {entry.status === "cancelled" ? <Chip color="var(--bad)">Annulé</Chip> : null}
+      {entry.status === "changed" ? <Chip color="var(--warn)">Modifié</Chip> : null}
+      {entry.source === "manual" && entry.status === "done" ? <Chip color="var(--ok)">Terminé</Chip> : null}
+      {entry.priority === "urgent" ? <Chip color="var(--bad)">Urgent</Chip> : entry.priority === "high" ? <Chip color="var(--warn)">Prioritaire</Chip> : null}
+    </>
+  );
+}
+
+/** Carte complète d'une entrée : matière, horaires, salle, campus, intervenant, modifications, notes. */
+export function EntryCard({ entry, progress, showDate }: { entry: AgendaEntry; progress?: number | null; showDate?: boolean }) {
+  const style = CATEGORY_STYLE[entry.category];
+  const cancelled = entry.status === "cancelled";
+  const minutes = durationMinutes(entry);
+  return (
+    <article className="relative overflow-hidden rounded-[var(--radius-sm)] px-4 py-3" style={{ background: `color-mix(in srgb, ${style.color} ${progress != null ? 22 : 12}%, transparent)`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${style.color} ${progress != null ? 50 : 26}%, transparent)` }}>
+      <span className="absolute inset-y-2 left-0 w-[3px] rounded-full" style={{ background: style.color }} aria-hidden />
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className={`min-w-0 font-semibold ${cancelled ? "text-fg2 line-through" : ""}`}>{entry.title}</span>
+        {progress != null ? <Chip color={style.color} solid><span className="dot pulse-dot !size-[6px]" />En cours</Chip> : null}
+        <StatusChips entry={entry} />
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-fg2">
+        <span className="num">{showDate && (entry.start ?? entry.due) ? `${new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Paris" }).format(new Date((entry.start ?? entry.due)!))} · ` : ""}{entryTime(entry)}</span>
+        {minutes && !entry.allDay ? <span>{formatDuration(minutes)}</span> : null}
+        <span>{style.label}{entry.source === "myges" ? " · MyGES" : ""}</span>
+        {entry.location ? <span className="inline-flex items-center gap-1"><MapPin size={12} aria-hidden />{entry.location}</span> : null}
+        {entry.campus ? <span className="inline-flex items-center gap-1"><Building2 size={12} aria-hidden />{entry.campus}</span> : null}
+        {entry.teacher ? <span className="inline-flex items-center gap-1"><User size={12} aria-hidden />{entry.teacher}</span> : null}
+      </div>
+      {entry.changes?.length && (entry.status === "changed" || entry.status === "cancelled") ? (
+        <ul className="mt-1.5 space-y-0.5 text-[12.5px]" style={{ color: cancelled ? "var(--bad)" : "var(--warn)" }}>
+          {entry.changes.slice(-4).map((c, i) => <li key={`${c.at}-${i}`}>{describeChange(c)} <span className="text-fg3">(constaté le {formatDateTime(c.at)})</span></li>)}
+        </ul>
+      ) : null}
+      {entry.notes?.length ? (
+        <ul className="mt-1.5 space-y-0.5 text-[13px] text-fg2">
+          {entry.notes.map((n, i) => <li key={i} className="flex items-start gap-1.5"><StickyNote size={12} className="mt-[3px] flex-none text-fg3" aria-hidden />{n}</li>)}
+        </ul>
+      ) : null}
+      {progress != null ? (
+        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-fill2" role="progressbar" aria-label="Avancement du cours" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+          <div className="h-full rounded-full" style={{ width: `${progress}%`, background: style.color }} />
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+/** Feuille de détail d'une entrée (vues semaine, mois) : Échap ferme, le focus revient au déclencheur. */
+export function EntryDialog({ entry, onClose }: { entry: AgendaEntry | null; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!entry) return;
+    const previous = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      previous?.focus?.();
+    };
+  }, [entry, onClose]);
+  return (
+    <AnimatePresence>
+      {entry ? (
+        <>
+          <motion.div key="scrim" className="fixed inset-0 z-50 bg-black/25" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} aria-hidden />
+          <motion.div
+            key="sheet"
+            ref={ref}
+            role="dialog"
+            aria-modal="true"
+            aria-label={entry.title}
+            tabIndex={-1}
+            className="glass-thick fixed inset-x-2 bottom-2 z-50 max-h-[80dvh] overflow-y-auto p-4 outline-none md:inset-x-auto md:bottom-auto md:left-1/2 md:top-[18vh] md:w-[460px] md:-translate-x-1/2"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 30 }}
+            transition={{ type: "spring", bounce: 0, duration: 0.35 }}
+          >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="title text-[17px] capitalize">{entry.start ?? entry.due ? new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(new Date((entry.start ?? entry.due)!)) : "Sans date"}</h2>
+              <button type="button" onClick={onClose} aria-label="Fermer" className="pressable grid size-9 flex-none place-items-center rounded-full bg-fill2"><X size={18} /></button>
+            </div>
+            <EntryCard entry={entry} />
+            {entry.source === "manual" ? <Link href="/taches" className="pressable mt-3 inline-block rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold">Modifier dans Tâches</Link> : null}
+            {entry.start && entry.end && parisDate(entry.start) !== parisDate(entry.end) ? <p className="mt-2 text-[12.5px] text-fg3">Jusqu&apos;au {formatDateTime(entry.end)}</p> : null}
+          </motion.div>
+        </>
+      ) : null}
+    </AnimatePresence>
+  );
+}

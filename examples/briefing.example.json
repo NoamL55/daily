@@ -1,0 +1,2339 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-21",
+  "timezone": "Europe/Paris",
+  "generatedAt": "2026-12-21T08:00:00+01:00",
+  "publishedAt": "2026-12-21T08:00:00+01:00",
+  "updatedAt": "2026-12-21T08:00:00+01:00",
+  "status": "published",
+  "demo": true,
+  "greeting": "Bonjour ! Ceci est un briefing de démonstration : toutes les données sont fictives.",
+  "headlineArticleId": "demo-monde-sommet",
+  "schedule": [
+    {
+      "id": "demo-travail",
+      "start": "09:30",
+      "end": "17:30",
+      "title": "[DÉMO] Journée de travail",
+      "location": "Bureau Exemple",
+      "category": "work",
+      "priority": "normal",
+      "status": "confirmed",
+      "description": "Événement fictif."
+    },
+    {
+      "id": "demo-rdv",
+      "start": "12:45",
+      "end": "13:15",
+      "title": "[DÉMO] Rendez-vous d'exemple",
+      "location": "Cabinet Démo",
+      "category": "appointment",
+      "priority": "high",
+      "status": "tentative"
+    },
+    {
+      "id": "demo-sport",
+      "start": "19:00",
+      "end": "20:00",
+      "title": "[DÉMO] Séance de sport",
+      "category": "personal",
+      "priority": "low",
+      "status": "assumed",
+      "description": "Horaire habituel, non vérifié."
+    }
+  ],
+  "importantEmails": [
+    {
+      "id": "demo-mail-urgent",
+      "from": "Service Exemple <contact@example.com>",
+      "subject": "[DÉMO] Document à signer aujourd'hui",
+      "date": "2026-12-21T07:10:00+01:00",
+      "summary": "Courriel fictif : un document d'exemple attend une signature avant ce soir.",
+      "priority": "high",
+      "action": "Signer le document d'exemple",
+      "deadline": "Aujourd'hui 18:00",
+      "state": "urgent"
+    },
+    {
+      "id": "demo-mail-action",
+      "from": "École Démo <scolarite@example.com>",
+      "subject": "[DÉMO] Choix d'option à confirmer",
+      "date": "2026-12-20T16:40:00+01:00",
+      "summary": "Courriel fictif : confirmer le choix d'une option avant vendredi.",
+      "priority": "normal",
+      "action": "Répondre au formulaire",
+      "deadline": "Vendredi",
+      "state": "action"
+    },
+    {
+      "id": "demo-mail-attente",
+      "from": "Support Démo <support@example.com>",
+      "subject": "[DÉMO] Votre demande est en cours de traitement",
+      "date": "2026-12-19T11:05:00+01:00",
+      "summary": "Courriel fictif : la demande d'exemple a bien été reçue, réponse attendue sous trois jours.",
+      "priority": "low",
+      "state": "waiting"
+    },
+    {
+      "id": "demo-mail-info",
+      "from": "Lettre Démo <lettre@example.com>",
+      "subject": "[DÉMO] Lettre d'information de décembre",
+      "date": "2026-12-21T06:00:00+01:00",
+      "summary": "Courriel fictif : lettre d'information mensuelle, aucune action attendue.",
+      "priority": "low",
+      "state": "info"
+    },
+    {
+      "id": "demo-mail-resolu",
+      "from": "Compta Démo <compta@example.com>",
+      "subject": "[DÉMO] Facture d'exemple réglée",
+      "date": "2026-12-18T09:20:00+01:00",
+      "summary": "Courriel fictif : la facture d'exemple est soldée, rien à faire.",
+      "priority": "low",
+      "state": "resolved"
+    }
+  ],
+  "weather": {
+    "summary": "[DÉMO] Temps gris et frais, quelques averses en fin d'après-midi (texte fictif : la météo réelle est chargée en direct).",
+    "advice": "Manteau chaud et parapluie compact.",
+    "alert": "[DÉMO] Aucune vigilance en cours.",
+    "checkedAt": "2026-12-21T07:45:00+01:00",
+    "sources": [
+      {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/meteo",
+        "checkedAt": "2026-12-21T07:45:00+01:00"
+      }
+    ]
+  },
+  "transport": {
+    "line": "8",
+    "status": "disrupted",
+    "summary": "[DÉMO] Trafic ralenti entre Daumesnil et Porte de Charenton (incident fictif).",
+    "checkedAt": "2026-12-21T07:45:00+01:00",
+    "disruptions": [
+      {
+        "id": "demo-incident-daumesnil",
+        "title": "[DÉMO] Incident technique",
+        "description": "Perturbation fictive : circulation ralentie sur une portion de la ligne.",
+        "kind": "incident",
+        "severity": "major",
+        "from": "Daumesnil",
+        "to": "Porte de Charenton",
+        "start": "07:20",
+        "end": "10:00 (estimation)",
+        "impactOnTrip": "partial"
+      },
+      {
+        "id": "demo-travaux-balard",
+        "title": "[DÉMO] Travaux de nuit",
+        "description": "Travaux fictifs en dehors du trajet habituel.",
+        "kind": "works",
+        "severity": "info",
+        "from": "Balard",
+        "to": "Commerce",
+        "start": "22:30",
+        "impactOnTrip": "none"
+      }
+    ],
+    "alternatives": [
+      "[DÉMO] Prévoir dix minutes de marge.",
+      "[DÉMO] Itinéraire de repli fictif par une autre ligne."
+    ],
+    "sources": [
+      {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/trafic",
+        "kind": "official",
+        "checkedAt": "2026-12-21T07:45:00+01:00"
+      }
+    ]
+  },
+  "news": {
+    "world": [
+      {
+        "id": "demo-monde-sommet",
+        "title": "[DÉMO] Un sommet fictif aboutit à un accord d'exemple",
+        "importance": "lead",
+        "summary": "Résumé fictif : des délégations imaginaires signent un accord de démonstration.",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Ce texte est **entièrement fictif** : il sert à montrer la mise en page d'un article de une.\n\nUn second paragraphe illustre les sauts de ligne et un [lien d'exemple](https://example.com/demo/lien)."
+          },
+          {
+            "type": "image",
+            "image": {
+              "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/1280px-The_Earth_seen_from_Apollo_17.jpg",
+              "alt": "La Terre vue de l'espace, disque entièrement éclairé, avec l'Afrique et l'Antarctique visibles",
+              "caption": "« La Bille bleue », photographie de la Terre prise le 7 décembre 1972 par l'équipage d'Apollo 17. Image d'illustration sans lien avec le contenu fictif de cet article.",
+              "credit": "NASA / équipage d'Apollo 17",
+              "source": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg",
+              "license": "Domaine public"
+            }
+          },
+          {
+            "type": "gallery",
+            "images": [
+              {
+                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Paris_Night.jpg/1280px-Paris_Night.jpg",
+                "alt": "Vue panoramique de Paris au crépuscule depuis la tour Montparnasse, la tour Eiffel illuminée au centre",
+                "caption": "Paris au crépuscule, vu de la tour Maine-Montparnasse. Image d'illustration.",
+                "credit": "Benh LIEU SONG",
+                "source": "https://commons.wikimedia.org/wiki/File:Paris_Night.jpg",
+                "license": "CC BY-SA 4.0"
+              },
+              {
+                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Louvre_Museum_Wikimedia_Commons.jpg/1280px-Louvre_Museum_Wikimedia_Commons.jpg",
+                "alt": "La cour du musée du Louvre et sa pyramide de verre au crépuscule",
+                "caption": "La cour Napoléon du musée du Louvre et sa pyramide. Image d'illustration.",
+                "credit": "Benh LIEU SONG",
+                "source": "https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg",
+                "license": "CC BY-SA 3.0"
+              },
+              {
+                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/1280px-Tour_Eiffel_Wikimedia_Commons.jpg",
+                "alt": "La tour Eiffel vue depuis le Champ-de-Mars, sous un ciel bleu",
+                "caption": "La tour Eiffel vue du Champ-de-Mars, à Paris. Image d'illustration.",
+                "credit": "Benh LIEU SONG",
+                "source": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg",
+                "license": "Domaine public"
+              }
+            ]
+          },
+          {
+            "type": "chart",
+            "chart": {
+              "id": "demo-chart-bloc-ligne",
+              "type": "line",
+              "title": "Indice fictif de coopération",
+              "data": [
+                {
+                  "label": "2022",
+                  "value": 41
+                },
+                {
+                  "label": "2023",
+                  "value": 47
+                },
+                {
+                  "label": "2024",
+                  "value": 52
+                },
+                {
+                  "label": "2025",
+                  "value": 58
+                },
+                {
+                  "label": "2026",
+                  "value": 63
+                }
+              ],
+              "source": {
+                "name": "Source de démonstration",
+                "url": "https://example.com/demo/graphique-demo-chart-bloc-ligne",
+                "checkedAt": "2026-12-21T07:45:00+01:00"
+              },
+              "asOf": "2026-12-21",
+              "unit": "pts",
+              "description": "Valeurs inventées pour la démonstration."
+            }
+          },
+          {
+            "type": "table",
+            "caption": "Tableau de démonstration : engagements fictifs par bloc",
+            "columns": [
+              "Bloc",
+              "Engagement",
+              "Échéance"
+            ],
+            "rows": [
+              [
+                "Bloc Démo Nord",
+                12,
+                "2030"
+              ],
+              [
+                "Bloc Démo Sud",
+                9,
+                "2032"
+              ],
+              [
+                "Bloc Démo Est",
+                null,
+                "non communiquée"
+              ]
+            ],
+            "source": {
+              "name": "Source de démonstration",
+              "url": "https://example.com/demo/tableau-engagements",
+              "checkedAt": "2026-12-21T07:45:00+01:00"
+            }
+          },
+          {
+            "type": "quote",
+            "text": "Cette citation est un exemple et n'a été prononcée par personne.",
+            "author": "Porte-parole Exemple",
+            "role": "Organisation Démo",
+            "source": {
+              "name": "Source de démonstration",
+              "url": "https://example.com/demo/citation",
+              "checkedAt": "2026-12-21T07:45:00+01:00"
+            }
+          },
+          {
+            "type": "stat",
+            "label": "Pays participants (fictif)",
+            "value": "42",
+            "delta": "+5",
+            "source": {
+              "name": "Source de démonstration",
+              "url": "https://example.com/demo/stat-participants",
+              "checkedAt": "2026-12-21T07:45:00+01:00"
+            }
+          },
+          {
+            "type": "video",
+            "url": "https://example.com/demo/video",
+            "title": "[DÉMO] Vidéo d'exemple (lien fictif)",
+            "provider": "Plateforme Démo"
+          },
+          {
+            "type": "alert",
+            "level": "info",
+            "title": "Contenu de démonstration",
+            "text": "Aucune information de cet article n'est réelle."
+          },
+          {
+            "type": "timeline",
+            "title": "Chronologie fictive",
+            "events": [
+              {
+                "date": "2026-12-18",
+                "title": "Ouverture du sommet Démo"
+              },
+              {
+                "date": "2026-12-20",
+                "title": "Accord de principe",
+                "text": "Étape inventée pour illustrer le bloc chronologie."
+              },
+              {
+                "date": "2026-12-21",
+                "title": "Signature annoncée"
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "items": [
+              "Premier point d'exemple",
+              "Deuxième point d'exemple",
+              "Troisième point d'exemple"
+            ]
+          },
+          {
+            "type": "list",
+            "items": [
+              "Puce non ordonnée A",
+              "Puce non ordonnée B"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-monde-sommet",
+            "kind": "official",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          },
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-monde-sommet-analyse",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "subtitle": "Article de une servant à présenter tous les types de blocs",
+        "category": "Diplomatie",
+        "urgent": true,
+        "confirmation": "official",
+        "cover": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/1280px-The_Earth_seen_from_Apollo_17.jpg",
+          "alt": "La Terre vue de l'espace, disque entièrement éclairé, avec l'Afrique et l'Antarctique visibles",
+          "caption": "« La Bille bleue », photographie de la Terre prise le 7 décembre 1972 par l'équipage d'Apollo 17. Image d'illustration sans lien avec le contenu fictif de cet article.",
+          "credit": "NASA / équipage d'Apollo 17",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg",
+          "license": "Domaine public"
+        },
+        "context": "Contexte fictif : le sommet Démo se tient chaque année dans une ville imaginaire.",
+        "consequences": "Conséquences fictives : un calendrier d'exemple sera publié.",
+        "keyFigures": [
+          {
+            "label": "Délégations (fictif)",
+            "value": "42"
+          },
+          {
+            "label": "Jours de négociation (fictif)",
+            "value": "4"
+          }
+        ],
+        "tags": [
+          "démo",
+          "sommet"
+        ],
+        "related": [
+          "demo-monde-ocean"
+        ]
+      },
+      {
+        "id": "demo-monde-ocean",
+        "title": "[DÉMO] Une expédition scientifique imaginaire cartographie un récif d'exemple",
+        "importance": "major",
+        "summary": "Résumé fictif : l'expédition Démo annonce des relevés inventés.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-monde-ocean",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Sciences",
+        "confirmation": "press"
+      },
+      {
+        "id": "demo-monde-bourse",
+        "title": "[DÉMO] Les marchés d'exemple terminent en légère hausse",
+        "importance": "brief",
+        "summary": "Résumé fictif : l'indice Démo 100 progresse de 0,4 %.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-monde-bourse",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Économie",
+        "confirmation": "unconfirmed"
+      }
+    ],
+    "france": [
+      {
+        "id": "demo-france-train",
+        "title": "[DÉMO] Une ligne ferroviaire fictive rouvre après des travaux d'exemple",
+        "importance": "major",
+        "summary": "Résumé fictif : la ligne Démo-Ville – Exemple-sur-Mer reprend du service.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-france-train",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Transports",
+        "confirmation": "official",
+        "cover": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Paris_Night.jpg/1280px-Paris_Night.jpg",
+          "alt": "Vue panoramique de Paris au crépuscule depuis la tour Montparnasse, la tour Eiffel illuminée au centre",
+          "caption": "Paris au crépuscule, vu de la tour Maine-Montparnasse. Image d'illustration.",
+          "credit": "Benh LIEU SONG",
+          "source": "https://commons.wikimedia.org/wiki/File:Paris_Night.jpg",
+          "license": "CC BY-SA 4.0"
+        }
+      },
+      {
+        "id": "demo-france-ecole",
+        "title": "[DÉMO] Un concours scolaire imaginaire récompense des classes d'exemple",
+        "importance": "standard",
+        "summary": "Résumé fictif : trois classes inventées sont distinguées.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-france-ecole",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Éducation"
+      },
+      {
+        "id": "demo-france-rumeur",
+        "title": "[DÉMO] Une réforme d'exemple serait à l'étude",
+        "importance": "brief",
+        "summary": "Résumé fictif présenté comme une rumeur pour illustrer le niveau de confirmation.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-france-rumeur",
+            "kind": "rumor",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Politique",
+        "confirmation": "rumor"
+      }
+    ],
+    "paris": [
+      {
+        "id": "demo-paris-expo",
+        "title": "[DÉMO] Une exposition fictive ouvre dans un musée d'exemple",
+        "importance": "major",
+        "summary": "Résumé fictif : l'exposition Démo présente des œuvres imaginaires.",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Texte fictif sur une exposition qui n'existe pas."
+          },
+          {
+            "type": "gallery",
+            "images": [
+              {
+                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Louvre_Museum_Wikimedia_Commons.jpg/1280px-Louvre_Museum_Wikimedia_Commons.jpg",
+                "alt": "La cour du musée du Louvre et sa pyramide de verre au crépuscule",
+                "caption": "La cour Napoléon du musée du Louvre et sa pyramide. Image d'illustration.",
+                "credit": "Benh LIEU SONG",
+                "source": "https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg",
+                "license": "CC BY-SA 3.0"
+              },
+              {
+                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/1280px-Tour_Eiffel_Wikimedia_Commons.jpg",
+                "alt": "La tour Eiffel vue depuis le Champ-de-Mars, sous un ciel bleu",
+                "caption": "La tour Eiffel vue du Champ-de-Mars, à Paris. Image d'illustration.",
+                "credit": "Benh LIEU SONG",
+                "source": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg",
+                "license": "Domaine public"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-paris-expo",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Culture",
+        "cover": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Louvre_Museum_Wikimedia_Commons.jpg/1280px-Louvre_Museum_Wikimedia_Commons.jpg",
+          "alt": "La cour du musée du Louvre et sa pyramide de verre au crépuscule",
+          "caption": "La cour Napoléon du musée du Louvre et sa pyramide. Image d'illustration.",
+          "credit": "Benh LIEU SONG",
+          "source": "https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg",
+          "license": "CC BY-SA 3.0"
+        }
+      },
+      {
+        "id": "demo-paris-piste",
+        "title": "[DÉMO] Une piste cyclable d'exemple est inaugurée",
+        "importance": "standard",
+        "summary": "Résumé fictif : deux kilomètres de piste imaginaire sont ouverts.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-paris-piste",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Mobilités",
+        "cover": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/1280px-Tour_Eiffel_Wikimedia_Commons.jpg",
+          "alt": "La tour Eiffel vue depuis le Champ-de-Mars, sous un ciel bleu",
+          "caption": "La tour Eiffel vue du Champ-de-Mars, à Paris. Image d'illustration.",
+          "credit": "Benh LIEU SONG",
+          "source": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg",
+          "license": "Domaine public"
+        }
+      }
+    ]
+  },
+  "technology": {
+    "articles": [
+      {
+        "id": "demo-tech-modele-x",
+        "title": "[DÉMO] Modèle Démo X : un modèle d'IA fictif est annoncé",
+        "importance": "major",
+        "summary": "Résumé fictif : l'éditeur imaginaire Labo Démo présente Modèle Démo X.",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Tous les chiffres de cet article sont inventés."
+          },
+          {
+            "type": "stat",
+            "label": "Fenêtre de contexte (fictif)",
+            "value": "1",
+            "unit": "M jetons",
+            "delta": "x2"
+          }
+        ],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-tech-modele-x",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Nouveaux modèles IA",
+        "confirmation": "official",
+        "cover": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Wikimedia_Foundation_Servers-8055_35.jpg/1280px-Wikimedia_Foundation_Servers-8055_35.jpg",
+          "alt": "Baies de serveurs dans un centre de données, câbles réseau visibles en façade",
+          "caption": "Serveurs de la Wikimedia Foundation. Image d'illustration sans lien avec les modèles fictifs décrits.",
+          "credit": "Victor Grigas",
+          "source": "https://commons.wikimedia.org/wiki/File:Wikimedia_Foundation_Servers-8055_35.jpg",
+          "license": "CC BY-SA 3.0"
+        },
+        "tags": [
+          "ia",
+          "démo"
+        ]
+      },
+      {
+        "id": "demo-tech-navigateur",
+        "title": "[DÉMO] Un navigateur d'exemple publie une version fictive",
+        "importance": "standard",
+        "summary": "Résumé fictif : Navigateur Démo 99 améliore des performances imaginaires.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-tech-navigateur",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Logiciels"
+      }
+    ],
+    "modelComparisons": [
+      {
+        "id": "demo-comparatif-modeles",
+        "title": "[DÉMO] Comparatif de modèles fictifs",
+        "description": "Scores inventés sur un banc d'essai imaginaire.",
+        "columns": [
+          "Modèle",
+          "Score Démo",
+          "Contexte",
+          "Prix / M jetons"
+        ],
+        "rows": [
+          [
+            "Modèle Démo X",
+            91.2,
+            "1 M",
+            "3,00 €"
+          ],
+          [
+            "Modèle Démo Y",
+            88.7,
+            "400 k",
+            "1,50 €"
+          ],
+          [
+            "Modèle Démo Z",
+            84.1,
+            "200 k",
+            null
+          ]
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/comparatif-modeles",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21"
+      }
+    ],
+    "charts": [
+      {
+        "id": "demo-chart-comparaison",
+        "type": "comparison",
+        "title": "[DÉMO] Scores fictifs par banc d'essai",
+        "data": [
+          {
+            "label": "Raisonnement",
+            "x": 91,
+            "y": 88
+          },
+          {
+            "label": "Code",
+            "x": 87,
+            "y": 90
+          },
+          {
+            "label": "Vision",
+            "x": 82,
+            "y": 79
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-chart-comparaison",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "pts",
+        "series": [
+          {
+            "key": "x",
+            "label": "Modèle Démo X"
+          },
+          {
+            "key": "y",
+            "label": "Modèle Démo Y",
+            "color": "#a56bff"
+          }
+        ]
+      },
+      {
+        "id": "demo-chart-aire",
+        "type": "area",
+        "title": "[DÉMO] Téléchargements fictifs d'une bibliothèque",
+        "data": [
+          {
+            "mois": "Juil.",
+            "value": 120
+          },
+          {
+            "mois": "Août",
+            "value": 150
+          },
+          {
+            "mois": "Sept.",
+            "value": 210
+          },
+          {
+            "mois": "Oct.",
+            "value": 260
+          },
+          {
+            "mois": "Nov.",
+            "value": 330
+          },
+          {
+            "mois": "Déc.",
+            "value": 410
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-chart-aire",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "k",
+        "xKey": "mois"
+      },
+      {
+        "id": "demo-chart-camembert",
+        "type": "pie",
+        "title": "[DÉMO] Répartition fictive des langages",
+        "data": [
+          {
+            "label": "TypeScript",
+            "value": 46
+          },
+          {
+            "label": "Python",
+            "value": 31
+          },
+          {
+            "label": "Rust",
+            "value": 14
+          },
+          {
+            "label": "Autres",
+            "value": 9
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-chart-camembert",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "%"
+      },
+      {
+        "id": "demo-chart-empile",
+        "type": "stacked-bar",
+        "title": "[DÉMO] Tickets fictifs ouverts et fermés",
+        "data": [
+          {
+            "label": "S48",
+            "ouverts": 14,
+            "fermes": 11
+          },
+          {
+            "label": "S49",
+            "ouverts": 9,
+            "fermes": 13
+          },
+          {
+            "label": "S50",
+            "ouverts": 12,
+            "fermes": 12
+          },
+          {
+            "label": "S51",
+            "ouverts": 7,
+            "fermes": 15
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-chart-empile",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "series": [
+          {
+            "key": "ouverts",
+            "label": "Ouverts"
+          },
+          {
+            "key": "fermes",
+            "label": "Fermés"
+          }
+        ]
+      },
+      {
+        "id": "demo-chart-cartes",
+        "type": "stat-cards",
+        "title": "[DÉMO] Indicateurs fictifs",
+        "data": [
+          {
+            "label": "Dépôts suivis",
+            "value": 12,
+            "note": "exemple"
+          },
+          {
+            "label": "Alertes",
+            "value": 2,
+            "note": "exemple"
+          },
+          {
+            "label": "Versions",
+            "value": 5
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-chart-cartes",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21"
+      },
+      {
+        "id": "demo-chart-tableau",
+        "type": "table",
+        "title": "[DÉMO] Tableau de latences fictives",
+        "data": [
+          {
+            "label": "Modèle Démo X",
+            "value": 420
+          },
+          {
+            "label": "Modèle Démo Y",
+            "value": 310
+          },
+          {
+            "label": "Modèle Démo Z",
+            "value": null
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-chart-tableau",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "ms"
+      },
+      {
+        "id": "demo-chart-chrono",
+        "type": "timeline",
+        "title": "[DÉMO] Feuille de route fictive",
+        "data": [
+          {
+            "label": "Janv. 2027",
+            "value": "Version bêta d'exemple",
+            "note": "date inventée"
+          },
+          {
+            "label": "Mars 2027",
+            "value": "Version stable d'exemple"
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-chart-chrono",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21"
+      }
+    ],
+    "securityAlerts": [
+      {
+        "id": "demo-cve-1",
+        "title": "[DÉMO] Faille fictive dans Bibliothèque Exemple",
+        "cve": "CVE-0000-00001",
+        "cvss": 9.1,
+        "severity": "critical",
+        "summary": "Alerte inventée : exécution de code à distance dans un logiciel qui n'existe pas.",
+        "affected": "Bibliothèque Exemple < 9.9.9",
+        "fix": "Mettre à jour vers la version fictive 9.9.9",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/cve-1",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        }
+      },
+      {
+        "id": "demo-cve-2",
+        "title": "[DÉMO] Fuite d'information fictive dans Serveur Démo",
+        "cve": "CVE-0000-00002",
+        "cvss": 5.3,
+        "severity": "medium",
+        "summary": "Alerte inventée de gravité moyenne.",
+        "affected": "Serveur Démo 1.x",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/cve-2",
+          "kind": "press",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        }
+      }
+    ],
+    "repositories": [
+      {
+        "id": "demo-depot-outil",
+        "name": "exemple/outil-demo",
+        "url": "https://example.com/demo/depots/outil-demo",
+        "description": "Dépôt fictif : un outil en ligne de commande imaginaire.",
+        "language": "Rust",
+        "stars": 12345,
+        "why": "Exemple de dépôt en tendance.",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/depot-outil",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        }
+      },
+      {
+        "id": "demo-depot-ui",
+        "name": "exemple/interface-demo",
+        "url": "https://example.com/demo/depots/interface-demo",
+        "description": "Dépôt fictif : une bibliothèque d'interface imaginaire.",
+        "language": "TypeScript",
+        "stars": 6789
+      }
+    ]
+  },
+  "github": {
+    "checkedAt": "2026-12-21T07:45:00+01:00",
+    "repositories": [
+      {
+        "id": "demo-gh-daily",
+        "name": "exemple/projet-demo-a",
+        "url": "https://example.com/demo/depots/projet-demo-a",
+        "lastActivity": "[DÉMO] Dernier commit fictif hier soir",
+        "commits": 7,
+        "openPullRequests": 2,
+        "openIssues": 5,
+        "latestRelease": "v0.0.1-demo",
+        "workflow": "passing",
+        "progress": 65,
+        "notes": "Projet fictif."
+      },
+      {
+        "id": "demo-gh-outil",
+        "name": "exemple/projet-demo-b",
+        "lastActivity": "[DÉMO] Aucune activité fictive depuis trois jours",
+        "commits": 0,
+        "openPullRequests": 0,
+        "openIssues": 1,
+        "workflow": "failing",
+        "progress": 20
+      },
+      {
+        "id": "demo-gh-site",
+        "name": "exemple/projet-demo-c",
+        "commits": 3,
+        "workflow": "running",
+        "progress": 90
+      }
+    ],
+    "alerts": [
+      "[DÉMO] Le flux d'intégration du projet-demo-b échoue (alerte fictive)."
+    ]
+  },
+  "psg": {
+    "news": [
+      {
+        "id": "demo-club-victoire",
+        "title": "[DÉMO] Paris Démo s'impose face au FC Démo",
+        "importance": "major",
+        "summary": "Résumé fictif : victoire 3-1 d'une équipe imaginaire contre un adversaire imaginaire.",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Compte rendu entièrement fictif."
+          },
+          {
+            "type": "quote",
+            "text": "Citation d'exemple sans auteur réel.",
+            "author": "Entraîneur Exemple",
+            "role": "Paris Démo"
+          }
+        ],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-club-victoire",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Match",
+        "confirmation": "official"
+      },
+      {
+        "id": "demo-club-mercato",
+        "title": "[DÉMO] Joueur Exemple F serait suivi par l'AS Exemple",
+        "importance": "brief",
+        "summary": "Résumé fictif présenté comme une rumeur de mercato.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-club-mercato",
+            "kind": "rumor",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Mercato",
+        "confirmation": "rumor"
+      }
+    ],
+    "matches": [
+      {
+        "id": "demo-match-1",
+        "competition": "Championnat Démo",
+        "kickoff": "2026-12-06T21:00:00+01:00",
+        "home": {
+          "name": "Paris Démo",
+          "short": "PAD"
+        },
+        "away": {
+          "name": "Olympique Fictif",
+          "short": "OFI"
+        },
+        "status": "finished",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/match-demo-match-1",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "round": "Journée 14",
+        "venue": "Stade Démo",
+        "score": {
+          "home": 2,
+          "away": 2
+        },
+        "scorers": [
+          {
+            "team": "home",
+            "player": "Joueur Exemple A",
+            "minute": "12"
+          },
+          {
+            "team": "away",
+            "player": "Adversaire Exemple 1",
+            "minute": "40"
+          },
+          {
+            "team": "away",
+            "player": "Adversaire Exemple 2",
+            "minute": "67"
+          },
+          {
+            "team": "home",
+            "player": "Joueur Exemple B",
+            "minute": "88"
+          }
+        ]
+      },
+      {
+        "id": "demo-match-2",
+        "competition": "Championnat Démo",
+        "kickoff": "2026-12-12T17:00:00+01:00",
+        "home": {
+          "name": "AS Exemple",
+          "short": "ASE"
+        },
+        "away": {
+          "name": "Paris Démo",
+          "short": "PAD"
+        },
+        "status": "finished",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/match-demo-match-2",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "round": "Journée 15",
+        "venue": "Stade Exemple",
+        "score": {
+          "home": 0,
+          "away": 1
+        },
+        "scorers": [
+          {
+            "team": "away",
+            "player": "Joueur Exemple C",
+            "minute": "55"
+          }
+        ]
+      },
+      {
+        "id": "demo-match-3",
+        "competition": "Championnat Démo",
+        "kickoff": "2026-12-19T21:00:00+01:00",
+        "home": {
+          "name": "Paris Démo",
+          "short": "PAD"
+        },
+        "away": {
+          "name": "FC Démo",
+          "short": "FCD"
+        },
+        "status": "finished",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/match-demo-match-3",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "round": "Journée 16",
+        "venue": "Stade Démo",
+        "score": {
+          "home": 3,
+          "away": 1
+        },
+        "scorers": [
+          {
+            "team": "home",
+            "player": "Joueur Exemple A",
+            "minute": "8"
+          },
+          {
+            "team": "home",
+            "player": "Joueur Exemple A",
+            "minute": "45+2"
+          },
+          {
+            "team": "away",
+            "player": "Adversaire Exemple 3",
+            "minute": "61"
+          },
+          {
+            "team": "home",
+            "player": "Joueur Exemple D",
+            "minute": "79"
+          }
+        ],
+        "stats": [
+          {
+            "label": "Possession",
+            "home": 61,
+            "away": 39,
+            "unit": "%"
+          },
+          {
+            "label": "Tirs",
+            "home": 17,
+            "away": 6
+          },
+          {
+            "label": "Tirs cadrés",
+            "home": 8,
+            "away": 2
+          },
+          {
+            "label": "Corners",
+            "home": 7,
+            "away": 3
+          },
+          {
+            "label": "Passes réussies",
+            "home": 89,
+            "away": 78,
+            "unit": "%"
+          }
+        ],
+        "links": [
+          {
+            "label": "Résumé fictif",
+            "url": "https://example.com/demo/match-3"
+          }
+        ]
+      },
+      {
+        "id": "demo-match-4",
+        "competition": "Championnat Démo",
+        "kickoff": "2026-12-23T21:00:00+01:00",
+        "home": {
+          "name": "Racing Démo",
+          "short": "RDE"
+        },
+        "away": {
+          "name": "Paris Démo",
+          "short": "PAD"
+        },
+        "status": "scheduled",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/match-demo-match-4",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "round": "Journée 17",
+        "venue": "Stade Imaginaire",
+        "broadcast": "Chaîne Démo",
+        "lineup": {
+          "formation": "4-3-3",
+          "confirmed": false,
+          "players": [
+            {
+              "name": "Gardien Exemple",
+              "number": 1,
+              "x": 50,
+              "y": 92
+            },
+            {
+              "name": "Joueur Exemple G",
+              "number": 2,
+              "x": 85,
+              "y": 72
+            },
+            {
+              "name": "Joueur Exemple H",
+              "number": 4,
+              "x": 62,
+              "y": 76
+            },
+            {
+              "name": "Joueur Exemple I",
+              "number": 5,
+              "x": 38,
+              "y": 76
+            },
+            {
+              "name": "Joueur Exemple J",
+              "number": 3,
+              "x": 15,
+              "y": 72
+            },
+            {
+              "name": "Joueur Exemple K",
+              "number": 6,
+              "x": 50,
+              "y": 56
+            },
+            {
+              "name": "Joueur Exemple L",
+              "number": 8,
+              "x": 70,
+              "y": 46
+            },
+            {
+              "name": "Joueur Exemple M",
+              "number": 10,
+              "x": 30,
+              "y": 46
+            },
+            {
+              "name": "Joueur Exemple B",
+              "number": 7,
+              "x": 82,
+              "y": 22
+            },
+            {
+              "name": "Joueur Exemple A",
+              "number": 9,
+              "x": 50,
+              "y": 14
+            },
+            {
+              "name": "Joueur Exemple D",
+              "number": 11,
+              "x": 18,
+              "y": 22
+            }
+          ]
+        }
+      },
+      {
+        "id": "demo-match-5",
+        "competition": "Championnat Démo",
+        "kickoff": "2027-01-03T20:45:00+01:00",
+        "home": {
+          "name": "Paris Démo",
+          "short": "PAD"
+        },
+        "away": {
+          "name": "Union Fictive",
+          "short": "UFI"
+        },
+        "status": "scheduled",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/match-demo-match-5",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "round": "Journée 18",
+        "venue": "Stade Démo"
+      },
+      {
+        "id": "demo-match-6",
+        "competition": "Coupe Démo",
+        "kickoff": "2027-01-10T15:00:00+01:00",
+        "home": {
+          "name": "Étoile Exemple",
+          "short": "EEX"
+        },
+        "away": {
+          "name": "Paris Démo",
+          "short": "PAD"
+        },
+        "status": "postponed",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/match-demo-match-6",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "round": "Seizièmes de finale"
+      }
+    ],
+    "standings": [
+      {
+        "competition": "Championnat Démo",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/classement",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "rows": [
+          {
+            "rank": 1,
+            "team": "Paris Démo",
+            "played": 16,
+            "won": 11,
+            "drawn": 4,
+            "lost": 1,
+            "goalsFor": 35,
+            "goalsAgainst": 12,
+            "points": 37,
+            "form": [
+              "W",
+              "W",
+              "D",
+              "W",
+              "W"
+            ]
+          },
+          {
+            "rank": 2,
+            "team": "Olympique Fictif",
+            "played": 16,
+            "won": 10,
+            "drawn": 4,
+            "lost": 2,
+            "goalsFor": 29,
+            "goalsAgainst": 15,
+            "points": 34,
+            "form": [
+              "W",
+              "D",
+              "D",
+              "W",
+              "L"
+            ]
+          },
+          {
+            "rank": 3,
+            "team": "AS Exemple",
+            "played": 16,
+            "won": 9,
+            "drawn": 3,
+            "lost": 4,
+            "goalsFor": 26,
+            "goalsAgainst": 17,
+            "points": 30,
+            "form": [
+              "L",
+              "W",
+              "W",
+              "L",
+              "W"
+            ]
+          },
+          {
+            "rank": 4,
+            "team": "Racing Démo",
+            "played": 16,
+            "won": 8,
+            "drawn": 3,
+            "lost": 5,
+            "goalsFor": 22,
+            "goalsAgainst": 19,
+            "points": 27,
+            "form": [
+              "W",
+              "L",
+              "W",
+              "D",
+              "L"
+            ]
+          },
+          {
+            "rank": 5,
+            "team": "FC Démo",
+            "played": 16,
+            "won": 6,
+            "drawn": 5,
+            "lost": 5,
+            "goalsFor": 20,
+            "goalsAgainst": 21,
+            "points": 23,
+            "form": [
+              "D",
+              "L",
+              "W",
+              "D",
+              "L"
+            ]
+          }
+        ]
+      }
+    ],
+    "statistics": [
+      {
+        "id": "demo-stat-buteurs",
+        "type": "horizontal-bar",
+        "title": "[DÉMO] Meilleurs buteurs fictifs",
+        "data": [
+          {
+            "label": "Joueur Exemple A",
+            "value": 12
+          },
+          {
+            "label": "Joueur Exemple B",
+            "value": 7
+          },
+          {
+            "label": "Joueur Exemple D",
+            "value": 5
+          },
+          {
+            "label": "Joueur Exemple C",
+            "value": 3
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-stat-buteurs",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "buts"
+      },
+      {
+        "id": "demo-stat-buts",
+        "type": "bar",
+        "title": "[DÉMO] Buts fictifs marqués et encaissés par mois",
+        "data": [
+          {
+            "label": "Sept.",
+            "pour": 9,
+            "contre": 3
+          },
+          {
+            "label": "Oct.",
+            "pour": 11,
+            "contre": 4
+          },
+          {
+            "label": "Nov.",
+            "pour": 8,
+            "contre": 3
+          },
+          {
+            "label": "Déc.",
+            "pour": 7,
+            "contre": 2
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-stat-buts",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "series": [
+          {
+            "key": "pour",
+            "label": "Marqués"
+          },
+          {
+            "key": "contre",
+            "label": "Encaissés"
+          }
+        ]
+      },
+      {
+        "id": "demo-stat-forme",
+        "type": "sparkline",
+        "title": "[DÉMO] Points fictifs cumulés",
+        "data": [
+          {
+            "label": "J10",
+            "value": 22
+          },
+          {
+            "label": "J11",
+            "value": 25
+          },
+          {
+            "label": "J12",
+            "value": 26
+          },
+          {
+            "label": "J13",
+            "value": 29
+          },
+          {
+            "label": "J14",
+            "value": 30
+          },
+          {
+            "label": "J15",
+            "value": 33
+          },
+          {
+            "label": "J16",
+            "value": 37
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-stat-forme",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "pts"
+      },
+      {
+        "id": "demo-stat-objectifs",
+        "type": "progress",
+        "title": "[DÉMO] Objectifs fictifs de la saison",
+        "data": [
+          {
+            "label": "Points visés",
+            "value": 37
+          },
+          {
+            "label": "Matchs joués",
+            "value": 16
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-stat-objectifs",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "max": 80
+      }
+    ],
+    "players": [
+      {
+        "id": "demo-joueur-a",
+        "name": "Joueur Exemple A",
+        "position": "Attaquant",
+        "number": 9,
+        "stats": [
+          {
+            "label": "Buts",
+            "value": "12"
+          },
+          {
+            "label": "Passes décisives",
+            "value": "4"
+          },
+          {
+            "label": "Matchs",
+            "value": "16"
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/joueur-a",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        }
+      },
+      {
+        "id": "demo-joueur-b",
+        "name": "Joueur Exemple B",
+        "position": "Ailier",
+        "number": 7,
+        "stats": [
+          {
+            "label": "Buts",
+            "value": "7"
+          },
+          {
+            "label": "Passes décisives",
+            "value": "6"
+          }
+        ]
+      },
+      {
+        "id": "demo-joueur-k",
+        "name": "Joueur Exemple K",
+        "position": "Milieu",
+        "number": 6,
+        "stats": [
+          {
+            "label": "Passes réussies",
+            "value": "92 %"
+          }
+        ]
+      }
+    ],
+    "injuries": [
+      {
+        "id": "demo-blessure-c",
+        "player": "Joueur Exemple C",
+        "kind": "injury",
+        "status": "out",
+        "lastUpdate": "Blessure fictive : indisponible, examens d'exemple en cours.",
+        "confirmation": "official",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/infirmerie-demo-blessure-c",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "history": [
+          {
+            "date": "2026-12-13",
+            "status": "doubtful",
+            "note": "Sorti à la mi-temps (événement fictif).",
+            "confirmation": "press"
+          },
+          {
+            "date": "2026-12-15",
+            "status": "out",
+            "note": "Indisponibilité confirmée par un communiqué d'exemple.",
+            "confirmation": "official",
+            "source": {
+              "name": "Source de démonstration",
+              "url": "https://example.com/demo/infirmerie-demo-blessure-c-communique",
+              "kind": "official",
+              "checkedAt": "2026-12-21T07:45:00+01:00"
+            }
+          }
+        ],
+        "position": "Défenseur",
+        "injury": "Lésion musculaire fictive à la cuisse",
+        "since": "2026-12-13",
+        "expectedReturn": "Mi-janvier (estimation fictive)"
+      },
+      {
+        "id": "demo-blessure-h",
+        "player": "Joueur Exemple H",
+        "kind": "illness",
+        "status": "doubtful",
+        "lastUpdate": "État grippal fictif : participation incertaine au prochain match.",
+        "confirmation": "press",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/infirmerie-demo-blessure-h",
+          "kind": "press",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "history": [],
+        "position": "Défenseur",
+        "since": "2026-12-20"
+      },
+      {
+        "id": "demo-blessure-l",
+        "player": "Joueur Exemple L",
+        "kind": "injury",
+        "status": "recovering",
+        "lastUpdate": "Reprise progressive fictive de la course.",
+        "confirmation": "official",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/infirmerie-demo-blessure-l",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "history": [],
+        "position": "Milieu",
+        "injury": "Entorse fictive de la cheville",
+        "since": "2026-11-28"
+      },
+      {
+        "id": "demo-repos-m",
+        "player": "Joueur Exemple M",
+        "kind": "rest",
+        "status": "available",
+        "lastUpdate": "Mis au repos (et non blessé) lors du dernier match fictif : disponible.",
+        "confirmation": "official",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/infirmerie-demo-repos-m",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "history": [],
+        "position": "Milieu"
+      },
+      {
+        "id": "demo-inconnu-j",
+        "player": "Joueur Exemple J",
+        "kind": "other",
+        "status": "unknown",
+        "lastUpdate": "Absent de l'entraînement fictif, aucune information fiable.",
+        "confirmation": "unconfirmed",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/infirmerie-demo-inconnu-j",
+          "kind": "unconfirmed",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "history": [],
+        "position": "Défenseur"
+      }
+    ],
+    "press": [
+      {
+        "id": "demo-presse-conf",
+        "title": "[DÉMO] Conférence de presse d'avant-match",
+        "speaker": "Entraîneur Exemple",
+        "date": "2026-12-22",
+        "url": "https://example.com/demo/conference",
+        "kind": "conference"
+      },
+      {
+        "id": "demo-presse-itw",
+        "title": "[DÉMO] Entretien d'exemple",
+        "speaker": "Joueur Exemple A",
+        "date": "2026-12-20",
+        "url": "https://example.com/demo/entretien",
+        "kind": "interview"
+      },
+      {
+        "id": "demo-presse-com",
+        "title": "[DÉMO] Communiqué fictif du club",
+        "date": "2026-12-15",
+        "url": "https://example.com/demo/communique",
+        "kind": "statement"
+      }
+    ],
+    "transfers": [
+      {
+        "id": "demo-transfert-1",
+        "player": "Joueur Exemple C",
+        "direction": "in",
+        "club": "FC Démo",
+        "position": "Milieu défensif",
+        "age": 23,
+        "kind": "transfer",
+        "fee": "40 M€ (selon la source)",
+        "stage": "talks",
+        "confirmation": "press",
+        "summary": "[DÉMO] Des discussions seraient en cours entre les deux clubs ; aucune offre officielle n'est confirmée.",
+        "updatedAt": "2026-12-21T07:30:00+01:00",
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/mercato",
+            "kind": "press"
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-15",
+            "stage": "interest",
+            "note": "[DÉMO] Premier intérêt rapporté.",
+            "source": {
+              "name": "Source de démonstration",
+              "url": "https://example.com/mercato",
+              "kind": "press"
+            }
+          },
+          {
+            "date": "2026-12-21",
+            "stage": "talks",
+            "note": "[DÉMO] Discussions entre les clubs.",
+            "source": {
+              "name": "Source de démonstration",
+              "url": "https://example.com/mercato",
+              "kind": "press"
+            }
+          }
+        ]
+      },
+      {
+        "id": "demo-transfert-2",
+        "player": "Joueur Exemple D",
+        "direction": "out",
+        "club": "AS Exemple",
+        "kind": "loan",
+        "stage": "rumor",
+        "confirmation": "rumor",
+        "summary": "[DÉMO] Rumeur de prêt non confirmée, à prendre avec prudence.",
+        "updatedAt": "2026-12-21T07:30:00+01:00",
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/rumeur",
+            "kind": "rumor"
+          }
+        ],
+        "history": []
+      }
+    ]
+  },
+  "shabbat": {
+    "parasha": "Vayé'hi",
+    "summary": "[DÉMO] Texte d'exemple : ce résumé et ces horaires sont fournis pour illustrer la rubrique et ne doivent pas être utilisés comme référence.",
+    "date": "2026-12-26",
+    "candleLighting": "2026-12-25T16:39:00+01:00",
+    "havdalah": "2026-12-26T17:52:00+01:00",
+    "convention": "Exemple : allumage 18 minutes avant le coucher du soleil (horaires fictifs, non vérifiés)",
+    "sources": [
+      {
+        "name": "Source de démonstration",
+        "url": "https://example.com/demo/chabbat",
+        "checkedAt": "2026-12-21T07:45:00+01:00"
+      }
+    ]
+  },
+  "motivation": {
+    "text": "Un petit pas chaque jour finit par faire un long chemin.",
+    "tip": "Commencer par la tâche la plus courte de la liste."
+  },
+  "anecdote": {
+    "id": "anecdote-mots-croises-1913",
+    "title": "Le premier mots croisés moderne",
+    "text": "Le 21 décembre 1913, le journaliste Arthur Wynne publie dans le New York World une grille en forme de losange baptisée « word-cross » : elle est considérée comme le premier mots croisés moderne.",
+    "year": "1913",
+    "source": {
+      "name": "Wikipédia, « Mots croisés »",
+      "url": "https://fr.wikipedia.org/wiki/Mots_crois%C3%A9s"
+    }
+  },
+  "joke": {
+    "id": "blague-demo-plongeurs",
+    "text": "Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon ils tombent dans le bateau."
+  },
+  "freshness": {
+    "schedule": "2026-12-21T07:45:00+01:00",
+    "importantEmails": "2026-12-21T07:45:00+01:00",
+    "weather": "2026-12-21T07:45:00+01:00",
+    "transport": "2026-12-21T07:45:00+01:00",
+    "news": "2026-12-21T07:30:00+01:00",
+    "technology": "2026-12-21T07:30:00+01:00",
+    "github": "2026-12-21T07:45:00+01:00",
+    "psg": "2026-12-21T07:15:00+01:00",
+    "shabbat": "2026-12-20T20:00:00+01:00",
+    "motivation": "2026-12-21T08:00:00+01:00",
+    "gaming": "2026-12-21T07:20:00+01:00",
+    "gameDevelopment": "2026-12-21T07:20:00+01:00",
+    "darsInnovations": "2026-12-21T07:45:00+01:00",
+    "lastSunInnovations": "2026-12-21T07:45:00+01:00"
+  },
+  "sources": [
+    {
+      "name": "Source de démonstration",
+      "url": "https://example.com/demo/recapitulatif",
+      "checkedAt": "2026-12-21T07:45:00+01:00"
+    },
+    {
+      "name": "Wikimedia Commons (photographies d'illustration)",
+      "url": "https://commons.wikimedia.org/"
+    }
+  ],
+  "gaming": {
+    "articles": [
+      {
+        "id": "demo-jeu-annonce",
+        "title": "[DÉMO] Studio Démo annonce Jeu Exemple : Horizon Fictif",
+        "importance": "major",
+        "summary": "Résumé fictif : un jeu imaginaire est dévoilé par un studio qui n'existe pas.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-jeu-annonce",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "kind": "announcement",
+        "game": {
+          "platforms": [
+            "PC",
+            "Console Démo 5"
+          ],
+          "title": "Jeu Exemple : Horizon Fictif",
+          "releaseDate": "2027-03-12",
+          "releaseConfirmed": true,
+          "studio": "Studio Démo",
+          "publisher": "Éditeur Exemple",
+          "engine": "Moteur Démo 5",
+          "engineConfirmation": "official",
+          "genres": [
+            "Aventure",
+            "Monde ouvert"
+          ],
+          "trailer": {
+            "url": "https://example.com/demo/bande-annonce-horizon",
+            "title": "[DÉMO] Bande-annonce fictive (lien d'exemple)"
+          },
+          "technical": [
+            {
+              "label": "Définition visée",
+              "value": "4K à 60 images par seconde (valeur fictive)",
+              "confirmation": "official"
+            },
+            {
+              "label": "Éclairage",
+              "value": "Illumination globale en temps réel (hypothèse fictive)",
+              "confirmation": "hypothesis"
+            }
+          ]
+        },
+        "confirmation": "official",
+        "category": "Annonce"
+      },
+      {
+        "id": "demo-jeu-sortie",
+        "title": "[DÉMO] Jeu Exemple 2 est disponible",
+        "importance": "standard",
+        "summary": "Résumé fictif : sortie d'une suite imaginaire.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-jeu-sortie",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "kind": "release",
+        "game": {
+          "platforms": [
+            "PC"
+          ],
+          "title": "Jeu Exemple 2",
+          "releaseDate": "2026-12-18",
+          "releaseConfirmed": true,
+          "studio": "Atelier Fictif",
+          "engine": "Moteur Exemple Libre",
+          "engineConfirmation": "hypothesis",
+          "genres": [
+            "Stratégie"
+          ]
+        },
+        "category": "Sortie"
+      },
+      {
+        "id": "demo-jeu-maj",
+        "title": "[DÉMO] Mise à jour 1.2 fictive pour Jeu Exemple Arena",
+        "importance": "brief",
+        "summary": "Résumé fictif : un correctif imaginaire rééquilibre des personnages inventés.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-jeu-maj",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "kind": "update",
+        "game": {
+          "platforms": [
+            "PC",
+            "Console Démo 5",
+            "Mobile"
+          ],
+          "title": "Jeu Exemple Arena",
+          "studio": "Studio Démo"
+        }
+      },
+      {
+        "id": "demo-jeu-perf",
+        "title": "[DÉMO] Analyse de performances fictive de Jeu Exemple 2",
+        "importance": "standard",
+        "summary": "Résumé fictif : mesures inventées sur trois configurations imaginaires.",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Toutes les mesures de cet article sont inventées."
+          },
+          {
+            "type": "stat",
+            "label": "Moyenne fictive en 1440p",
+            "value": "72",
+            "unit": "i/s"
+          }
+        ],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-jeu-perf",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "kind": "performance",
+        "game": {
+          "platforms": [
+            "PC"
+          ],
+          "title": "Jeu Exemple 2",
+          "studio": "Atelier Fictif"
+        }
+      },
+      {
+        "id": "demo-jeu-inde",
+        "title": "[DÉMO] Un jeu indépendant imaginaire, Petit Jeu Démo, séduit des joueurs fictifs",
+        "importance": "standard",
+        "summary": "Résumé fictif : succès inventé d'un projet de deux personnes imaginaires.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-jeu-inde",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "kind": "indie",
+        "game": {
+          "platforms": [
+            "PC",
+            "Console Portable Démo"
+          ],
+          "title": "Petit Jeu Démo",
+          "releaseDate": "printemps 2027",
+          "releaseConfirmed": false,
+          "studio": "Duo Exemple",
+          "genres": [
+            "Réflexion"
+          ]
+        },
+        "confirmation": "press"
+      }
+    ],
+    "releases": [
+      {
+        "id": "demo-sortie-1",
+        "title": "Jeu Exemple : Horizon Fictif",
+        "date": "2027-03-12",
+        "confirmed": true,
+        "platforms": [
+          "PC",
+          "Console Démo 5"
+        ],
+        "studio": "Studio Démo",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/sortie-1",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        }
+      },
+      {
+        "id": "demo-sortie-2",
+        "title": "Jeu Exemple Kart",
+        "date": "2027-01-22",
+        "confirmed": true,
+        "platforms": [
+          "Console Portable Démo"
+        ],
+        "studio": "Atelier Fictif",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/sortie-2",
+          "kind": "official",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        }
+      },
+      {
+        "id": "demo-sortie-3",
+        "title": "Jeu Exemple Legends",
+        "date": "2027-02-05",
+        "confirmed": true,
+        "platforms": [
+          "PC"
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/sortie-3",
+          "kind": "press",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        }
+      },
+      {
+        "id": "demo-sortie-4",
+        "title": "Petit Jeu Démo",
+        "date": "printemps 2027",
+        "confirmed": false,
+        "platforms": [
+          "PC",
+          "Console Portable Démo"
+        ],
+        "studio": "Duo Exemple",
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/sortie-4",
+          "kind": "rumor",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        }
+      }
+    ],
+    "charts": [
+      {
+        "id": "demo-jeu-chart-ips",
+        "type": "comparison",
+        "title": "[DÉMO] Images par seconde fictives de Jeu Exemple 2",
+        "data": [
+          {
+            "label": "1080p",
+            "a": 118,
+            "b": 96
+          },
+          {
+            "label": "1440p",
+            "a": 84,
+            "b": 72
+          },
+          {
+            "label": "4K",
+            "a": 47,
+            "b": 38
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-jeu-chart-ips",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "i/s",
+        "series": [
+          {
+            "key": "a",
+            "label": "Configuration Démo A"
+          },
+          {
+            "key": "b",
+            "label": "Configuration Démo B"
+          }
+        ]
+      },
+      {
+        "id": "demo-jeu-chart-memoire",
+        "type": "horizontal-bar",
+        "title": "[DÉMO] Mémoire vidéo fictive utilisée",
+        "data": [
+          {
+            "label": "Qualité basse",
+            "value": 4.1
+          },
+          {
+            "label": "Qualité moyenne",
+            "value": 6.3
+          },
+          {
+            "label": "Qualité haute",
+            "value": 9.8
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-jeu-chart-memoire",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "Go"
+      }
+    ]
+  },
+  "gameDevelopment": {
+    "articles": [
+      {
+        "id": "demo-gamedev-eclairage",
+        "title": "[DÉMO] Moteur Démo 5.1 ajoute un système d'éclairage fictif",
+        "importance": "major",
+        "summary": "Résumé fictif : une version imaginaire d'un moteur qui n'existe pas.",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              "Point d'exemple sur l'éclairage",
+              "Point d'exemple sur les ombres"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-gamedev-eclairage",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Rendu",
+        "confirmation": "official",
+        "cover": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Wikimedia_Foundation_Servers-8055_35.jpg/1280px-Wikimedia_Foundation_Servers-8055_35.jpg",
+          "alt": "Baies de serveurs dans un centre de données, câbles réseau visibles en façade",
+          "caption": "Serveurs de la Wikimedia Foundation. Image d'illustration sans lien avec les modèles fictifs décrits.",
+          "credit": "Victor Grigas",
+          "source": "https://commons.wikimedia.org/wiki/File:Wikimedia_Foundation_Servers-8055_35.jpg",
+          "license": "CC BY-SA 3.0"
+        }
+      },
+      {
+        "id": "demo-gamedev-audio",
+        "title": "[DÉMO] Une bibliothèque audio d'exemple simplifie le son spatialisé",
+        "importance": "standard",
+        "summary": "Résumé fictif : Bibliothèque Audio Démo publie une version inventée.",
+        "blocks": [],
+        "sources": [
+          {
+            "name": "Source de démonstration",
+            "url": "https://example.com/demo/demo-gamedev-audio",
+            "kind": "press",
+            "checkedAt": "2026-12-21T07:45:00+01:00"
+          }
+        ],
+        "publishedAt": "2026-12-21T06:30:00+01:00",
+        "checkedAt": "2026-12-21T07:45:00+01:00",
+        "category": "Audio"
+      }
+    ],
+    "charts": [
+      {
+        "id": "demo-gamedev-chart",
+        "type": "bar",
+        "title": "[DÉMO] Temps de compilation fictif par version",
+        "data": [
+          {
+            "label": "5.0",
+            "value": 14
+          },
+          {
+            "label": "5.1",
+            "value": 9
+          }
+        ],
+        "source": {
+          "name": "Source de démonstration",
+          "url": "https://example.com/demo/graphique-demo-gamedev-chart",
+          "checkedAt": "2026-12-21T07:45:00+01:00"
+        },
+        "asOf": "2026-12-21",
+        "unit": "min"
+      }
+    ]
+  },
+  "darsInnovations": [
+    {
+      "id": "demo-dars-techno-a",
+      "note": "[DÉMO] Fiche fictive découverte aujourd'hui.",
+      "isNew": true
+    },
+    {
+      "id": "demo-dars-techno-b",
+      "note": "[DÉMO] Fiche fictive actualisée : passage à l'état « à tester ».",
+      "isNew": false
+    }
+  ],
+  "lastSunInnovations": [
+    {
+      "id": "demo-lds-techno-a",
+      "note": "[DÉMO] Fiche fictive découverte aujourd'hui.",
+      "isNew": true
+    },
+    {
+      "id": "demo-lds-techno-b",
+      "isNew": false
+    }
+  ]
+}

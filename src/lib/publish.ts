@@ -1,0 +1,100 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { loadBriefing } from "./briefings";
+import { ArticleSchema, SCHEMA_VERSION } from "./schema/briefing";
+import { mergePatch, sanitizePatch } from "./schema/merge";
+import { parseJson, validateBriefing, validateUpdate } from "./schema/validate";
+import { getStore, DATE_RE } from "./store";
+
+export type PublishResult =
+  | { ok: true; status: "created" | "updated" | "unchanged"; date: string; updatedAt: string; file: string }
+  | { ok: false; status: "invalid" | "not-found"; errors: string[] };
+
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value as object)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** Publication complète. Idempotente : republier le même contenu ne crée aucune nouvelle version. */
+export async function publishBriefing(input: unknown, actor: string): Promise<PublishResult> {
+  const checked = validateBriefing(input);
+  if (!checked.ok) return { ok: false, status: "invalid", errors: checked.errors };
+  const briefing = checked.data;
+  const store = getStore();
+  const file = `data/briefings/${briefing.date}.json`;
+  const existing = await store.readBriefing(briefing.date);
+  if (existing !== null) {
+    const previous = parseJson(existing);
+    if (previous.ok && canonical(previous.data) === canonical(input)) {
+      return { ok: true, status: "unchanged", date: briefing.date, updatedAt: briefing.updatedAt, file };
+    }
+  }
+  await store.writeBriefing(briefing.date, `${JSON.stringify(input, null, 2)}\n`, `briefing(${briefing.date}): ${existing === null ? "publication" : "mise à jour"} via ${actor}`);
+  return { ok: true, status: existing === null ? "created" : "updated", date: briefing.date, updatedAt: briefing.updatedAt, file };
+}
+
+/** Actualisation partielle : un nouveau fichier dans data/updates/, les autres rubriques ne sont pas touchées. */
+export async function publishUpdate(date: string, patch: unknown, actor: string, options: { note?: string; updatedAt?: string } = {}): Promise<PublishResult> {
+  if (!DATE_RE.test(date)) return { ok: false, status: "invalid", errors: ["Date invalide"] };
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return { ok: false, status: "invalid", errors: ["Le corps doit être un objet JSON contenant les rubriques à modifier"] };
+  const current = await loadBriefing(date);
+  if (current === null) return { ok: false, status: "not-found", errors: [`Aucun briefing publié pour le ${date}`] };
+  if (!current.ok) return { ok: false, status: "invalid", errors: ["Le briefing existant est invalide : republier un briefing complet", ...current.errors] };
+
+  const clean = sanitizePatch(patch as Record<string, unknown>);
+  const hash = createHash("sha256").update(canonical(clean)).digest("hex").slice(0, 10);
+  const store = getStore();
+  // Idempotence : si l'actualisation ne change rien à l'état actuel, on ne crée aucun fichier.
+  const withoutStamp = (b: unknown) => canonical({ ...(b as Record<string, unknown>), updatedAt: null });
+  const preview = validateBriefing(mergePatch(current.value.briefing, clean));
+  if (preview.ok && withoutStamp(preview.data) === withoutStamp(current.value.briefing)) {
+    return { ok: true, status: "unchanged", date, updatedAt: current.value.briefing.updatedAt, file: `data/briefings/${date}.json` };
+  }
+
+  let updatedAt = options.updatedAt ?? new Date().toISOString();
+  if (Date.parse(updatedAt) <= Date.parse(current.value.briefing.updatedAt)) updatedAt = new Date(Date.parse(current.value.briefing.updatedAt) + 1000).toISOString();
+  const update = { schemaVersion: SCHEMA_VERSION, date, updatedAt, ...(options.note ? { note: options.note } : {}), patch: clean };
+  const updateCheck = validateUpdate(update);
+  if (!updateCheck.ok) return { ok: false, status: "invalid", errors: updateCheck.errors };
+  const merged = validateBriefing(mergePatch(current.value.briefing, { ...clean, updatedAt }));
+  if (!merged.ok) return { ok: false, status: "invalid", errors: merged.errors };
+
+  const stamp = updatedAt.replace(/\D/g, "").slice(8, 14);
+  const name = `${stamp}-${hash}.json`;
+  await store.writeUpdate(date, name, `${JSON.stringify(update, null, 2)}\n`, `update(${date}): ${options.note ?? "actualisation partielle"} via ${actor}`);
+  return { ok: true, status: "created", date, updatedAt, file: `data/updates/${date}/${name}` };
+}
+
+const ARTICLE_TARGETS = ["world", "france", "paris", "technology", "psg", "gaming", "gameDevelopment"] as const;
+export type ArticleTarget = (typeof ARTICLE_TARGETS)[number];
+export function isArticleTarget(v: unknown): v is ArticleTarget {
+  return typeof v === "string" && (ARTICLE_TARGETS as readonly string[]).includes(v);
+}
+
+export async function publishArticle(date: string, target: ArticleTarget, article: unknown, actor: string): Promise<PublishResult> {
+  const parsed = ArticleSchema.safeParse(article);
+  if (!parsed.success) return { ok: false, status: "invalid", errors: parsed.error.issues.map((i) => `article.${i.path.join(".")} : ${i.message}`) };
+  const patch =
+    target === "technology" || target === "gaming" || target === "gameDevelopment" ? { [target]: { articles: [article] } } : target === "psg" ? { psg: { news: [article] } } : { news: { [target]: [article] } };
+  return publishUpdate(date, patch, actor, { note: `article ${parsed.data.id}` });
+}
+
+export async function restoreVersion(date: string, version: string, actor: string): Promise<PublishResult> {
+  const store = getStore();
+  const text = await store.readVersion(date, version);
+  if (text === null) return { ok: false, status: "not-found", errors: ["Version introuvable"] };
+  const parsed = parseJson(text);
+  if (!parsed.ok) return { ok: false, status: "invalid", errors: parsed.errors };
+  // La restauration devient la version la plus récente : les actualisations antérieures ne s'appliquent plus.
+  const restored = { ...(parsed.data as Record<string, unknown>), updatedAt: new Date().toISOString() };
+  const checked = validateBriefing(restored);
+  if (!checked.ok) return { ok: false, status: "invalid", errors: checked.errors };
+  await store.writeBriefing(date, `${JSON.stringify(restored, null, 2)}\n`, `briefing(${date}): restauration de ${version.slice(0, 19)} via ${actor}`);
+  return { ok: true, status: "updated", date, updatedAt: checked.data.updatedAt, file: `data/briefings/${date}.json` };
+}

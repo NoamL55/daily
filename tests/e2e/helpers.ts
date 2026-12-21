@@ -1,0 +1,45 @@
+import { expect, type Page } from "@playwright/test";
+
+export async function login(page: Page) {
+  await page.goto("/login");
+  await page.getByLabel("Mot de passe").fill(process.env.E2E_PASSWORD!);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page).toHaveURL(/\/$/);
+}
+
+/**
+ * Contrôle automatique de chevauchement : compare les rectangles des éléments
+ * de texte visibles frères. Deux textes qui se recouvrent = défaut d'interface.
+ */
+export async function findOverlaps(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const issues: string[] = [];
+    const visible = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true }) && r.width > 2 && r.height > 2 && s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0.05 && r.bottom > 0 && r.top < innerHeight * 6;
+    };
+    const containers = document.querySelectorAll("main .glass, main .well, header, nav");
+    for (const box of containers) {
+      const leaves = [...box.querySelectorAll("h1,h2,h3,p,span,a,button,li,td,th,time,label")].filter((el) => visible(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim().length > 1) && !el.closest(".sr-only,.recharts-wrapper,svg,.scroll-x"));
+      for (let i = 0; i < leaves.length; i++) {
+        for (let j = i + 1; j < leaves.length; j++) {
+          const a = leaves[i], b = leaves[j];
+          if (a.contains(b) || b.contains(a)) continue;
+          // Rectangles ligne par ligne : un texte en ligne qui passe à la ligne n'est pas un chevauchement.
+          const hit = [...a.getClientRects()].some((ra) => [...b.getClientRects()].some((rb) => Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left) > 4 && Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top) > 5));
+          if (hit) issues.push(`« ${a.textContent!.trim().slice(0, 30)} » chevauche « ${b.textContent!.trim().slice(0, 30)} »`);
+        }
+      }
+    }
+    // Débordement horizontal : une surface de verre qui sort de l'écran, ou la page plus large que l'écran
+    for (const el of document.querySelectorAll("main .glass, main .glass-thick, header .glass-clear")) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > document.documentElement.clientWidth + 2) issues.push(`débordement à droite : ${el.getAttribute("aria-label") ?? el.className.toString().slice(0, 40)} (${Math.round(r.right)}px > ${document.documentElement.clientWidth}px)`);
+    }
+    if (document.documentElement.scrollWidth > innerWidth + 2) issues.push(`débordement horizontal : ${document.documentElement.scrollWidth}px > ${innerWidth}px`);
+    return [...new Set(issues)].slice(0, 15);
+  });
+}
+
+export const PAGES = ["/", "/planning", "/mails", "/meteo", "/transports", "/actus", "/tech", "/psg", "/psg?vue=infirmerie", "/agenda", "/taches", "/ecole", "/videos", "/reglages/integrations/myges", "/jeux", "/innovations", "/innovations/dars", "/innovations/dernier-soleil", "/chabbat", "/projets", "/archives", "/recherche?q=démo", "/favoris", "/reglages", "/admin"];

@@ -1,0 +1,2672 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:daily:schema:briefing:1.0",
+  "title": "Briefing DAILY (schéma 1.0)",
+  "description": "Briefing quotidien complet publié dans data/briefings/AAAA-MM-JJ.json. Fichier généré depuis src/lib/schema/briefing.ts : ne pas le modifier à la main. Contraintes supplémentaires vérifiées par le serveur et non exprimables ici : URL en https:// uniquement, dates-heures ISO 8601, identifiants uniques par liste, aucun secret (jeton, code, mot de passe).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "date": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "timezone": {
+      "default": "Europe/Paris",
+      "type": "string",
+      "const": "Europe/Paris"
+    },
+    "generatedAt": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "publishedAt": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "updatedAt": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "status": {
+      "default": "published",
+      "type": "string",
+      "enum": [
+        "draft",
+        "published"
+      ]
+    },
+    "demo": {
+      "description": "true uniquement pour des données de démonstration fictives",
+      "$ref": "#/$defs/__schema2"
+    },
+    "greeting": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "headlineArticleId": {
+      "description": "Article mis à la une ; défaut : premier article 'lead'",
+      "$ref": "#/$defs/__schema3"
+    },
+    "schedule": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/__schema3"
+          },
+          "start": {
+            "description": "HH:MM, heure de Paris. Absent si l'horaire n'est pas connu.",
+            "$ref": "#/$defs/__schema4"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "work",
+              "school",
+              "rest",
+              "appointment",
+              "personal",
+              "other"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "assumed",
+              "tentative",
+              "cancelled"
+            ],
+            "description": "assumed = horaire habituel non vérifié : ne jamais le présenter comme confirmé"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "status"
+        ]
+      }
+    },
+    "importantEmails": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/__schema3"
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "date": {
+            "$ref": "#/$defs/__schema1"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1500
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "deadline": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "urgent",
+              "action",
+              "waiting",
+              "info",
+              "resolved"
+            ]
+          },
+          "gmailUrl": {
+            "$ref": "#/$defs/__schema5"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "subject",
+          "date",
+          "summary",
+          "state"
+        ]
+      }
+    },
+    "weather": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "advice": {
+          "description": "Conseil vestimentaire",
+          "$ref": "#/$defs/__schema6"
+        },
+        "alert": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "checkedAt": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema7"
+          }
+        }
+      }
+    },
+    "transport": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "default": "8",
+          "type": "string",
+          "maxLength": 10
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "disrupted",
+            "interrupted",
+            "works",
+            "unknown"
+          ],
+          "description": "unknown si aucune information récente ne confirme l'état"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "checkedAt": {
+          "description": "Heure de la dernière vérification réelle",
+          "$ref": "#/$defs/__schema1"
+        },
+        "disruptions": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "incident",
+                  "works",
+                  "strike",
+                  "other"
+                ]
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "info",
+                  "minor",
+                  "major",
+                  "blocking"
+                ]
+              },
+              "from": {
+                "description": "Première station concernée (nom exact ligne 8)",
+                "$ref": "#/$defs/__schema14"
+              },
+              "to": {
+                "description": "Dernière station concernée",
+                "$ref": "#/$defs/__schema15"
+              },
+              "start": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "end": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "impactOnTrip": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "partial",
+                  "blocking"
+                ],
+                "description": "Impact sur le trajet habituel du propriétaire"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "severity",
+              "impactOnTrip"
+            ]
+          }
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "sources": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema7"
+          }
+        }
+      },
+      "required": [
+        "status",
+        "checkedAt"
+      ]
+    },
+    "news": {
+      "default": {
+        "world": [],
+        "france": [],
+        "paris": []
+      },
+      "type": "object",
+      "properties": {
+        "world": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema16"
+          }
+        },
+        "france": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema16"
+          }
+        },
+        "paris": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema16"
+          }
+        }
+      }
+    },
+    "technology": {
+      "default": {
+        "articles": [],
+        "modelComparisons": [],
+        "charts": [],
+        "securityAlerts": [],
+        "repositories": []
+      },
+      "type": "object",
+      "properties": {
+        "articles": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema16"
+          }
+        },
+        "modelComparisons": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 600
+              },
+              "columns": {
+                "minItems": 2,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema63"
+                }
+              },
+              "rows": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema64"
+                }
+              },
+              "source": {
+                "$ref": "#/$defs/__schema7"
+              },
+              "asOf": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "columns",
+              "rows",
+              "source",
+              "asOf"
+            ]
+          }
+        },
+        "charts": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema40"
+          }
+        },
+        "securityAlerts": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "cve": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "cvss": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "critical"
+                ]
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 1500
+              },
+              "affected": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "fix": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "source": {
+                "$ref": "#/$defs/__schema7"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "severity",
+              "summary",
+              "source"
+            ]
+          }
+        },
+        "repositories": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "url": {
+                "$ref": "#/$defs/__schema5"
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 600
+              },
+              "language": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "stars": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "why": {
+                "type": "string",
+                "maxLength": 600
+              },
+              "source": {
+                "$ref": "#/$defs/__schema7"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "url",
+              "description"
+            ]
+          }
+        }
+      }
+    },
+    "github": {
+      "type": "object",
+      "properties": {
+        "checkedAt": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "repositories": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "url": {
+                "$ref": "#/$defs/__schema5"
+              },
+              "lastActivity": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "commits": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "openPullRequests": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "openIssues": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "latestRelease": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "workflow": {
+                "type": "string",
+                "enum": [
+                  "passing",
+                  "failing",
+                  "running",
+                  "unknown"
+                ]
+              },
+              "progress": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 800
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "alerts": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "psg": {
+      "default": {
+        "news": [],
+        "matches": [],
+        "standings": [],
+        "statistics": [],
+        "players": [],
+        "injuries": [],
+        "press": [],
+        "transfers": []
+      },
+      "type": "object",
+      "properties": {
+        "news": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema16"
+          }
+        },
+        "matches": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "competition": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "round": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "kickoff": {
+                "$ref": "#/$defs/__schema1"
+              },
+              "venue": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "home": {
+                "$ref": "#/$defs/__schema65"
+              },
+              "away": {
+                "$ref": "#/$defs/__schema65"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "live",
+                  "finished",
+                  "postponed"
+                ]
+              },
+              "score": {
+                "type": "object",
+                "properties": {
+                  "home": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "away": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "home",
+                  "away"
+                ]
+              },
+              "scorers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "team": {
+                      "type": "string",
+                      "enum": [
+                        "home",
+                        "away"
+                      ]
+                    },
+                    "player": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "minute": {
+                      "type": "string",
+                      "maxLength": 10
+                    }
+                  },
+                  "required": [
+                    "team",
+                    "player",
+                    "minute"
+                  ]
+                }
+              },
+              "stats": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "home": {
+                      "type": "number"
+                    },
+                    "away": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "maxLength": 10
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "home",
+                    "away"
+                  ]
+                }
+              },
+              "lineup": {
+                "type": "object",
+                "properties": {
+                  "formation": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "confirmed": {
+                    "type": "boolean",
+                    "description": "false = composition probable"
+                  },
+                  "players": {
+                    "maxItems": 11,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/__schema66"
+                    }
+                  }
+                },
+                "required": [
+                  "confirmed",
+                  "players"
+                ]
+              },
+              "broadcast": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "url": {
+                      "$ref": "#/$defs/__schema5"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "url"
+                  ]
+                }
+              },
+              "source": {
+                "$ref": "#/$defs/__schema7"
+              }
+            },
+            "required": [
+              "id",
+              "competition",
+              "kickoff",
+              "home",
+              "away",
+              "status",
+              "source"
+            ]
+          }
+        },
+        "standings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "competition": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "checkedAt": {
+                "$ref": "#/$defs/__schema1"
+              },
+              "source": {
+                "$ref": "#/$defs/__schema7"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "team": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "played": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "won": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "drawn": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "lost": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "goalsFor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "goalsAgainst": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "points": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "form": {
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/__schema67"
+                      }
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "team",
+                    "played",
+                    "points"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "competition",
+              "checkedAt",
+              "source",
+              "rows"
+            ]
+          }
+        },
+        "statistics": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema40"
+          }
+        },
+        "players": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "position": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "photo": {
+                "$ref": "#/$defs/__schema26"
+              },
+              "stats": {
+                "default": [],
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema68"
+                }
+              },
+              "source": {
+                "$ref": "#/$defs/__schema7"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "injuries": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "player": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "position": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "photo": {
+                "$ref": "#/$defs/__schema26"
+              },
+              "kind": {
+                "default": "injury",
+                "description": "Ne jamais confondre mise au repos et blessure",
+                "$ref": "#/$defs/__schema69"
+              },
+              "injury": {
+                "description": "Nature de la blessure, si connue",
+                "$ref": "#/$defs/__schema70"
+              },
+              "since": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "lastUpdate": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "status": {
+                "$ref": "#/$defs/__schema71"
+              },
+              "expectedReturn": {
+                "description": "Uniquement si sourcé",
+                "$ref": "#/$defs/__schema72"
+              },
+              "confirmation": {
+                "$ref": "#/$defs/__schema11"
+              },
+              "source": {
+                "$ref": "#/$defs/__schema7"
+              },
+              "history": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "status": {
+                      "$ref": "#/$defs/__schema71"
+                    },
+                    "note": {
+                      "type": "string",
+                      "maxLength": 600
+                    },
+                    "confirmation": {
+                      "$ref": "#/$defs/__schema11"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/__schema7"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "status",
+                    "note"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "player",
+              "lastUpdate",
+              "status",
+              "confirmation",
+              "source"
+            ]
+          }
+        },
+        "press": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "speaker": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "date": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "url": {
+                "$ref": "#/$defs/__schema5"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "conference",
+                  "interview",
+                  "statement"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "url"
+            ]
+          }
+        },
+        "transfers": {
+          "default": [],
+          "description": "Mercato : rumeurs et officialisations, toujours sourcées, avec leur niveau de confirmation",
+          "$ref": "#/$defs/__schema73"
+        }
+      }
+    },
+    "gaming": {
+      "default": {
+        "articles": [],
+        "releases": [],
+        "charts": []
+      },
+      "type": "object",
+      "properties": {
+        "articles": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "title": {
+                "$ref": "#/$defs/__schema17"
+              },
+              "subtitle": {
+                "$ref": "#/$defs/__schema18"
+              },
+              "category": {
+                "$ref": "#/$defs/__schema19"
+              },
+              "importance": {
+                "$ref": "#/$defs/__schema21"
+              },
+              "urgent": {
+                "$ref": "#/$defs/__schema22"
+              },
+              "confirmation": {
+                "$ref": "#/$defs/__schema23"
+              },
+              "summary": {
+                "$ref": "#/$defs/__schema24"
+              },
+              "cover": {
+                "$ref": "#/$defs/__schema25"
+              },
+              "illustration": {
+                "$ref": "#/$defs/__schema31"
+              },
+              "blocks": {
+                "$ref": "#/$defs/__schema37"
+              },
+              "context": {
+                "$ref": "#/$defs/__schema52"
+              },
+              "consequences": {
+                "$ref": "#/$defs/__schema53"
+              },
+              "keyFigures": {
+                "$ref": "#/$defs/__schema54"
+              },
+              "tags": {
+                "$ref": "#/$defs/__schema56"
+              },
+              "related": {
+                "$ref": "#/$defs/__schema58"
+              },
+              "sources": {
+                "$ref": "#/$defs/__schema60"
+              },
+              "publishedAt": {
+                "$ref": "#/$defs/__schema61"
+              },
+              "checkedAt": {
+                "$ref": "#/$defs/__schema62"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "news",
+                  "announcement",
+                  "release",
+                  "update",
+                  "expansion",
+                  "performance",
+                  "studio",
+                  "technology",
+                  "indie"
+                ]
+              },
+              "game": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "description": "Nom du jeu",
+                    "$ref": "#/$defs/__schema77"
+                  },
+                  "platforms": {
+                    "default": [],
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/__schema78"
+                    }
+                  },
+                  "releaseDate": {
+                    "description": "Date de sortie telle qu'annoncée (ex. « 2027-03-12 », « printemps 2027 »)",
+                    "$ref": "#/$defs/__schema79"
+                  },
+                  "releaseConfirmed": {
+                    "description": "true si la date est officielle",
+                    "$ref": "#/$defs/__schema80"
+                  },
+                  "studio": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "publisher": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "engine": {
+                    "description": "Moteur graphique. Ne jamais l'inventer.",
+                    "$ref": "#/$defs/__schema81"
+                  },
+                  "engineConfirmation": {
+                    "description": "official = confirmé par le studio ; hypothesis = hypothèse technique, affichée comme telle",
+                    "$ref": "#/$defs/__schema82"
+                  },
+                  "genres": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/__schema83"
+                    }
+                  },
+                  "trailer": {
+                    "description": "Bande-annonce officielle (YouTube intégrable, sinon lien)",
+                    "$ref": "#/$defs/__schema84"
+                  },
+                  "technical": {
+                    "description": "Informations techniques",
+                    "$ref": "#/$defs/__schema85"
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "summary",
+              "sources"
+            ]
+          }
+        },
+        "releases": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/__schema3"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "date": {
+                "type": "string",
+                "maxLength": 60,
+                "description": "Date de sortie annoncée"
+              },
+              "confirmed": {
+                "type": "boolean",
+                "description": "false = fenêtre de sortie ou rumeur"
+              },
+              "platforms": {
+                "default": [],
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema87"
+                }
+              },
+              "studio": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "cover": {
+                "$ref": "#/$defs/__schema26"
+              },
+              "source": {
+                "$ref": "#/$defs/__schema7"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "date",
+              "confirmed",
+              "source"
+            ]
+          }
+        },
+        "charts": {
+          "default": [],
+          "description": "Graphiques de performances, uniquement sur données réelles",
+          "$ref": "#/$defs/__schema88"
+        }
+      }
+    },
+    "gameDevelopment": {
+      "default": {
+        "articles": [],
+        "charts": []
+      },
+      "type": "object",
+      "properties": {
+        "articles": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema16"
+          }
+        },
+        "charts": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema40"
+          }
+        }
+      }
+    },
+    "darsInnovations": {
+      "default": [],
+      "description": "Fiches DARS découvertes ou actualisées ce jour. Vide s'il n'y a rien de pertinent : ne jamais remplir artificiellement.",
+      "$ref": "#/$defs/__schema89"
+    },
+    "lastSunInnovations": {
+      "default": [],
+      "description": "Fiches Le Dernier Soleil découvertes ou actualisées ce jour. Vide s'il n'y a rien de pertinent.",
+      "$ref": "#/$defs/__schema93"
+    },
+    "shabbat": {
+      "default": null,
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "parasha": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 3000
+            },
+            "date": {
+              "description": "Date du samedi",
+              "$ref": "#/$defs/__schema0"
+            },
+            "candleLighting": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "havdalah": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "convention": {
+              "description": "Convention de calcul (ex. allumage 18 min avant le coucher du soleil)",
+              "$ref": "#/$defs/__schema94"
+            },
+            "sources": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema7"
+              }
+            }
+          },
+          "required": [
+            "parasha",
+            "date",
+            "candleLighting",
+            "havdalah"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "motivation": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "tip": {
+          "type": "string",
+          "maxLength": 600
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "anecdote": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "year": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "source": {
+          "$ref": "#/$defs/__schema7"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "text",
+        "source"
+      ]
+    },
+    "joke": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 600
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ]
+    },
+    "freshness": {
+      "default": {},
+      "description": "Dernière vérification réelle, par rubrique",
+      "$ref": "#/$defs/__schema95"
+    },
+    "sources": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "date",
+    "generatedAt",
+    "updatedAt"
+  ],
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "__schema1": {
+      "type": "string"
+    },
+    "__schema2": {
+      "type": "boolean"
+    },
+    "__schema3": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "__schema4": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$"
+    },
+    "__schema5": {
+      "type": "string"
+    },
+    "__schema6": {
+      "type": "string",
+      "maxLength": 800
+    },
+    "__schema7": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/__schema8"
+        },
+        "url": {
+          "$ref": "#/$defs/__schema9"
+        },
+        "kind": {
+          "$ref": "#/$defs/__schema10"
+        },
+        "publishedAt": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "checkedAt": {
+          "$ref": "#/$defs/__schema13"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "__schema8": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "__schema9": {
+      "$ref": "#/$defs/__schema5"
+    },
+    "__schema10": {
+      "$ref": "#/$defs/__schema11"
+    },
+    "__schema11": {
+      "type": "string",
+      "enum": [
+        "official",
+        "press",
+        "rumor",
+        "unconfirmed"
+      ],
+      "description": "official = communiqué officiel ; press = journaliste fiable ; rumor = rumeur ; unconfirmed = non confirmé"
+    },
+    "__schema12": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema13": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema14": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "__schema15": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "__schema16": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "title": {
+          "$ref": "#/$defs/__schema17"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/__schema18"
+        },
+        "category": {
+          "$ref": "#/$defs/__schema19"
+        },
+        "importance": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "urgent": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "confirmation": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "summary": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "cover": {
+          "$ref": "#/$defs/__schema25"
+        },
+        "illustration": {
+          "$ref": "#/$defs/__schema31"
+        },
+        "blocks": {
+          "$ref": "#/$defs/__schema37"
+        },
+        "context": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "consequences": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "keyFigures": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "tags": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "related": {
+          "$ref": "#/$defs/__schema58"
+        },
+        "sources": {
+          "$ref": "#/$defs/__schema60"
+        },
+        "publishedAt": {
+          "$ref": "#/$defs/__schema61"
+        },
+        "checkedAt": {
+          "$ref": "#/$defs/__schema62"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "sources"
+      ]
+    },
+    "__schema17": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "__schema18": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "__schema19": {
+      "description": "Sous-catégorie libre (ex. 'Nouveaux modèles IA', 'Mercato')",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema20": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "__schema21": {
+      "default": "standard",
+      "type": "string",
+      "enum": [
+        "lead",
+        "major",
+        "standard",
+        "brief"
+      ]
+    },
+    "__schema22": {
+      "type": "boolean"
+    },
+    "__schema23": {
+      "$ref": "#/$defs/__schema11"
+    },
+    "__schema24": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500
+    },
+    "__schema25": {
+      "$ref": "#/$defs/__schema26"
+    },
+    "__schema26": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/__schema5"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Texte alternatif, obligatoire"
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "credit": {
+          "description": "Auteur / crédit photo",
+          "$ref": "#/$defs/__schema27"
+        },
+        "source": {
+          "description": "Page d'origine de l'image",
+          "$ref": "#/$defs/__schema28"
+        },
+        "license": {
+          "description": "Licence ou conditions (ex. CC BY-SA 4.0)",
+          "$ref": "#/$defs/__schema29"
+        },
+        "kind": {
+          "description": "photo = photo de l'événement ; illustration = montre le sujet, pas l'événement (affiché comme tel) ; logo ; screenshot = capture officielle ; official = visuel officiel d'un éditeur",
+          "$ref": "#/$defs/__schema30"
+        }
+      },
+      "required": [
+        "url",
+        "alt"
+      ]
+    },
+    "__schema27": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "__schema28": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "__schema29": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "__schema30": {
+      "type": "string",
+      "enum": [
+        "photo",
+        "illustration",
+        "logo",
+        "screenshot",
+        "official"
+      ]
+    },
+    "__schema31": {
+      "description": "Si aucune photo autorisée de l'événement : sujet à illustrer, résolu par le site avec licence et crédit",
+      "$ref": "#/$defs/__schema32"
+    },
+    "__schema32": {
+      "type": "object",
+      "properties": {
+        "wikipedia": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "commons": {
+          "$ref": "#/$defs/__schema35"
+        }
+      }
+    },
+    "__schema33": {
+      "description": "Article Wikipédia dont reprendre l'image principale : « fr:Eurostar », « en:Parc des Princes ». Sans préfixe = Wikipédia en français.",
+      "$ref": "#/$defs/__schema34"
+    },
+    "__schema34": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "__schema35": {
+      "description": "Nom exact d'un fichier Wikimedia Commons : « File:Parc des Princes 2019.jpg »",
+      "$ref": "#/$defs/__schema36"
+    },
+    "__schema36": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 250
+    },
+    "__schema37": {
+      "default": [],
+      "maxItems": 80,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema38"
+      }
+    },
+    "__schema38": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "text"
+            },
+            "text": {
+              "description": "Paragraphes séparés par une ligne vide. **gras** et [lien](https://…) acceptés.",
+              "$ref": "#/$defs/__schema39"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "image"
+            },
+            "image": {
+              "$ref": "#/$defs/__schema26"
+            }
+          },
+          "required": [
+            "type",
+            "image"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "gallery"
+            },
+            "images": {
+              "minItems": 1,
+              "maxItems": 24,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema26"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "images"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "chart"
+            },
+            "chart": {
+              "$ref": "#/$defs/__schema40"
+            }
+          },
+          "required": [
+            "type",
+            "chart"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "table"
+            },
+            "caption": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "columns": {
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema48"
+              }
+            },
+            "rows": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema49"
+              }
+            },
+            "source": {
+              "$ref": "#/$defs/__schema7"
+            }
+          },
+          "required": [
+            "type",
+            "columns",
+            "rows"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "quote"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "author": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "role": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "source": {
+              "$ref": "#/$defs/__schema7"
+            }
+          },
+          "required": [
+            "type",
+            "text",
+            "author"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "stat"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 30
+            },
+            "delta": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "source": {
+              "$ref": "#/$defs/__schema7"
+            }
+          },
+          "required": [
+            "type",
+            "label",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "video"
+            },
+            "url": {
+              "$ref": "#/$defs/__schema5"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "provider": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "required": [
+            "type",
+            "url",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "alert"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "info",
+                "warning",
+                "critical"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "type",
+            "level",
+            "title"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "timeline"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "events": {
+              "minItems": 1,
+              "maxItems": 60,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema50"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "events"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "list"
+            },
+            "ordered": {
+              "type": "boolean"
+            },
+            "items": {
+              "minItems": 1,
+              "maxItems": 60,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema51"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "items"
+          ]
+        }
+      ]
+    },
+    "__schema39": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "__schema40": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "line",
+            "area",
+            "bar",
+            "horizontal-bar",
+            "stacked-bar",
+            "comparison",
+            "pie",
+            "sparkline",
+            "progress",
+            "table",
+            "stat-cards",
+            "timeline"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "unit": {
+          "description": "Unité affichée (%, °C, M€, buts…)",
+          "$ref": "#/$defs/__schema41"
+        },
+        "xKey": {
+          "description": "Clé de l'axe des catégories dans data (défaut : 'label')",
+          "$ref": "#/$defs/__schema42"
+        },
+        "series": {
+          "description": "Séries numériques à tracer. Défaut : une série 'value'.",
+          "$ref": "#/$defs/__schema43"
+        },
+        "data": {
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema45"
+          },
+          "description": "Lignes de données réelles et sourcées"
+        },
+        "max": {
+          "description": "Valeur maximale pour les indicateurs de progression",
+          "$ref": "#/$defs/__schema47"
+        },
+        "source": {
+          "description": "Source obligatoire : jamais de données inventées",
+          "$ref": "#/$defs/__schema7"
+        },
+        "asOf": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Date de référence des données"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "data",
+        "source",
+        "asOf"
+      ]
+    },
+    "__schema41": {
+      "type": "string",
+      "maxLength": 30
+    },
+    "__schema42": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "__schema43": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema44"
+      }
+    },
+    "__schema44": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 30
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ]
+    },
+    "__schema45": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema46"
+      }
+    },
+    "__schema46": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ]
+    },
+    "__schema47": {
+      "type": "number"
+    },
+    "__schema48": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "__schema49": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema46"
+      }
+    },
+    "__schema50": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "date",
+        "title"
+      ]
+    },
+    "__schema51": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "__schema52": {
+      "$ref": "#/$defs/__schema39"
+    },
+    "__schema53": {
+      "$ref": "#/$defs/__schema39"
+    },
+    "__schema54": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema55"
+      }
+    },
+    "__schema55": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ]
+    },
+    "__schema56": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema57"
+      }
+    },
+    "__schema57": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "__schema58": {
+      "description": "Identifiants d'articles associés",
+      "$ref": "#/$defs/__schema59"
+    },
+    "__schema59": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema3"
+      }
+    },
+    "__schema60": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      },
+      "description": "Au moins une source consultable"
+    },
+    "__schema61": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema62": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema63": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "__schema64": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema46"
+      }
+    },
+    "__schema65": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "short": {
+          "type": "string",
+          "maxLength": 5
+        },
+        "logo": {
+          "$ref": "#/$defs/__schema26"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "__schema66": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "number": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "name",
+        "x",
+        "y"
+      ]
+    },
+    "__schema67": {
+      "type": "string",
+      "enum": [
+        "W",
+        "D",
+        "L"
+      ]
+    },
+    "__schema68": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 30
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ]
+    },
+    "__schema69": {
+      "type": "string",
+      "enum": [
+        "injury",
+        "rest",
+        "illness",
+        "suspension",
+        "other"
+      ]
+    },
+    "__schema70": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "__schema71": {
+      "type": "string",
+      "enum": [
+        "out",
+        "doubtful",
+        "recovering",
+        "available",
+        "unknown"
+      ],
+      "description": "out = indisponible (rouge) ; doubtful = incertain (orange) ; recovering = reprise progressive (bleu) ; available = disponible (vert) ; unknown = information insuffisante (gris)"
+    },
+    "__schema72": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "__schema73": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/__schema3"
+          },
+          "player": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ],
+            "description": "in = arrivée possible au PSG ; out = départ possible"
+          },
+          "club": {
+            "description": "Club de provenance (in) ou de destination (out)",
+            "$ref": "#/$defs/__schema74"
+          },
+          "position": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 14,
+            "maximum": 50
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "transfer",
+              "loan",
+              "extension",
+              "free"
+            ]
+          },
+          "fee": {
+            "description": "Montant annoncé, tel que rapporté par la source",
+            "$ref": "#/$defs/__schema75"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "rumor",
+              "interest",
+              "talks",
+              "agreement",
+              "medical",
+              "official",
+              "denied",
+              "collapsed"
+            ],
+            "description": "Avancement du dossier"
+          },
+          "confirmation": {
+            "$ref": "#/$defs/__schema11"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "photo": {
+            "$ref": "#/$defs/__schema26"
+          },
+          "updatedAt": {
+            "$ref": "#/$defs/__schema1"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema7"
+            }
+          },
+          "history": {
+            "default": [],
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema76"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "player",
+          "direction",
+          "stage",
+          "confirmation",
+          "summary",
+          "updatedAt",
+          "sources"
+        ]
+      }
+    },
+    "__schema74": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "__schema75": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "__schema76": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "stage": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "source": {
+          "$ref": "#/$defs/__schema7"
+        }
+      },
+      "required": [
+        "date",
+        "stage",
+        "note"
+      ]
+    },
+    "__schema77": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "__schema78": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "__schema79": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "__schema80": {
+      "type": "boolean"
+    },
+    "__schema81": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "__schema82": {
+      "type": "string",
+      "enum": [
+        "official",
+        "hypothesis"
+      ]
+    },
+    "__schema83": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "__schema84": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/__schema5"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "url",
+        "title"
+      ]
+    },
+    "__schema85": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema86"
+      }
+    },
+    "__schema86": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "confirmation": {
+          "type": "string",
+          "enum": [
+            "official",
+            "hypothesis"
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ]
+    },
+    "__schema87": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "__schema88": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema40"
+      }
+    },
+    "__schema89": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema90"
+      }
+    },
+    "__schema90": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Identifiant de la fiche dans la base des innovations",
+          "$ref": "#/$defs/__schema3"
+        },
+        "note": {
+          "description": "Pourquoi elle est signalée aujourd'hui",
+          "$ref": "#/$defs/__schema91"
+        },
+        "isNew": {
+          "default": true,
+          "description": "true = découverte du jour ; false = fiche actualisée",
+          "$ref": "#/$defs/__schema92"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "__schema91": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "__schema92": {
+      "type": "boolean"
+    },
+    "__schema93": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema90"
+      }
+    },
+    "__schema94": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "__schema95": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "schedule",
+          "importantEmails",
+          "weather",
+          "transport",
+          "news",
+          "technology",
+          "github",
+          "psg",
+          "shabbat",
+          "motivation",
+          "gaming",
+          "gameDevelopment",
+          "darsInnovations",
+          "lastSunInnovations"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema1"
+      }
+    }
+  }
+}
