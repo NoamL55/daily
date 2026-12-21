@@ -2,6 +2,17 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.3.0 — 2026-12-21
+
+- Code public (`NoamL55/daily`), données privées (`NoamL55/daily-data`) ; réglages personnels déplacés dans des variables d'environnement serveur.
+- Espace École : carnet de notes (blocs, trimestres, pondération CC/partiel réglable, moyennes, ECTS estimés, simulateur), supports de cours et projets MyGES téléchargeables, absences.
+- MyGES en lecture seule : jeton chiffré, mot de passe jamais stocké, détection des changements et annulations.
+- Agenda et tâches persistants (Neon) : vues jour à année, kanban, récurrences.
+- PSG : Match Center, saison complète de Ligue 1 par journée, classements, effectif, mercato sourcé.
+- Vidéos officielles (chaînes YouTube officielles, diffuseurs par pays, flux autorisés uniquement).
+- Illustrations automatiques sous licence libre (Wikimedia Commons) et rapport de qualité des briefings.
+- Plan quotidien détaillé pour ChatGPT.
+
 ## 0.2.0 — 2026-12-21
 
 Schéma des briefings : `1.0` (ajouts facultatifs, sans changement de version). Schéma des innovations : `1.0`.
