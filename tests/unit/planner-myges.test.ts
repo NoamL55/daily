@@ -227,3 +227,21 @@ describe("agenda unifié", () => {
     expect(w.find((x) => x.date === "2026-12-24")?.minutes).toBe(0);
   });
 });
+
+import { displayFile, fileName, normalizeCourseFiles } from "@/lib/myges/client";
+describe("supports MyGES (forme réelle)", () => {
+  it("nom = intitulé + extension, date de mise à jour", () => {
+    const [f] = normalizeCourseFiles([{ id: "1001", type: "cours", label: "support exemple", category: "", extension: ".pdf", update_date: 1791390967711 }]);
+    expect(f.name).toBe("support exemple.pdf");
+    expect(f.date).toBe(new Date(1791390967711).toISOString());
+  });
+  it("extension non doublée, absence d'intitulé gérée", () => {
+    expect(fileName("cours.pdf", ".pdf")).toBe("cours.pdf");
+    expect(fileName("TP 1", "docx")).toBe("TP 1.docx");
+    expect(fileName(undefined, ".pdf")).toBeUndefined();
+  });
+  it("réparation d'un support enregistré avec un nom générique", () => {
+    const fixed = displayFile({ id: "1", name: "support-1", extra: { label: "Cours réseau", extension: ".pptx", update_date: 1791390967711 } });
+    expect(fixed.name).toBe("Cours réseau.pptx");
+  });
+});

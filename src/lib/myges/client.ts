@@ -255,6 +255,22 @@ export function normalizeCourses(raw: unknown): MygesYearCourse[] {
 
 export type MygesFile = { id: string; name: string; type?: string; date?: string; size?: number; extra: Record<string, string | number | boolean> };
 
+/** Nom affiché d'un support : intitulé + extension (sans la doubler). */
+export function fileName(label: string | undefined, extension: string | undefined): string | undefined {
+  if (!label) return undefined;
+  const ext = extension ? (extension.startsWith(".") ? extension : `.${extension}`) : "";
+  return ext && !label.toLowerCase().endsWith(ext.toLowerCase()) ? `${label}${ext}` : label;
+}
+
+/** Répare un support enregistré par une version antérieure (nom générique « support-… »). */
+export function displayFile<T extends { id: string; name: string; date?: string; extra?: Record<string, string | number | boolean> }>(f: T): T {
+  if (!/^support-/.test(f.name) || !f.extra) return f;
+  const label = typeof f.extra.label === "string" && f.extra.label.trim() ? f.extra.label.trim() : undefined;
+  const ext = typeof f.extra.extension === "string" ? f.extra.extension : undefined;
+  const date = typeof f.extra.update_date === "number" ? new Date(f.extra.update_date).toISOString() : f.date;
+  return { ...f, name: fileName(label, ext) ?? f.name, date };
+}
+
 export function normalizeCourseFiles(raw: unknown): MygesFile[] {
   const out: MygesFile[] = [];
   for (const f of listOf(raw)) {
@@ -263,11 +279,12 @@ export function normalizeCourseFiles(raw: unknown): MygesFile[] {
     const size = Number(f.size ?? f.file_size);
     out.push({
       id,
-      name: text(f.name, f.title, f.oc_name, f.file_name, f.filename) ?? `support-${id}`,
+      // Forme réelle observée : { id, type, label, extension, update_date } ; les autres noms restent en secours.
+      name: fileName(text(f.label, f.name, f.title, f.oc_name, f.file_name, f.filename), text(f.extension)) ?? `support-${id}`,
       type: text(f.type, f.oc_type, f.mime_type),
-      date: dateOf(f.date, f.oc_date, f.upload_date, f.creation_date),
+      date: dateOf(f.update_date, f.date, f.oc_date, f.upload_date, f.creation_date),
       size: Number.isFinite(size) && size > 0 ? size : undefined,
-      extra: extraOf(f, ["oc_id", "id", "file_id", "document_id", "name", "title", "oc_name", "file_name", "filename", "type", "oc_type", "mime_type", "date", "oc_date", "upload_date", "creation_date", "size", "file_size"]),
+      extra: extraOf(f, ["oc_id", "id", "file_id", "document_id", "name", "title", "label", "oc_name", "file_name", "filename", "type", "oc_type", "mime_type", "date", "oc_date", "upload_date", "creation_date", "size", "file_size"]),
     });
   }
   return out;

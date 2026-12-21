@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { decrypt, encrypt } from "../crypto";
 import { db } from "../db/client";
 import { importMygesGrades } from "../grades/repo";
-import { MygesError, apiGet, login, normalizeAbsences, normalizeAgenda, normalizeCourseFiles, normalizeCourses, normalizeGrades, normalizeNews, normalizeProjectSteps, normalizeProjects, type MygesAnnualProject, type MygesCourseEvent, type MygesFile, type MygesGrade, type MygesToken, type MygesYearCourse } from "./client";
+import { MygesError, apiGet, login, normalizeAbsences, normalizeAgenda, normalizeCourseFiles, normalizeCourses, normalizeGrades, normalizeNews, normalizeProjectSteps, normalizeProjects, type MygesAnnualProject, type MygesCourseEvent, type MygesFile, type MygesGrade, type MygesToken, type MygesYearCourse, displayFile } from "./client";
 
 export type AccountStatus = {
   status: "disconnected" | "connected" | "expired" | "error";
@@ -293,5 +293,14 @@ export async function storedData<T>(kind: StoredKind): Promise<{ data: T; fetche
   const rows = await d.query(`SELECT payload, fetched_at FROM myges_data WHERE kind=$1`, [kind]);
   if (!rows[0]) return null;
   const payload = rows[0].payload;
-  return { data: (typeof payload === "string" ? JSON.parse(payload) : payload) as T, fetchedAt: new Date(rows[0].fetched_at as string).toISOString() };
+  let data = (typeof payload === "string" ? JSON.parse(payload) : payload) as unknown;
+  // Supports enregistrés avant la correction du nom (champ « label » de MyGES) : réparés à la lecture.
+  if (kind === "course-files" && data && typeof data === "object" && "byCourse" in data) {
+    const byCourse = (data as { byCourse: Record<string, { files?: Array<Parameters<typeof displayFile>[0]> }> }).byCourse;
+    data = { ...data, byCourse: Object.fromEntries(Object.entries(byCourse).map(([k, v]) => [k, { ...v, files: (v.files ?? []).map(displayFile) }])) };
+  }
+  if (kind === "annual-projects" && Array.isArray(data)) {
+    data = data.map((p: { files?: Array<Parameters<typeof displayFile>[0]> }) => ({ ...p, files: (p.files ?? []).map(displayFile) }));
+  }
+  return { data: data as T, fetchedAt: new Date(rows[0].fetched_at as string).toISOString() };
 }
