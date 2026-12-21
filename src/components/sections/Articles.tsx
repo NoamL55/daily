@@ -5,6 +5,7 @@ import { FavoriteButton } from "@/components/ui/FavoriteButton";
 import { ConfirmationBadge } from "@/components/ui/Meta";
 import { Photo } from "@/components/ui/Photo";
 import type { ArticleSection } from "@/lib/briefings";
+import { articleHref } from "@/lib/links";
 import type { Tone } from "@/lib/nav";
 import type { Article } from "@/lib/schema/briefing";
 
@@ -18,9 +19,7 @@ export const SECTION_META: Record<ArticleSection, { label: string; tone: Tone; h
   gamedev: { label: "Développement de jeu", tone: "lastsun", href: "/innovations/dernier-soleil" },
 };
 
-export function articleHref(date: string, id: string): string {
-  return `/article/${date}/${encodeURIComponent(id)}`;
-}
+export { articleHref };
 
 /** Temps de lecture estimé (230 mots par minute), au moins une minute. */
 export function readingMinutes(article: Article): number {

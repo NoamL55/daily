@@ -449,6 +449,35 @@ export const InnovationRefSchema = z.object({
   isNew: z.boolean().default(true).describe("true = découverte du jour ; false = fiche actualisée"),
 });
 
+/* ---------- Football hors PSG (ce que les sources gratuites ne fournissent pas) ---------- */
+
+export const TeamInjuriesSchema = z.object({
+  team: z.string().min(1).max(80).describe("Nom de l'équipe tel qu'affiché par les classements (ex. « Arsenal », « Bayern Munich »)"),
+  teamId: z.string().max(20).optional().describe("Identifiant TheSportsDB de l'équipe, si connu (lien direct vers sa fiche)"),
+  competition: z.string().max(80).optional().describe("Championnat de l'équipe"),
+  checkedAt: isoDateTime.describe("Heure de la dernière vérification"),
+  injuries: z.array(InjurySchema).default([]).describe("Joueurs indisponibles ou incertains ; tableau vide = vérifié, aucun absent connu"),
+});
+
+export const FootballSchema = z.object({
+  teamInjuries: z.array(TeamInjuriesSchema).max(60).default([]).describe("Infirmeries des autres équipes suivies (adversaires du PSG, grands clubs)"),
+});
+
+/* ---------- Résumés de cours (dictés par le propriétaire à ChatGPT après chaque cours) ---------- */
+
+export const CourseSummarySchema = z.object({
+  id,
+  reservationId: z.string().max(40).optional().describe("Identifiant MyGES du cours (champ events[].id de /api/v1/schedule, sans le préfixe « myges: »), pour le rattacher exactement"),
+  course: z.string().min(1).max(160).describe("Intitulé du cours tel qu'il apparaît dans le planning"),
+  date: isoDate,
+  start: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  summary: z.string().min(1).max(4000).describe("Ce qui a été vu, d'après ce que le propriétaire a raconté"),
+  keyPoints: z.array(z.string().min(1).max(300)).max(20).default([]),
+  homework: z.array(z.object({ title: z.string().min(1).max(200), due: z.string().max(60).optional() })).max(10).default([]),
+  questions: z.array(z.string().min(1).max(300)).max(10).default([]).describe("Points à revoir ou questions en suspens"),
+  writtenAt: isoDateTime,
+});
+
 export const SECTION_KEYS = ["schedule", "importantEmails", "weather", "transport", "news", "technology", "github", "psg", "shabbat", "motivation", "gaming", "gameDevelopment", "darsInnovations", "lastSunInnovations"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
@@ -473,6 +502,8 @@ export const BriefingSchema = z.object({
   technology: TechnologySchema.default({ articles: [], modelComparisons: [], charts: [], securityAlerts: [], repositories: [] }),
   github: GithubSchema.optional(),
   psg: PsgSchema.default({ news: [], matches: [], standings: [], statistics: [], players: [], injuries: [], press: [], transfers: [] }),
+  football: FootballSchema.default({ teamInjuries: [] }),
+  courseSummaries: z.array(CourseSummarySchema).max(30).default([]).describe("Résumés des cours de la journée, dictés par le propriétaire ; jamais inventés"),
   gaming: GamingSchema.default({ articles: [], releases: [], charts: [] }),
   gameDevelopment: GameDevelopmentSchema.default({ articles: [], charts: [] }),
   darsInnovations: z.array(InnovationRefSchema).default([]).describe("Fiches DARS découvertes ou actualisées ce jour. Vide s'il n'y a rien de pertinent : ne jamais remplir artificiellement."),
@@ -499,6 +530,8 @@ export type Standing = z.infer<typeof StandingSchema>;
 export type Injury = z.infer<typeof InjurySchema>;
 export type Player = z.infer<typeof PlayerSchema>;
 export type Transfer = z.infer<typeof PsgSchema>["transfers"][number];
+export type CourseSummary = z.infer<typeof CourseSummarySchema>;
+export type TeamInjuries = z.infer<typeof TeamInjuriesSchema>;
 export type Shabbat = z.infer<typeof ShabbatSchema>;
 export type GamingArticle = z.infer<typeof GamingArticleSchema>;
 export type GameInfo = z.infer<typeof GameInfoSchema>;

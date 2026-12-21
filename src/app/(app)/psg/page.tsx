@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, ArrowDownLeft, ArrowRightLeft, ArrowUpRight, BarChart3, CalendarDays, ExternalLink, HeartPulse, History, Info as InfoIcon, ListOrdered, Mic, Newspaper, Radio, Search, Shirt, TriangleAlert, Trophy, Users } from "lucide-react";
+import { Activity, ChevronRight, ArrowDownLeft, ArrowRightLeft, ArrowUpRight, BarChart3, CalendarDays, ExternalLink, HeartPulse, History, Info as InfoIcon, ListOrdered, Mic, Newspaper, Radio, Search, Shirt, TriangleAlert, Trophy, Users } from "lucide-react";
 import { ChartEngine } from "@/components/charts/ChartEngine";
 import { ArticleCard, ArticleHero } from "@/components/sections/Articles";
 import { INJURY_STATUS, InjuryCard, MatchCard as BriefingMatchCard, MatchStats, Pitch, PlayerCard, StandingsTable as BriefingStandingsTable } from "@/components/sections/Psg";
@@ -189,7 +189,7 @@ async function OverviewView({ briefing, archiveDate, info }: { briefing: Briefin
 
         <Card tone="psg" className="overflow-hidden lg:col-span-7" label="Classement Ligue 1">
           <CardHeader icon={<ListOrdered size={17} />} title={table.value?.competition.name ?? TRACKED[0].name} href={viewHref("classements", archiveDate)} />
-          {table.value ? <div className="pt-2"><StandingTable standing={table.value} limit={5} /></div> : <Empty icon={<ListOrdered size={26} />} title="Classement non disponible">Le fournisseur n&apos;a pas renvoyé le classement de la saison {currentSeason()}.</Empty>}
+          {table.value ? <div className="pt-2"><StandingTable standing={table.value} limit={5} linkTeams /></div> : <Empty icon={<ListOrdered size={26} />} title="Classement non disponible">Le fournisseur n&apos;a pas renvoyé le classement de la saison {currentSeason()}.</Empty>}
         </Card>
 
         <Card tone="psg" className="pb-4 lg:col-span-12" label="Infirmerie">
@@ -512,12 +512,15 @@ async function StandingsView({ psg, info }: { psg: Psg | null; info: Info }) {
   const tables = await Promise.all(TRACKED.map(async (c) => ({ c, t: await standings(c.id) })));
   return (
     <div className="space-y-8">
+      <Link href="/football" className="pressable glass-clear inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-fg2">
+        <Trophy size={15} aria-hidden />Voir tous les championnats<ChevronRight size={15} aria-hidden />
+      </Link>
       <div className="grid gap-4 2xl:grid-cols-2">
         {tables.map(({ c, t }, i) => (
           <Card key={c.key} tone="psg" className="overflow-hidden" index={i} label={`Classement, ${c.name}`}>
             <CardHeader icon={<Trophy size={17} />} title={c.name} meta={t.value ? <span className="num">Saison {t.value.season}</span> : null} />
             {t.value ? (
-              <div className="pt-2"><StandingTable standing={t.value} /></div>
+              <div className="pt-2"><StandingTable standing={t.value} linkTeams /></div>
             ) : (
               <Empty icon={<ListOrdered size={26} />} title="Classement non disponible">{t.stale ? "Le fournisseur ne répond pas et aucune copie en cache n'existe." : `Le fournisseur ne publie pas de classement pour ${c.name} sur la saison ${currentSeason()}.`}</Empty>
             )}

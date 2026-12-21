@@ -1,116 +1,82 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Database } from "lucide-react";
-import { AgendaBoard, Legend, NowPanel } from "@/components/sections/agenda/AgendaBoard";
-import { MygesBanner } from "@/components/sections/agenda/MygesBanner";
-import { DATE_RE, MONTHS, mondayOf, parisInstant } from "@/components/sections/agenda/shared";
-import { CoursesView } from "@/components/sections/school/CoursesView";
-import { GradesBoard } from "@/components/sections/school/GradesBoard";
-import { Overview, type Alert, type Deadline } from "@/components/sections/school/Overview";
-import { AbsencesView, ProjectsView } from "@/components/sections/school/ProjectsAbsences";
-import { SCHOOL_VIEWS, SchoolTabs, fmtAvg, type SchoolViewId } from "@/components/sections/school/shared";
+import { Legend } from "@/components/sections/agenda/AgendaBoard";
+import { DATE_RE, MONTHS, mondayOf } from "@/components/sections/agenda/shared";
+import { OVERVIEW_SLOTS, OverviewGrid } from "@/components/sections/school/Overview";
+import { BannerSkeleton, CardSkeleton, NowSkeleton } from "@/components/sections/school/Skeletons";
+import { SCHOOL_VIEWS, SchoolTabs, type SchoolViewId } from "@/components/sections/school/shared";
 import { Card, CardHeader, Empty, PageTitle } from "@/components/ui/Card";
 import { databaseConfigured } from "@/lib/db/client";
-import { buildGradeBook } from "@/lib/grades/compute";
-import { loadGradeState } from "@/lib/grades/repo";
-import type { MygesAbsence, MygesAnnualProject, MygesGrade, MygesNews, MygesProjectStep, MygesYearCourse } from "@/lib/myges/client";
-import { accountStatus, storedData, syncIfStale, type CourseFilesPayload } from "@/lib/myges/sync";
-import { workload, type AgendaEntry } from "@/lib/planner/agenda";
-import { loadAgenda } from "@/lib/planner/load";
-import { listItems } from "@/lib/planner/repo";
-import type { PlannerItem } from "@/lib/planner/schema";
 import { addDays, formatLongDate, todayParis } from "@/lib/time";
+import {
+  AbsencesSection,
+  AlertsSection,
+  AveragesSection,
+  CoursesSection,
+  DeadlinesSection,
+  LoadSection,
+  NewsSection,
+  NextCourseSection,
+  NotesSection,
+  OverdueSection,
+  PlanningBoardSection,
+  PlanningCountSection,
+  PlanningNowSection,
+  ProjectsSection,
+  SchoolStatus,
+  ShareSection,
+} from "./sections";
 
 export const metadata = { title: "École" };
 export const dynamic = "force-dynamic";
 
-const DAY = 86400_000;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-function share(entries: AgendaEntry[], kinds: Map<string, PlannerItem["kind"]>, from: number, to: number) {
-  const acc = { school: 0, work: 0, projects: 0 };
-  for (const e of entries) {
-    if (!e.start || !e.end || e.allDay || e.status === "cancelled") continue;
-    const s = Math.max(Date.parse(e.start), from);
-    const en = Math.min(Date.parse(e.end), to);
-    if (en <= s) continue;
-    const minutes = Math.round((en - s) / 60000);
-    if (e.category === "school") acc.school += minutes;
-    else if (e.category === "work") acc.work += minutes;
-    else if (e.source === "manual" && (kinds.get(e.id) === "personal-project" || e.category === "personal")) acc.projects += minutes;
-  }
-  return acc;
-}
+/*
+ * L'École s'affiche tout de suite (titre, onglets, squelettes) puis chaque bloc se remplit dès que ses données
+ * sont lues en base. Aucun bloc n'attend la synchronisation MyGES, lancée après l'envoi de la réponse.
+ */
 
-/** Les sections sont des fonctions de chargement (pas des composants) : appelées une fois, hors rendu. */
-async function overviewSection() {
-  const now = Date.now();
-  const today = todayParis();
-  const [agenda, items, steps, news, grades] = await Promise.all([
-    loadAgenda(parisInstant(addDays(today, -30)), parisInstant(addDays(today, 15))),
-    listItems(new Date(now - 120 * DAY), new Date(now + 180 * DAY), { includeUndated: true }),
-    storedData<MygesProjectStep[]>("projects"),
-    storedData<MygesNews[]>("news"),
-    loadGradeState(),
-  ]);
-  const open = (i: PlannerItem) => i.status === "todo" || i.status === "doing";
-  const kinds = new Map(items.map((i) => [i.id, i.kind]));
-  const live = agenda.entries.filter((e) => e.source === "myges" && e.status !== "cancelled" && e.start);
-  const currentCourse = live.find((e) => e.end && Date.parse(e.start!) <= now && Date.parse(e.end) > now) ?? null;
-  const nextCourse = live.find((e) => Date.parse(e.start!) > now) ?? null;
-  const deadlines: Deadline[] = [
-    ...(steps?.data ?? []).filter((p) => Date.parse(p.dueAt) >= now).map((p, i) => ({ key: `myges-${i}`, title: p.title, course: p.course, dueAt: p.dueAt, source: "MyGES" as const, kind: "Étape de projet MyGES" })),
-    ...items.filter((i) => i.kind === "homework" && open(i) && i.dueAt && Date.parse(i.dueAt) >= now).map((i) => ({ key: i.id, title: i.title, course: i.subject ?? undefined, dueAt: i.dueAt!, source: "DAILY" as const, kind: "Devoir" })),
-  ].sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
-  const overdue = items.filter((i) => i.kind !== "course-note" && open(i) && i.dueAt && Date.parse(i.dueAt) < now).sort((a, b) => Date.parse(a.dueAt!) - Date.parse(b.dueAt!));
-  const book = buildGradeBook(grades.blocks, grades.subjects, grades.entries, grades.weighting);
-
-  const alerts: Alert[] = [];
-  const m = agenda.myges;
-  if (m?.status === "expired") alerts.push({ key: "expired", text: "Session MyGES expirée : reconnecte-toi pour reprendre la synchronisation.", href: "/reglages/integrations/myges", tone: "bad" });
-  else if (m?.expiresSoon) alerts.push({ key: "soon", text: "La session MyGES expire dans moins de 24 h : pense à te reconnecter.", href: "/reglages/integrations/myges", tone: "warn" });
-  if (m?.lastError && m.status !== "expired") alerts.push({ key: "sync", text: `Dernière synchro MyGES : ${m.lastError}`, tone: "warn" });
-  for (const s of grades.subjects) {
-    const r = book.results[s.id];
-    if (!s.hidden && r.average !== null && r.average < 10) alerts.push({ key: `low-${s.id}`, text: `${s.name} : ${fmtAvg(r.average)} de moyenne, sous 10.`, href: "/ecole?vue=notes", tone: "bad" });
-  }
-  if (book.general.missingCoef.length) alerts.push({ key: "coef", text: `${book.general.missingCoef.length} matière(s) notée(s) sans coefficient, exclue(s) des moyennes.`, href: "/ecole?vue=notes", tone: "warn" });
-  if (book.unclassified.length) alerts.push({ key: "classer", text: `${book.unclassified.length} matière(s) à classer dans un trimestre.`, href: "/ecole?vue=notes", tone: "warn" });
-  const changed = live.filter((e) => e.status === "changed" && Date.parse(e.start!) > now);
-  if (changed.length) alerts.push({ key: "changed", text: `${changed.length} cours à venir modifié(s) (salle, horaire ou intervenant).`, href: "/ecole?vue=planning", tone: "warn" });
-
+function OverviewView() {
+  const blocks = [
+    { key: "next", label: "prochain cours", lines: 3, node: <NextCourseSection /> },
+    { key: "averages", label: "moyennes et ECTS", lines: 2, node: <AveragesSection /> },
+    { key: "alerts", label: "alertes", lines: 3, node: <AlertsSection /> },
+    { key: "deadlines", label: "échéances", lines: 3, node: <DeadlinesSection /> },
+    { key: "overdue", label: "retards", lines: 3, node: <OverdueSection /> },
+    { key: "load", label: "charge de la semaine", lines: 4, node: <LoadSection /> },
+    { key: "share", label: "répartition du temps", lines: 3, node: <ShareSection /> },
+    { key: "news", label: "actualités", lines: 2, node: <NewsSection /> },
+  ] as const;
   return (
-    <>
-      {agenda.error ? <p role="alert" className="well mb-3 px-4 py-3 text-[13.5px] text-bad">Agenda indisponible : {agenda.error}</p> : null}
-      <Overview
-        currentCourse={currentCourse}
-        nextCourse={nextCourse}
-        sync={m?.lastSyncAt ?? null}
-        deadlines={deadlines}
-        deadlinesAt={steps?.fetchedAt}
-        overdue={overdue}
-        book={book}
-        alerts={alerts}
-        news={news}
-        load={workload(items, new Date(`${today}T12:00:00Z`))}
-        share7={share(agenda.entries, kinds, now - 7 * DAY, now)}
-        share30={share(agenda.entries, kinds, now - 30 * DAY, now)}
-      />
-    </>
+    <OverviewGrid>
+      {blocks.map((b) => (
+        <Suspense key={b.key} fallback={<CardSkeleton className={OVERVIEW_SLOTS[b.key]} lines={b.lines} label={b.label} />}>
+          {b.node}
+        </Suspense>
+      ))}
+    </OverviewGrid>
   );
 }
 
-async function planningSection({ date }: { date: string | null }) {
+function PlanningView({ date }: { date: string | null }) {
   const today = todayParis();
   const monday = mondayOf(date ?? today);
   const sunday = addDays(monday, 6);
-  const [agenda, upcoming] = await Promise.all([loadAgenda(parisInstant(monday), parisInstant(addDays(monday, 7))), loadAgenda(parisInstant(today), parisInstant(addDays(today, 14)), { sync: false })]);
   const label = `Semaine du ${Number(monday.slice(8))} ${MONTHS[Number(monday.slice(5, 7)) - 1]} au ${formatLongDate(sunday).replace(/^\S+\s/, "")}`;
   return (
     <>
-      {agenda.error ? <p role="alert" className="well mb-3 px-4 py-3 text-[13.5px] text-bad">Agenda indisponible : {agenda.error}</p> : null}
-      <NowPanel upcoming={upcoming.entries} />
+      <Suspense fallback={<NowSkeleton />}>
+        <PlanningNowSection />
+      </Suspense>
       <Card tone="planning" className="pb-5">
-        <CardHeader icon={<CalendarDays size={17} />} title="Semaine" href={`/agenda?vue=semaine&date=${monday}`} meta={<span className="num">{agenda.entries.length} élément{agenda.entries.length > 1 ? "s" : ""}</span>} />
+        <CardHeader
+          icon={<CalendarDays size={17} />}
+          title="Semaine"
+          href={`/agenda?vue=semaine&date=${monday}`}
+          meta={<Suspense fallback={<span className="skeleton inline-block h-4 w-16" aria-hidden />}><PlanningCountSection date={date} /></Suspense>}
+        />
         <div className="px-4 pt-3 md:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="title text-[17px]">{label}</h2>
@@ -121,7 +87,11 @@ async function planningSection({ date }: { date: string | null }) {
             </div>
           </div>
           <div className="mt-2"><Legend /></div>
-          <div className="mt-4"><AgendaBoard view="semaine" anchor={monday} today={today} entries={agenda.entries} /></div>
+          <div className="mt-4">
+            <Suspense fallback={<div className="skeleton h-[420px] md:h-[740px]" aria-busy="true" aria-label="Chargement : semaine" />}>
+              <PlanningBoardSection date={date} />
+            </Suspense>
+          </div>
           <p className="mt-3 text-[12.5px] text-fg3">Cours MyGES, devoirs et événements DAILY. Les vues jour, mois et année sont dans l&apos;<Link href="/agenda" className="font-semibold underline underline-offset-2">agenda complet</Link>.</p>
         </div>
       </Card>
@@ -129,23 +99,30 @@ async function planningSection({ date }: { date: string | null }) {
   );
 }
 
-async function notesSection() {
-  const [state, grades] = await Promise.all([loadGradeState(), storedData<MygesGrade[]>("grades")]);
-  return <GradesBoard initial={state} mygesFetchedAt={grades?.fetchedAt ?? null} mygesSubjects={grades?.data.length ?? 0} />;
+function ProjectsSkeleton() {
+  return (
+    <div className="grid gap-3 xl:grid-cols-12">
+      <CardSkeleton className="min-h-[280px] xl:col-span-4" lines={3} label="prochaines étapes" />
+      <CardSkeleton className="min-h-[280px] xl:col-span-8" lines={4} label="projets annuels" />
+    </div>
+  );
 }
 
-async function coursesSection() {
-  const [courses, files] = await Promise.all([storedData<MygesYearCourse[]>("courses"), storedData<CourseFilesPayload>("course-files")]);
-  return <CoursesView courses={courses?.data ?? []} files={files?.data.byCourse ?? {}} fetchedAt={courses?.fetchedAt ?? null} />;
-}
-
-async function projectsSection() {
-  const [projects, steps] = await Promise.all([storedData<MygesAnnualProject[]>("annual-projects"), storedData<MygesProjectStep[]>("projects")]);
-  return <ProjectsView projects={projects} nextSteps={steps} now={Date.now()} />;
-}
-
-async function absencesSection() {
-  return <AbsencesView absences={await storedData<MygesAbsence[]>("absences")} />;
+function ViewBody({ view, date }: { view: SchoolViewId; date: string | null }) {
+  switch (view) {
+    case "planning":
+      return <PlanningView date={date} />;
+    case "notes":
+      return <Suspense fallback={<CardSkeleton className="min-h-[640px]" lines={8} label="notes" />}><NotesSection /></Suspense>;
+    case "cours":
+      return <Suspense fallback={<CardSkeleton className="min-h-[520px]" lines={6} label="cours et supports" />}><CoursesSection /></Suspense>;
+    case "projets":
+      return <Suspense fallback={<ProjectsSkeleton />}><ProjectsSection /></Suspense>;
+    case "absences":
+      return <Suspense fallback={<CardSkeleton className="min-h-[260px]" lines={3} label="absences" />}><AbsencesSection /></Suspense>;
+    default:
+      return <OverviewView />;
+  }
 }
 
 export default async function EcolePage({ searchParams }: { searchParams: Search }) {
@@ -172,31 +149,14 @@ export default async function EcolePage({ searchParams }: { searchParams: Search
     );
   }
 
-  let body: React.ReactNode;
-  let status: Awaited<ReturnType<typeof accountStatus>> | null = null;
-  try {
-    // Les vues agenda synchronisent déjà via loadAgenda ; les autres déclenchent la synchro si elle a plus de 2 h.
-    if (view !== "apercu" && view !== "planning") await syncIfStale(120).catch(() => null);
-    body =
-      view === "planning" ? await planningSection({ date })
-      : view === "notes" ? await notesSection()
-      : view === "cours" ? await coursesSection()
-      : view === "projets" ? await projectsSection()
-      : view === "absences" ? await absencesSection()
-      : await overviewSection();
-    status = await accountStatus();
-  } catch (error) {
-    body = (
-      <Card tone="planning"><Empty icon={<Database size={28} />} title="Espace école indisponible">{error instanceof Error ? error.message : "Base de données indisponible"}</Empty></Card>
-    );
-  }
-
   return (
     <div data-tone="planning">
       {header}
       <SchoolTabs active={view} />
-      <MygesBanner status={status} databaseReady />
-      {body}
+      <Suspense fallback={<BannerSkeleton />}>
+        <SchoolStatus />
+      </Suspense>
+      <ViewBody view={view} date={date} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Archive, CalendarRange, Clapperboard, FlaskConical, GraduationCap, ListChecks, Gamepad2, Bookmark, CalendarDays, CloudSun, Cpu, Flame, GitBranch, Mail, Newspaper, Search, Settings2, Shield, Sunrise, TrainFront, type LucideIcon } from "lucide-react";
+import { Trophy, Archive, CalendarRange, Clapperboard, FlaskConical, GraduationCap, ListChecks, Gamepad2, Bookmark, CalendarDays, CloudSun, Cpu, Flame, GitBranch, Mail, Newspaper, Search, Settings2, Shield, Sunrise, TrainFront, type LucideIcon } from "lucide-react";
 import type { NavIcon } from "@/lib/nav";
 
 export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
@@ -14,6 +14,7 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   news: Newspaper,
   tech: Cpu,
   psg: Shield,
+  football: Trophy,
   shabbat: Flame,
   gaming: Gamepad2,
   innovation: FlaskConical,

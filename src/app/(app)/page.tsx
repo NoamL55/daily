@@ -1,6 +1,7 @@
 import { CalendarDays, CloudOff, CloudSun, Cpu, FlaskConical, Gamepad2, Lightbulb, Mail, Newspaper, Shield, Sparkles, TrainFront, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { ArticleHero, ArticleRow } from "@/components/sections/Articles";
+import { BriefingDigest } from "@/components/sections/Digest";
 import { EMAIL_STATE, sortEmails } from "@/components/sections/Emails";
 import { Line8Map, TRANSPORT_STATUS, effectiveStatus } from "@/components/sections/Line8";
 import { InjuryCard, MatchCard } from "@/components/sections/Psg";
@@ -12,13 +13,16 @@ import { Card, CardHeader, Chip, Empty } from "@/components/ui/Card";
 import { BigClock } from "@/components/ui/Live";
 import { FreshnessChip, SourceLink } from "@/components/ui/Meta";
 import { allArticles } from "@/lib/briefings";
+import { buildDigest } from "@/lib/digest";
+import { anchorId, deepLink } from "@/lib/links";
 import { MatchCard as ProviderMatchCard } from "@/components/sections/football/MatchCard";
 import { isPsg, psgOverview } from "@/lib/football";
 import { PRIORITY_META, PROJECT_META, STATUS_META } from "@/lib/innovation-meta";
 import { loadInnovations } from "@/lib/innovations";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
-import { habitualSchedule } from "@/lib/habitual";
+import { defaultDaySchedule } from "@/lib/habitual";
+import { loadDayTypes } from "@/lib/planner/days";
 import { loadAgenda } from "@/lib/planner/load";
 import { getLiveShabbat } from "@/lib/services/hebcal";
 import { getWeather } from "@/lib/services/weather";
@@ -63,7 +67,11 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
   const fromAgenda = agendaEvents.length > 0;
   const agendaSync = agendaToday?.myges?.lastSyncAt ?? null;
   const usesHabit = !briefing || briefing.schedule.length === 0;
-  const schedule = usesHabit ? habitualSchedule(date) : briefing.schedule;
+  // Règle du planning : férié, congé, école (MyGES ou calendrier d'alternance), travail, sinon repos.
+  const todayType = (await loadDayTypes(date, date)).get(date);
+  const hasCoursesToday = agendaEvents.some((e) => e.category === "school" && e.status !== "cancelled");
+  const dayDefaults = todayType ? defaultDaySchedule(todayType, hasCoursesToday) : [];
+  const schedule = [...(usesHabit ? [] : briefing.schedule), ...dayDefaults];
   const emails = briefing ? sortEmails(briefing.importantEmails) : [];
   const openEmails = emails.filter((e) => e.state !== "resolved");
   const transport = briefing?.transport ?? null;
@@ -78,14 +86,35 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
   // Innovations signalées aujourd'hui : simples renvois vers les fiches de la base cumulative.
   const refs = briefing ? [...briefing.darsInnovations.map((r) => ({ ...r, project: "dars" as const })), ...briefing.lastSunInnovations.map((r) => ({ ...r, project: "le-dernier-soleil" as const }))] : [];
   const bases = refs.length ? await Promise.all([loadInnovations("dars"), loadInnovations("le-dernier-soleil")]).catch(() => null) : null;
-  const flagged = refs.slice(0, 4).map((ref) => ({ ref, item: (ref.project === "dars" ? bases?.[0] : bases?.[1])?.file.items.find((i) => i.id === ref.id) ?? null }));
+  const resolvedRefs = refs.map((ref) => ({ ref, item: (ref.project === "dars" ? bases?.[0] : bases?.[1])?.file.items.find((i) => i.id === ref.id) ?? null }));
+  const flagged = resolvedRefs.slice(0, 4);
   const psgNews = briefing?.psg.news ?? [];
   const criticalAlerts = briefing?.technology.securityAlerts.filter((a) => a.severity === "critical" || a.severity === "high") ?? [];
 
+  // Résumé du briefing : quelques éléments par rubrique, chacun relié à son détail.
+  const digest = buildDigest(briefing, {
+    edition: archiveDate,
+    psgNext: providerNext,
+    psgLast: providerLast,
+    psgLastResult: providerResult,
+    schedule: fromAgenda
+      ? { events: [...agendaEvents, ...dayDefaults], source: "agenda", date: edition.today, isToday: true }
+      : schedule.length
+        ? { events: schedule, source: usesHabit ? "habituel" : "briefing", date, isToday: !archiveDate && date === edition.today }
+        : null,
+    weather: weather ? { location: weather.location, temperature: weather.current.temperature, label: weather.current.label, min: weather.today.min, max: weather.today.max } : null,
+    innovations: resolvedRefs.map(({ ref, item }) => ({ project: ref.project, id: ref.id, name: item?.name ?? null, note: ref.note, isNew: ref.isNew })),
+    isFriday,
+    liveShabbat,
+  });
+
   return (
-    <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-2 xl:grid-cols-12 xl:gap-4">
+    <div className="space-y-3 pt-1 xl:space-y-4">
+    {/* En haut : salutation et résumé du briefing à gauche ; planning, mails et météo à droite. */}
+    <div className="grid grid-cols-1 gap-3 xl:grid-cols-12 xl:gap-4">
+    <div className="min-w-0 space-y-3 xl:col-span-8 xl:space-y-4">
       {/* 1-4. Salutation, date, heure, dernière publication */}
-      <Card index={0} className="overflow-hidden p-5 md:col-span-2 md:p-7 xl:col-span-8" label="Briefing du jour">
+      <Card index={0} className="overflow-hidden p-5 md:p-7" label="Briefing du jour">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <p className="text-[15px] capitalize text-fg2">{formatLongDate(date)}</p>
@@ -122,12 +151,17 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
         ) : null}
       </Card>
 
+      {/* Résumé du briefing : toutes les rubriques, en notifications reliées à leur détail */}
+      <BriefingDigest groups={digest} />
+    </div>
+
+    <div className="grid min-w-0 grid-cols-1 content-start gap-3 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1 xl:gap-4">
       {/* 5. Planning */}
-      <Card index={1} tone="planning" className="pb-5 xl:col-span-4 xl:row-span-2">
+      <Card index={1} tone="planning" className="pb-5 md:col-span-2 xl:col-span-1">
         <CardHeader icon={<CalendarDays size={17} />} title="Planning" href={link("/planning")} meta={fromAgenda ? <Chip color="var(--ok)">{agendaSync ? `MyGES, synchronisé à ${formatTime(agendaSync)}` : "Agenda"}</Chip> : usesHabit ? <span className="text-warn">Habituel, non confirmé</span> : <FreshnessChip checkedAt={briefing?.freshness.schedule} />} />
         <div className="px-5 pt-4">
           {fromAgenda ? (
-            <ScheduleTimeline events={agendaEvents} date={edition.today} isToday compact />
+            <ScheduleTimeline events={[...agendaEvents, ...dayDefaults]} date={edition.today} isToday compact />
           ) : schedule.length ? (
             <ScheduleTimeline events={schedule} date={date} isToday={!archiveDate && date === edition.today} compact />
           ) : (
@@ -138,12 +172,12 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
       </Card>
 
       {/* 6. Mails importants */}
-      <Card index={2} tone="mails" className="pb-4 xl:col-span-4">
+      <Card index={2} tone="mails" className="pb-4">
         <CardHeader icon={<Mail size={17} />} title="Mails importants" href={link("/mails")} meta={openEmails.length ? <Chip>{openEmails.length} à suivre</Chip> : null} />
         <div className="space-y-1 px-3 pt-3">
           {emails.length ? (
             emails.slice(0, 3).map((email) => (
-              <Link key={email.id} href={link("/mails")} className={`pressable hover-fill flex items-start gap-3 rounded-[var(--radius-xs)] px-2 py-2 ${email.state === "resolved" ? "opacity-60" : ""}`}>
+              <Link key={email.id} href={deepLink("/mails", { params: { id: email.id }, edition: archiveDate, hash: anchorId.mail(email.id) })}className={`pressable hover-fill flex items-start gap-3 rounded-[var(--radius-xs)] px-2 py-2 ${email.state === "resolved" ? "opacity-60" : ""}`}>
                 <span className="dot mt-[7px]" style={{ color: EMAIL_STATE[email.state].color }} title={EMAIL_STATE[email.state].label} />
                 <span className="min-w-0">
                   <span className="block truncate text-[14.5px] font-semibold">{email.subject}</span>
@@ -158,7 +192,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
       </Card>
 
       {/* 7. Météo */}
-      <Card index={3} tone="weather" className="relative overflow-hidden pb-4 xl:col-span-4">
+      <Card index={3} tone="weather" className="relative overflow-hidden pb-4">
         {weather ? (
           <>
             <div className="absolute inset-0 opacity-55" style={{ background: weatherBackdrop(weather.current.condition, weather.current.isDay) }} aria-hidden />
@@ -187,9 +221,12 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
           </>
         )}
       </Card>
+    </div>
+    </div>
 
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12 xl:gap-4">
       {/* 8. Transports */}
-      <Card index={4} tone="transport" className="pb-5 xl:col-span-4 xl:col-start-9 xl:row-start-3">
+      <Card index={4} tone="transport" className="pb-5 xl:col-span-4 xl:col-start-9 xl:row-start-1">
         <CardHeader icon={<TrainFront size={17} />} title="Ligne 8" href={link("/transports")} meta={<FreshnessChip checkedAt={transport?.checkedAt} freshMinutes={60} staleMinutes={240} />} />
         <div className="px-5 pt-3">
           <div className="flex items-center gap-2.5">
@@ -205,15 +242,15 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
 
       {/* 9. À la une */}
       {headline && briefing ? (
-        <ArticleHero article={headline.article} section={headline.section} date={briefing.date} priority className="md:col-span-2 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-3 xl:min-h-[520px]" />
+        <ArticleHero article={headline.article} section={headline.section} date={briefing.date} priority className="md:col-span-2 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:min-h-[520px]" />
       ) : (
-        <Card index={5} tone="news" className="grid min-h-[300px] place-items-center md:col-span-2 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-3">
+        <Card index={5} tone="news" className="grid min-h-[300px] place-items-center md:col-span-2 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-1">
           <Empty icon={<Newspaper size={30} />} title="Pas encore d'actualités">Le briefing du matin est publié chaque jour vers 8 h. Les actualités apparaîtront ici dès sa publication.</Empty>
         </Card>
       )}
 
       {/* 11. PSG */}
-      <Card index={6} tone="psg" className="pb-4 xl:col-span-4 xl:col-start-9 xl:row-start-4">
+      <Card index={6} tone="psg" className="pb-4 xl:col-span-4 xl:col-start-9 xl:row-start-2">
         <CardHeader icon={<Shield size={17} />} title="PSG" href={link("/psg")} meta={unavailable.length ? <Chip color="var(--warn)">{unavailable.length} à l'infirmerie</Chip> : null} />
         <div className="space-y-2.5 px-4 pt-3">
           {providerNext ? <ProviderMatchCard match={providerNext} inset /> : nextMatch ? <MatchCard match={nextMatch} compact /> : null}
@@ -256,7 +293,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
         <div className="space-y-2 px-4 pt-3">
           {flagged.length ? (
             flagged.map(({ ref, item }) => (
-              <Link key={`${ref.project}-${ref.id}`} href={PROJECT_META[ref.project].href} data-tone={PROJECT_META[ref.project].tone} className="pressable well block px-3.5 py-2.5">
+              <Link key={`${ref.project}-${ref.id}`} href={deepLink(PROJECT_META[ref.project].href, { params: { fiche: ref.id } })} data-tone={PROJECT_META[ref.project].tone} className="pressable well block px-3.5 py-2.5">
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate font-semibold">{item?.name ?? ref.id}</span>
                   <Chip>{PROJECT_META[ref.project].short}</Chip>
@@ -303,6 +340,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
         )}
         {briefing?.joke ? <p className="mt-4 border-t border-line pt-3 text-[14.5px] italic text-fg2">{briefing.joke.text}</p> : null}
       </Card>
+    </div>
     </div>
   );
 }

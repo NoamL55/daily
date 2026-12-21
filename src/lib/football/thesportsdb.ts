@@ -1,6 +1,6 @@
 import "server-only";
 import { configureLimiter, limitedFetch } from "./cache";
-import type { FootballDataProvider, Lineup, LineupPlayer, Match, MatchDetail, MatchEvent, MatchEventKind, MatchStatus, SquadPlayer, Standing } from "./types";
+import type { FootballDataProvider, Lineup, LineupPlayer, Match, MatchDetail, MatchEvent, MatchEventKind, MatchStatus, SquadPlayer, Standing, TeamInfo } from "./types";
 
 /**
  * TheSportsDB (https://www.thesportsdb.com). La clé publique gratuite « 123 » renvoie des
@@ -11,7 +11,7 @@ const KEY = () => process.env.DAILY_THESPORTSDB_KEY || "123";
 const BASE = () => `https://www.thesportsdb.com/api/v1/json/${KEY()}`;
 export const THESPORTSDB_FREE = () => KEY() === "123";
 const ID = "thesportsdb";
-configureLimiter(ID, 25);
+configureLimiter(ID, 12); // Limite réelle observée : blocage Cloudflare vers 16 appels par minute.
 
 type Raw = Record<string, string | null | undefined>;
 
@@ -130,6 +130,26 @@ function mapPlayer(raw: Raw): SquadPlayer {
   };
 }
 
+/** Fiche d'équipe ; TheSportsDB n'a pas de blessures, le champ `injuries` reste absent. */
+export function mapTeam(raw: Raw): TeamInfo {
+  const leagues: TeamInfo["leagues"] = [];
+  for (const n of ["", "2", "3", "4", "5", "6", "7"]) {
+    const id = str(raw[`idLeague${n}`]);
+    const name = str(raw[`strLeague${n}`]);
+    if (id && name && !leagues.some((l) => l.id === id)) leagues.push({ id, name });
+  }
+  return {
+    id: String(raw.idTeam),
+    name: str(raw.strTeam) ?? "Équipe",
+    short: str(raw.strTeamShort),
+    badge: badge(raw.strBadge),
+    stadium: str(raw.strStadium),
+    location: str(raw.strLocation),
+    founded: num(raw.intFormedYear),
+    leagues,
+  };
+}
+
 export const theSportsDb: FootballDataProvider = {
   id: "thesportsdb",
   label: "TheSportsDB",
@@ -151,6 +171,20 @@ export const theSportsDb: FootballDataProvider = {
   async roundMatches(leagueId, season, round) {
     const r = await get<{ events: Raw[] | null }>(`eventsround.php?id=${encodeURIComponent(leagueId)}&r=${encodeURIComponent(String(round))}&s=${encodeURIComponent(season)}`);
     return (r.events ?? []).map(mapMatch);
+  },
+  // Clé gratuite : un seul match renvoyé (mesuré le 21/12/2026).
+  async leagueLast(leagueId) {
+    const r = await get<{ events: Raw[] | null }>(`eventspastleague.php?id=${encodeURIComponent(leagueId)}`);
+    return (r.events ?? []).map(mapMatch);
+  },
+  async leagueNext(leagueId) {
+    const r = await get<{ events: Raw[] | null }>(`eventsnextleague.php?id=${encodeURIComponent(leagueId)}`);
+    return (r.events ?? []).map(mapMatch);
+  },
+  async team(teamId) {
+    const r = await get<{ teams: Raw[] | null }>(`lookupteam.php?id=${encodeURIComponent(teamId)}`);
+    const raw = r.teams?.[0];
+    return raw ? mapTeam(raw) : null;
   },
   async match(matchId) {
     const ev = await get<{ events: Raw[] | null }>(`lookupevent.php?id=${encodeURIComponent(matchId)}`);

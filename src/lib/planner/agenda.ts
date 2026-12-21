@@ -19,6 +19,10 @@ export type AgendaEntry = {
   priority?: string;
   changes?: Array<{ field: string; from: string | null; to: string | null; at: string }>;
   notes?: string[];
+  /** Résumé du cours dicté par le propriétaire et publié par ChatGPT dans le briefing. */
+  summary?: { summary: string; keyPoints: string[]; homework: Array<{ title: string; due?: string }>; questions: string[]; writtenAt: string; date: string };
+  /** Cours terminé sans résumé : DAILY invite à le raconter à ChatGPT. */
+  awaitingSummary?: boolean;
   occurrence?: string;
 };
 
@@ -94,7 +98,7 @@ export function buildAgenda(courses: CourseLike[], items: PlannerItem[], from: D
 
   for (const i of items) {
     if (i.kind === "course-note") continue;
-    const category: AgendaEntry["category"] = i.kind === "holiday" ? "holiday" : i.kind === "appointment" ? "appointment" : i.kind === "work-task" ? "work" : i.kind === "homework" ? "task" : i.category;
+    const category: AgendaEntry["category"] = i.kind === "holiday" || i.kind === "leave" ? "holiday" : i.kind === "school-period" ? "school" : i.kind === "appointment" ? "appointment" : i.kind === "work-task" ? "work" : i.kind === "homework" ? "task" : i.category;
     if (i.startAt) {
       for (const occ of expandRecurrence(i, from, to)) {
         entries.push({ key: `manual:${i.id}:${occ.start.toISOString()}`, source: "manual", id: i.id, title: i.title, category, start: occ.start.toISOString(), end: occ.end?.toISOString() ?? null, allDay: i.allDay, due: i.dueAt ?? null, location: i.location ?? undefined, subject: i.subject ?? undefined, status: i.status, priority: i.priority, occurrence: i.recurrence ? occ.start.toISOString() : undefined });

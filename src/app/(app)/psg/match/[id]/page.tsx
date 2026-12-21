@@ -11,7 +11,9 @@ import { SyncBadge } from "@/components/sections/football/SyncBadge";
 import { Timeline } from "@/components/sections/football/Timeline";
 import { isGoal, isLive } from "@/components/sections/football/format";
 import { MatchVideo } from "@/components/sections/video/MatchVideo";
-import { matchDetail, providerInfo, ttlFor, type MatchDetail } from "@/lib/football";
+import { teamHref } from "@/components/sections/football/StandingTable";
+import { isPsg, matchDetail, providerInfo, ttlFor, type MatchDetail } from "@/lib/football";
+import { leagueById } from "@/lib/football/leagues";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: "Match" };
@@ -93,10 +95,16 @@ export default async function MatchPage({ params, searchParams }: Props) {
   const match = result.value;
   if (!match && !result.stale) notFound();
 
+  // Retour vers la rubrique d'origine : PSG pour ses matchs, Football (sur la bonne compétition) pour les autres.
+  const psgMatch = !match || isPsg(match.home) || isPsg(match.away);
+  const league = match ? leagueById(match.competition.id) : undefined;
+  const back = psgMatch ? { href: "/psg", label: "PSG" } : { href: league ? `/football?ligue=${league.key}` : "/football", label: "Football" };
+  const teams = match ? [match.home, match.away].map((t) => ({ t, href: teamHref(t) })).filter((x): x is { t: MatchDetail["home"]; href: string } => x.href !== null) : [];
+
   return (
     <div data-tone="psg">
       <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 px-1">
-        <Link href="/psg" className="pressable inline-flex items-center gap-1 rounded-full px-1 text-[14px] font-semibold text-fg2"><ChevronLeft size={17} aria-hidden />PSG</Link>
+        <Link href={back.href} className="pressable inline-flex items-center gap-1 rounded-full px-1 text-[14px] font-semibold text-fg2"><ChevronLeft size={17} aria-hidden />{back.label}</Link>
         <SyncBadge source={info.attribution} fetchedAt={result.fetchedAt} stale={result.stale} error={result.error} partial={info.partial} />
       </div>
 
@@ -106,6 +114,13 @@ export default async function MatchPage({ params, searchParams }: Props) {
         <>
           <h1 className="sr-only">{match.home.name} contre {match.away.name}</h1>
           <Scoreboard match={match} />
+          {teams.length ? (
+            <nav aria-label="Fiches des équipes" className="mt-3 flex flex-wrap justify-center gap-2">
+              {teams.map(({ t, href }) => (
+                <Link key={t.id} href={href} className="pressable glass-clear rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-fg2">Fiche de {t.name}</Link>
+              ))}
+            </nav>
+          ) : null}
           {needsRefresh(match) ? (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[12.5px] text-fg3">Relevé périodique du fournisseur, avec quelques minutes de retard possibles.</p>

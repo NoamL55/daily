@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { competitionName } from "@/lib/football/leagues";
 import type { Match } from "@/lib/football/types";
 import { Crest } from "./Crest";
 import { MATCH_STATUS, RESULT_META, isLive, parisShortDay, parisTime, roundLabel, type PsgResult } from "./format";
@@ -18,7 +19,7 @@ function TeamLine({ team, score, strong }: { team: Match["home"]; score?: number
  * Carte compacte d'un match, cliquable vers son Match Center. Un match connu seulement par le
  * briefing n'a pas de Match Center : la carte n'est alors pas cliquable et indique sa source.
  */
-export function MatchCard({ match, result, index, note, inset }: { match: Match; result?: PsgResult | null; index?: number; note?: string; /** Posée dans une autre carte : surface simple au lieu du verre. */ inset?: boolean }) {
+export function MatchCard({ match, result, index, note, inset, tone = "psg" }: { match: Match; result?: PsgResult | null; index?: number; note?: string; /** Posée dans une autre carte : surface simple au lieu du verre. */ inset?: boolean; /** Couleur de la rubrique qui affiche la carte. */ tone?: string }) {
   const surface = inset ? "well" : "glass materialize";
   const status = MATCH_STATUS[match.status];
   const live = isLive(match);
@@ -29,7 +30,7 @@ export function MatchCard({ match, result, index, note, inset }: { match: Match;
   const body = (
     <>
       <div className="flex items-center gap-2 text-[12px] text-fg3">
-        <span className="min-w-0 flex-1 truncate">{match.competition.name}{round ? ` · ${round}` : ""}</span>
+        <span className="min-w-0 flex-1 truncate">{competitionName(match.competition.name)}{round ? ` · ${round}` : ""}</span>
         {result ? (
           <span className="num grid size-[22px] flex-none place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: RESULT_META[result].color }} title={RESULT_META[result].label}>{RESULT_META[result].short}</span>
         ) : null}
@@ -51,10 +52,10 @@ export function MatchCard({ match, result, index, note, inset }: { match: Match;
   );
   const style = index !== undefined ? ({ "--i": index } as React.CSSProperties) : undefined;
   if (!linked) {
-    return <article data-tone="psg" className={`${surface} flex min-w-0 flex-col gap-3 p-4`} style={style} aria-label={label}>{body}</article>;
+    return <article data-tone={tone} className={`${surface} flex min-w-0 flex-col gap-3 p-4`} style={style} aria-label={label}>{body}</article>;
   }
   return (
-    <Link href={`/psg/match/${match.id}`} data-tone="psg" className={`${inset ? "well" : "glass lift materialize"} pressable group flex min-w-0 flex-col gap-3 p-4`} style={style} aria-label={`${label}. Ouvrir le Match Center`}>
+    <Link href={`/psg/match/${match.id}`} data-tone={tone} className={`${inset ? "well" : "glass lift materialize"} pressable group flex min-w-0 flex-col gap-3 p-4`} style={style} aria-label={`${label}. Ouvrir le Match Center`}>
       {body}
     </Link>
   );

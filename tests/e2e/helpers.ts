@@ -42,4 +42,4 @@ export async function findOverlaps(page: Page): Promise<string[]> {
   });
 }
 
-export const PAGES = ["/", "/planning", "/mails", "/meteo", "/transports", "/actus", "/tech", "/psg", "/psg?vue=infirmerie", "/agenda", "/taches", "/ecole", "/videos", "/reglages/integrations/myges", "/jeux", "/innovations", "/innovations/dars", "/innovations/dernier-soleil", "/chabbat", "/projets", "/archives", "/recherche?q=démo", "/favoris", "/reglages", "/admin"];
+export const PAGES = ["/", "/planning", "/mails", "/meteo", "/transports", "/actus", "/tech", "/psg", "/psg?vue=infirmerie", "/agenda", "/taches", "/ecole", "/ecole?vue=notes", "/football", "/football?ligue=premier-league", "/innovations/dars?vue=propositions", "/videos", "/reglages/integrations/myges", "/jeux", "/innovations", "/innovations/dars", "/innovations/dernier-soleil", "/chabbat", "/projets", "/archives", "/recherche?q=démo", "/favoris", "/reglages", "/admin"];

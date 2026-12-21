@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, CalendarRange, CalendarX2, Info, ListChecks } from "lucide-react";
+import { MygesSyncWatcher } from "@/components/sections/agenda/MygesSyncWatcher";
 import { parisInstant, toScheduleEvents } from "@/components/sections/agenda/shared";
 import { ScheduleTimeline } from "@/components/sections/Schedule";
 import { Card, CardHeader, Chip, Empty, PageTitle, Stat } from "@/components/ui/Card";
@@ -8,17 +9,19 @@ import { loadBriefing } from "@/lib/briefings";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import { CATEGORY_META, STATUS_LABEL, eventDuration, sortEvents } from "@/lib/schedule";
-import { habitualSchedule } from "@/lib/habitual";
+import { defaultDaySchedule } from "@/lib/habitual";
+import type { DayType } from "@/lib/planner/daytype";
+import { loadDayTypes } from "@/lib/planner/days";
 import { loadAgenda, type AgendaLoad } from "@/lib/planner/load";
 import type { ScheduleEvent } from "@/lib/schema/briefing";
 import { addDays, formatDuration, formatLongDate, formatTime, weekdayOf } from "@/lib/time";
 
 export const metadata = { title: "Planning" };
 
-type DayView = { date: string; events: ScheduleEvent[]; origin: "agenda" | "edition" | "habitual"; hasEdition: boolean };
+type DayView = { date: string; events: ScheduleEvent[]; origin: "agenda" | "edition" | "habitual"; hasEdition: boolean; day?: DayType };
 
 /** Planning d'un jour de la semaine : celui de son édition si elle existe, sinon le planning habituel (non confirmé). */
-async function loadDay(date: string, editions: string[]): Promise<DayView> {
+async function loadDay(date: string, editions: string[], day: DayType | undefined): Promise<DayView> {
   let hasEdition = false;
   if (editions.includes(date)) {
     try {
@@ -26,13 +29,32 @@ async function loadDay(date: string, editions: string[]): Promise<DayView> {
       if (outcome?.ok && outcome.value.briefing.status !== "draft") {
         hasEdition = true;
         const schedule = outcome.value.briefing.schedule;
-        if (schedule.length) return { date, events: sortEvents(schedule), origin: "edition", hasEdition };
+        if (schedule.length) return { date, events: sortEvents([...schedule, ...(day ? defaultDaySchedule(day) : [])]), origin: "edition", hasEdition, day };
       }
     } catch {
       // Stockage indisponible pour ce jour : on retombe sur le planning habituel, marqué non confirmé.
     }
   }
-  return { date, events: sortEvents(habitualSchedule(date)), origin: "habitual", hasEdition };
+  return { date, events: sortEvents(day ? defaultDaySchedule(day) : []), origin: "habitual", hasEdition, day };
+}
+
+const DAY_STYLE: Record<DayType["kind"], { label: string; color: string }> = {
+  holiday: { label: "Férié", color: "#e8b84a" },
+  leave: { label: "Congé", color: "#2fd08f" },
+  school: { label: "École", color: "#a56bff" },
+  work: { label: "Travail", color: "#4c8dff" },
+  rest: { label: "Repos", color: "#94a3b8" },
+};
+
+/** Type de la journée selon la règle du planning (férié, congé, école, travail, repos). */
+function DayBadge({ day }: { day: DayType }) {
+  const style = DAY_STYLE[day.kind];
+  return (
+    <Chip color={style.color} title={[day.label, ...day.reasons, day.conflict].filter(Boolean).join(" · ")}>
+      {day.kind === "holiday" || day.kind === "leave" ? day.label : style.label}
+      {day.conflict ? " ⚠" : ""}
+    </Chip>
+  );
 }
 
 const weekdayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "UTC" });
@@ -49,19 +71,27 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
   // Agenda (cours MyGES + éléments manuels) quand la base est prête ; sinon briefing, puis planning habituel.
   const agenda: AgendaLoad = await loadAgenda(parisInstant(monday), parisInstant(addDays(monday, 7)));
   const agendaDay = (d: string) => (agenda.databaseReady && !agenda.error ? sortEvents(toScheduleEvents(agenda.entries, d)) : []);
+  // Règle du planning : férié, puis congé, puis école (MyGES ou calendrier d'alternance), puis travail, sinon repos.
+  const dayTypes = await loadDayTypes(monday, addDays(monday, 6));
+  const withDefaults = (d: string, events: ScheduleEvent[]) => {
+    const day = dayTypes.get(d);
+    const hasCourses = agenda.entries.some((e) => e.source === "myges" && e.start && e.start.slice(0, 10) === d && e.status !== "cancelled");
+    return day ? sortEvents([...events, ...defaultDaySchedule(day, hasCourses)]) : events;
+  };
 
   const dayAgenda = agendaDay(date);
   const fromAgenda = dayAgenda.length > 0;
   const fromBriefing = !fromAgenda && Boolean(briefing && briefing.schedule.length);
-  const events = fromAgenda ? dayAgenda : sortEvents(fromBriefing && briefing ? briefing.schedule : habitualSchedule(date));
+  const events = withDefaults(date, fromAgenda ? dayAgenda : fromBriefing && briefing ? briefing.schedule : []);
+  const today = dayTypes.get(date);
   const confirmedSource = fromAgenda || fromBriefing;
 
   const week = await Promise.all(
     weekDates.map((d) => {
-      if (d === date) return Promise.resolve<DayView>({ date: d, events, origin: fromAgenda ? "agenda" : fromBriefing ? "edition" : "habitual", hasEdition: Boolean(briefing) });
+      if (d === date) return Promise.resolve<DayView>({ date: d, events, origin: fromAgenda ? "agenda" : fromBriefing ? "edition" : "habitual", hasEdition: Boolean(briefing), day: today });
       const fromDb = agendaDay(d);
-      if (fromDb.length) return Promise.resolve<DayView>({ date: d, events: fromDb, origin: "agenda", hasEdition: edition.editions.includes(d) });
-      return loadDay(d, edition.editions);
+      if (fromDb.length) return Promise.resolve<DayView>({ date: d, events: withDefaults(d, fromDb), origin: "agenda", hasEdition: edition.editions.includes(d), day: dayTypes.get(d) });
+      return loadDay(d, edition.editions, dayTypes.get(d));
     }),
   );
   const mygesSync = agenda.myges?.lastSyncAt ?? null;
@@ -81,6 +111,17 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
         <Link href="/agenda" className="pressable inline-flex items-center gap-1.5 rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold"><CalendarRange size={14} aria-hidden />Agenda</Link>
         <Link href="/taches" className="pressable inline-flex items-center gap-1.5 rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold"><ListChecks size={14} aria-hidden />Tâches</Link>
       </PageTitle>
+
+      {today ? (
+        <div className="well mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-[13.5px]">
+          <DayBadge day={today} />
+          <span className="text-fg2">{today.reasons.join(" · ")}</span>
+          {today.conflict ? <span className="w-full text-warn">{today.conflict}</span> : null}
+          <Link href="/taches" className="ml-auto text-[12.5px] font-semibold underline underline-offset-2">Poser un congé ou une période d&apos;école</Link>
+        </div>
+      ) : null}
+
+      {agenda.syncPending && agenda.myges ? <MygesSyncWatcher key={agenda.myges.lastSyncAt ?? "jamais"} lastSyncAt={agenda.myges.lastSyncAt} status={agenda.myges.status} lastError={agenda.myges.lastError} /> : null}
 
       {!agenda.databaseReady ? (
         <p className="well mb-3 px-4 py-3 text-[13px] text-fg2">Base de données à configurer : l&apos;agenda (cours MyGES et éléments manuels) n&apos;alimente pas encore ce planning. <Link href="/reglages" className="font-semibold underline underline-offset-2">Réglages</Link></p>
@@ -162,6 +203,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
                 >
                   {href && !selected ? <Link href={href} className="pressable rounded-lg" aria-label={`Ouvrir le planning du ${formatLongDate(day.date)}`}>{head}</Link> : head}
                   {day.date === edition.today ? <span className="text-[11.5px] font-semibold" style={{ color: "var(--tone)" }}>Aujourd&apos;hui</span> : null}
+                  {day.day ? <DayBadge day={day.day} /> : null}
                   {day.events.length ? (
                     <ul className="space-y-1.5">
                       {day.events.map((event) => (

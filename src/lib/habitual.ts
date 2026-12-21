@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import type { DayType } from "./planner/daytype";
 import type { ScheduleEvent } from "./schema/briefing";
 import { weekdayOf } from "./time";
 
@@ -50,4 +51,30 @@ export function habitualSchedule(date: string): ScheduleEvent[] {
       status: "assumed" as const,
       description: s.start ? "Horaire habituel, non vérifié pour ce jour." : "Horaires non communiqués pour ce jour.",
     }));
+}
+
+/**
+ * Journée par défaut selon son type (règle du planning) :
+ * férié ou congé → bandeau de journée libre ; école sans cours MyGES publiés → « École » sans horaire inventé ;
+ * travail → créneaux « work » de DAILY_HABITUAL_SCHEDULE (sinon « Travail » sans horaire) ; repos → rien.
+ * `hasCourses` : la journée a déjà des cours MyGES affichés, inutile d'ajouter un bloc « École ».
+ */
+export function defaultDaySchedule(day: DayType, hasCourses = false): ScheduleEvent[] {
+  const base = { location: undefined, priority: undefined } as const;
+  switch (day.kind) {
+    case "holiday":
+      return [{ ...base, id: `jour-${day.date}`, title: day.label, category: "rest", status: "confirmed", description: "Jour férié : ni travail ni école." }];
+    case "leave":
+      return [{ ...base, id: `jour-${day.date}`, title: day.label, category: "rest", status: "confirmed", description: day.conflict ?? "Congé posé : il passe avant le travail." }];
+    case "school":
+      return hasCourses ? [] : [{ ...base, id: `jour-${day.date}`, title: "École", category: "school", status: "assumed", description: `${day.reasons.join(", ")} ; horaires non publiés sur MyGES.` }];
+    case "work": {
+      const work = habitualSchedule(day.date).filter((e) => e.category === "work");
+      if (work.length) return work;
+      const configured = slots().find((s) => s.category === "work");
+      return [{ ...base, id: `jour-${day.date}`, title: configured?.title ?? "Travail", start: configured?.start, end: configured?.end, category: "work", status: "assumed", description: "Jour travaillé par défaut, non vérifié." }];
+    }
+    default:
+      return [];
+  }
 }

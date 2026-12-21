@@ -58,6 +58,22 @@ export function EntryCard({ entry, progress, showDate }: { entry: AgendaEntry; p
           {entry.notes.map((n, i) => <li key={i} className="flex items-start gap-1.5"><StickyNote size={12} className="mt-[3px] flex-none text-fg3" aria-hidden />{n}</li>)}
         </ul>
       ) : null}
+      {entry.summary ? (
+        <details className="mt-2 rounded-[var(--radius-xs)] bg-fill px-3 py-2 text-[13px]" open={Boolean(showDate)}>
+          <summary className="cursor-pointer font-semibold">Résumé du cours</summary>
+          <p className="mt-1.5 whitespace-pre-line text-fg2">{entry.summary.summary}</p>
+          {entry.summary.keyPoints.length ? (
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-fg2">{entry.summary.keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul>
+          ) : null}
+          {entry.summary.homework.length ? (
+            <p className="mt-1.5"><span className="font-semibold">À faire : </span>{entry.summary.homework.map((h) => `${h.title}${h.due ? ` (pour le ${h.due})` : ""}`).join(" ; ")}</p>
+          ) : null}
+          {entry.summary.questions.length ? <p className="mt-1 text-warn"><span className="font-semibold">À revoir : </span>{entry.summary.questions.join(" ; ")}</p> : null}
+          <p className="mt-1 text-[11.5px] text-fg3">Résumé rédigé le {formatDateTime(entry.summary.writtenAt)} d&apos;après ce que tu as raconté.</p>
+        </details>
+      ) : entry.awaitingSummary ? (
+        <p className="mt-1.5 text-[12px] text-fg3">Pas encore de résumé : raconte ce cours à ChatGPT pour qu&apos;il l&apos;ajoute.</p>
+      ) : null}
       {progress != null ? (
         <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-fill2" role="progressbar" aria-label="Avancement du cours" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
           <div className="h-full rounded-full" style={{ width: `${progress}%`, background: style.color }} />

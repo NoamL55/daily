@@ -38,6 +38,9 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
   const open = emails.filter((e) => e.state !== "resolved" && (!filter || e.state === filter));
   const resolved = emails.filter((e) => e.state === "resolved");
   const showOpen = filter !== "resolved";
+  // Mail ouvert depuis le résumé du briefing (/mails?id=…#mail-…) : mis en évidence, et la section des résolus se déplie s'il y est.
+  const selectedId = typeof params.id === "string" && emails.some((e) => e.id === params.id) ? params.id : null;
+  const selectedResolved = selectedId ? resolved.some((e) => e.id === selectedId) : false;
 
   return (
     <div data-tone="mails">
@@ -93,7 +96,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
             <div className="p-4 md:p-5">
               {open.length ? (
                 <div className="grid items-start gap-2.5 lg:grid-cols-2">
-                  {open.map((email) => <EmailItem key={email.id} email={email} />)}
+                  {open.map((email) => <EmailItem key={email.id} email={email} selected={email.id === selectedId} />)}
                 </div>
               ) : (
                 <Empty icon={<MailCheck size={26} />} title={filter ? "Aucun mail dans cet état" : emails.length ? "Tout est réglé" : "Aucun mail important"}>
@@ -105,13 +108,13 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
         ) : null}
 
         {resolved.length && (!filter || filter === "resolved") ? (
-          <details className="glass materialize group xl:col-span-12" data-tone="mails" open={filter === "resolved"}>
+          <details className="glass materialize group xl:col-span-12" data-tone="mails" open={filter === "resolved" || selectedResolved}>
             <summary className="pressable flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
               <span className="flex items-center gap-2"><MailCheck size={17} style={{ color: "var(--ok)" }} aria-hidden /><span className="title text-[15px]">Résolus</span><span className="num text-[13px] text-fg3">{resolved.length}</span></span>
               <ChevronDown size={18} className="text-fg3 transition-transform group-open:rotate-180" aria-hidden />
             </summary>
             <div className="grid items-start gap-2.5 px-4 pb-4 md:px-5 md:pb-5 lg:grid-cols-2">
-              {resolved.map((email) => <EmailItem key={email.id} email={email} />)}
+              {resolved.map((email) => <EmailItem key={email.id} email={email} selected={email.id === selectedId} />)}
             </div>
           </details>
         ) : null}

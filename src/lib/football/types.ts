@@ -102,6 +102,23 @@ export type SquadPlayer = {
   description?: string;
 };
 
+/** Absent signalé par un fournisseur de blessures (aucun fournisseur gratuit vérifié ne les donne aujourd'hui). */
+export type TeamInjury = { player: string; playerId?: string; reason?: string; status?: "out" | "doubtful"; expectedReturn?: string };
+
+export type TeamInfo = {
+  id: string;
+  name: string;
+  short?: string;
+  badge?: string;
+  stadium?: string;
+  location?: string;
+  founded?: number;
+  /** Compétitions déclarées par le fournisseur, championnat en premier. */
+  leagues: Array<{ id: string; name: string }>;
+  /** Rempli seulement par un fournisseur qui publie les blessures ; absent = information non fournie. */
+  injuries?: TeamInjury[];
+};
+
 /** Métadonnées de fraîcheur jointes à chaque réponse : l'interface affiche toujours d'où et de quand vient la donnée. */
 export type Freshness = { provider: ProviderId; fetchedAt: string; stale: boolean; error?: string };
 
@@ -117,6 +134,11 @@ export interface FootballDataProvider {
   seasonMatches(leagueId: string, season: string): Promise<Match[]>;
   /** Matchs d'une journée de championnat, si le fournisseur sait les donner. */
   roundMatches?(leagueId: string, season: string, round: number): Promise<Match[]>;
+  /** Derniers et prochains matchs d'une compétition (la clé gratuite de TheSportsDB n'en renvoie qu'un). */
+  leagueLast?(leagueId: string): Promise<Match[]>;
+  leagueNext?(leagueId: string): Promise<Match[]>;
+  /** Fiche d'une équipe (null si introuvable). */
+  team?(teamId: string): Promise<TeamInfo | null>;
   match(matchId: string): Promise<MatchDetail | null>;
   standings(leagueId: string, season: string): Promise<Standing | null>;
   squad(teamId: string): Promise<SquadPlayer[]>;

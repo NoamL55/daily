@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, Database, ListChecks } from "lucide-react";
 import { AgendaBoard, Legend, NowPanel } from "@/components/sections/agenda/AgendaBoard";
 import { MygesBanner } from "@/components/sections/agenda/MygesBanner";
+import { MygesSyncWatcher } from "@/components/sections/agenda/MygesSyncWatcher";
 import { AGENDA_VIEWS, DATE_RE, MONTHS, type AgendaViewId, mondayOf, parisInstant } from "@/components/sections/agenda/shared";
 import { Card, CardHeader, Empty, PageTitle } from "@/components/ui/Card";
 import { loadAgenda } from "@/lib/planner/load";
@@ -82,6 +83,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
       ) : (
         <>
           <MygesBanner status={agenda.myges} databaseReady={agenda.databaseReady} />
+          {agenda.syncPending && agenda.myges ? <MygesSyncWatcher key={agenda.myges.lastSyncAt ?? "jamais"} lastSyncAt={agenda.myges.lastSyncAt} status={agenda.myges.status} lastError={agenda.myges.lastError} /> : null}
           {agenda.error ? <p role="alert" className="well mb-3 px-4 py-3 text-[13.5px] text-bad">Agenda indisponible : {agenda.error}</p> : null}
           <NowPanel upcoming={upcoming.entries} />
 

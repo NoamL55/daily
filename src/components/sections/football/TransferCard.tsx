@@ -2,6 +2,7 @@ import { ArrowDownLeft, ArrowUpRight, History } from "lucide-react";
 import { Chip } from "@/components/ui/Card";
 import { ConfirmationBadge, SourceLink, SourceList } from "@/components/ui/Meta";
 import { Photo } from "@/components/ui/Photo";
+import { anchorId } from "@/lib/links";
 import { KIND_LABEL, STAGE_META, stageLabel, type MergedTransfer } from "@/lib/football/transfers";
 import type { Transfer } from "@/lib/schema/briefing";
 import { formatDateTime, formatDay } from "@/lib/time";
@@ -83,7 +84,7 @@ export function TransferCard({ transfer, compact, index, latestEdition }: Props)
   }
 
   return (
-    <article data-tone="psg" className="glass materialize flex min-w-0 flex-col gap-3 p-4" style={style} aria-label={`Mercato : ${transfer.player}`}>
+    <article id={anchorId.transfer(transfer.id)} data-tone="psg" className="glass materialize flex min-w-0 scroll-mt-28 flex-col gap-3 p-4" style={style} aria-label={`Mercato : ${transfer.player}`}>
       <div className="flex items-center gap-3.5">
         <Face transfer={transfer} size={64} />
         <div className="min-w-0 flex-1">

@@ -183,6 +183,15 @@ export const MIGRATIONS: string[] = [
     weighting JSONB NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`,
+  // Décisions du propriétaire sur les propositions d'innovations (gardée ou archivée).
+  `CREATE TABLE IF NOT EXISTS innovation_decisions (
+    project TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK (decision IN ('kept', 'dismissed')),
+    decided_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    edition_date TEXT NOT NULL,
+    PRIMARY KEY (project, item_id)
+  )`,
 ];
 
 async function migrate(d: Db) {

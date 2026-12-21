@@ -1,6 +1,6 @@
 import "server-only";
 import type { Article, Briefing } from "./schema/briefing";
-import { resolveIllustration } from "./services/wikimedia";
+import { autoIllustration, resolveIllustration } from "./services/wikimedia";
 
 /** Sujets par défaut, uniquement quand le sujet de l'illustration est certain (rubrique PSG = le club). */
 const SECTION_DEFAULT: Partial<Record<string, { wikipedia: string }>> = {
@@ -9,9 +9,11 @@ const SECTION_DEFAULT: Partial<Record<string, { wikipedia: string }>> = {
 
 async function withIllustration(article: Article, section: string): Promise<Article> {
   if (article.cover) return article;
-  const spec = article.illustration ?? SECTION_DEFAULT[section];
-  if (!spec) return article;
-  const image = await resolveIllustration(spec, `Illustration : ${article.title}`);
+  const alt = `Illustration : ${article.title}`;
+  // 1. Sujet indiqué par ChatGPT ; 2. sujet déduit du titre (nom exact) ; 3. sujet par défaut de la rubrique.
+  let image = article.illustration ? await resolveIllustration(article.illustration, alt) : null;
+  if (!image) image = await autoIllustration(article.title, alt, article.tags ?? []);
+  if (!image && SECTION_DEFAULT[section]) image = await resolveIllustration(SECTION_DEFAULT[section], alt);
   if (!image) return article;
   return { ...article, cover: { ...image, caption: image.caption ?? "Illustration du sujet, pas une photographie de l'événement." } };
 }

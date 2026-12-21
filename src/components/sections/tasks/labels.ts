@@ -10,6 +10,8 @@ export const KIND_LABEL: Record<EditableKind, string> = {
   "study-session": "Session de travail",
   event: "Événement",
   holiday: "Vacances",
+  leave: "Congé",
+  "school-period": "Période d'école (alternance)",
 };
 
 /** Catégorie proposée quand on choisit un type (modifiable ensuite). */
@@ -21,6 +23,8 @@ export const KIND_DEFAULT_CATEGORY: Record<EditableKind, PlannerItem["category"]
   "study-session": "school",
   event: "leisure",
   holiday: "holiday",
+  leave: "holiday",
+  "school-period": "school",
 };
 
 export const CATEGORY_LABEL: Record<PlannerItem["category"], string> = {

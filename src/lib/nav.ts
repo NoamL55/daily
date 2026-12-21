@@ -12,6 +12,7 @@ export const NAV = [
   { href: "/actus", label: "Actualités", icon: "news", group: "read" },
   { href: "/tech", label: "Tech & IA", icon: "tech", group: "read" },
   { href: "/psg", label: "PSG", icon: "psg", group: "read" },
+  { href: "/football", label: "Football", icon: "football", group: "read" },
   { href: "/videos", label: "Vidéos", icon: "videos", group: "read" },
   { href: "/jeux", label: "Jeux vidéo", icon: "gaming", group: "read" },
   { href: "/innovations", label: "Innovations", icon: "innovation", group: "read" },

@@ -3,6 +3,7 @@ import { Chip, Empty } from "@/components/ui/Card";
 import { Countdown } from "@/components/ui/Live";
 import { ConfirmationBadge, FreshnessChip, SourceLink } from "@/components/ui/Meta";
 import { Photo } from "@/components/ui/Photo";
+import { anchorId } from "@/lib/links";
 import type { ImageRef, Injury, Match, Player, Standing } from "@/lib/schema/briefing";
 import { TZ, formatTime } from "@/lib/time";
 
@@ -498,7 +499,7 @@ export function InjuryCard({ injury, compact }: { injury: Injury; compact?: bool
   }
 
   return (
-    <article data-tone="psg" className="glass materialize flex flex-col gap-3 overflow-hidden p-4" style={{ "--tone": status.color } as React.CSSProperties}>
+    <article id={anchorId.injury(injury.id)} data-tone="psg" className="glass materialize flex scroll-mt-28 flex-col gap-3 overflow-hidden p-4" style={{ "--tone": status.color } as React.CSSProperties}>
       <div aria-hidden className="absolute inset-y-0 left-0 w-[4px]" style={{ background: status.color }} />
       <div className="flex items-center gap-3.5">
         <Avatar photo={injury.photo} name={injury.player} size={68} />

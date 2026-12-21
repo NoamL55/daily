@@ -1,6 +1,7 @@
 import { Boxes, ExternalLink, Lightbulb, ShieldAlert, Star, Wrench } from "lucide-react";
 import { Chip } from "@/components/ui/Card";
 import { SourceLink } from "@/components/ui/Meta";
+import { anchorId } from "@/lib/links";
 import type { Briefing } from "@/lib/schema/briefing";
 
 type Technology = Briefing["technology"];
@@ -28,7 +29,7 @@ const compactFmt = new Intl.NumberFormat("fr-FR", { notation: "compact", maximum
 export function SecurityAlertCard({ alert, className = "" }: { alert: SecurityAlert; className?: string }) {
   const sev = SEVERITY[alert.severity];
   return (
-    <article data-tone="security" className={`glass materialize flex flex-col gap-4 p-5 ${className}`}>
+    <article id={anchorId.alert(alert.id)} data-tone="security" className={`glass materialize flex scroll-mt-28 flex-col gap-4 p-5 ${className}`}>
       <header className="flex items-start gap-3">
         <span className="grid size-10 flex-none place-items-center rounded-full" style={{ background: `color-mix(in srgb, ${sev.color} 18%, transparent)`, color: sev.color }} aria-hidden>
           <ShieldAlert size={20} />
@@ -141,7 +142,7 @@ export function ModelComparison({ table, className = "" }: { table: ModelTable; 
 /** Dépôt à suivre : ce que c'est, et surtout pourquoi il mérite l'attention. */
 export function RepoCard({ repo, className = "" }: { repo: TechRepo; className?: string }) {
   return (
-    <article data-tone="tech" className={`glass lift materialize group relative flex flex-col gap-3 p-5 ${className}`}>
+    <article id={anchorId.repo(repo.id)} data-tone="tech" className={`glass lift materialize group relative flex scroll-mt-28 flex-col gap-3 p-5 ${className}`}>
       <header className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 break-words font-mono text-[15px] font-semibold leading-snug">
           <a href={repo.url} target="_blank" rel="noopener noreferrer" className="after:absolute after:inset-0">{repo.name}</a>

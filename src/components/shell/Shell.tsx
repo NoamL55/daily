@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { AppearanceSheet } from "@/components/glass/AppearanceSheet";
 import { Logo, LogoMark } from "@/components/glass/Logo";
+import { DeepLinkFocus } from "@/components/ui/DeepLinkFocus";
 import { NAV, withEdition } from "@/lib/nav";
 import { NAV_ICONS } from "./icons";
 
@@ -67,10 +68,13 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
 
   const refresh = () => startRefresh(() => router.refresh());
 
-  const search = (
-    <form action="/recherche" role="search" className="glass-clear glass-liquid flex h-11 min-w-0 flex-1 items-center gap-2.5 px-4 md:max-w-md">
+  // Recherche toujours visible en haut (ordinateur et iPhone) ; sur la page Recherche, le champ reprend la requête en cours.
+  const currentQuery = pathname === "/recherche" ? (params.get("q") ?? "") : "";
+  const search = (mobile: boolean) => (
+    <form action="/recherche" role="search" className={`glass-clear glass-liquid flex min-w-0 flex-1 items-center gap-2.5 px-4 ${mobile ? "h-10" : "h-11 md:max-w-md"}`}>
       <Search size={17} className="flex-none text-fg3" aria-hidden />
-      <input name="q" type="search" placeholder="Rechercher dans tous les briefings" aria-label="Rechercher dans tous les briefings" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-fg3" />
+      {/* 16 px minimum sur iPhone : en dessous, Safari zoome la page au focus. */}
+      <input key={currentQuery} name="q" type="search" enterKeyHint="search" defaultValue={currentQuery} placeholder={mobile ? "Rechercher" : "Rechercher dans tous les briefings"} aria-label="Rechercher dans tous les briefings" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-fg3 md:text-[15px]" />
     </form>
   );
 
@@ -114,7 +118,7 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
             <span className="text-fg3" aria-hidden>|</span>
             <span className="font-semibold"><Clock /></span>
           </div>
-          <div className="hidden min-w-0 flex-1 md:flex">{search}</div>
+          <div className="hidden min-w-0 flex-1 md:flex">{search(false)}</div>
           <div className="min-w-0 flex-1 md:hidden">
             <div className="truncate text-[13px] capitalize text-fg2">{status.todayLabel}</div>
             <div className="flex items-center gap-1.5 truncate text-[12.5px] text-fg3"><span className="dot !size-[7px]" style={{ color: stateCopy.color }} />{status.updatedLabel ? `Actualisé ${status.updatedLabel}` : stateCopy.text}</div>
@@ -126,6 +130,7 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
             <Palette size={18} aria-hidden />
           </button>
         </div>
+        <div className="mt-2 flex md:hidden">{search(true)}</div>
         {edition ? (
           <div className="glass-clear mt-2 flex items-center gap-1.5 py-1.5 pl-1.5 pr-1.5 text-[13.5px]">
             {olderEdition ? (
@@ -195,7 +200,6 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
                 <h2 className="display text-[22px]">Rubriques</h2>
                 <button type="button" onClick={() => setMoreOpen(false)} aria-label="Fermer" className="pressable grid size-9 place-items-center rounded-full bg-fill2"><X size={18} /></button>
               </div>
-              <div className="mb-3">{search}</div>
               <div className="grid grid-cols-3 gap-2">
                 {NAV.map((item) => {
                   const Icon = NAV_ICONS[item.icon];
@@ -214,6 +218,7 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
       </AnimatePresence>
 
       <AppearanceSheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} />
+      <DeepLinkFocus />
     </div>
   );
 }

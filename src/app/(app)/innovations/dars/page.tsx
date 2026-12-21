@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cpu, HardDrive, Library, Table2 } from "lucide-react";
 import { InnovationComparison, InnovationErrors, InnovationSectionHeading, InnovationStatGrid, sortByPriority } from "@/components/sections/InnovationComparison";
 import { InnovationLibrary } from "@/components/sections/InnovationLibrary";
+import { InnovationProposalsSection } from "@/components/sections/InnovationProposalsSection";
 import { InnovationTabs } from "@/components/sections/InnovationTabs";
 import { Card, PageTitle } from "@/components/ui/Card";
 import { HARDWARE_META, PROJECT_META, innovationStats } from "@/lib/innovation-meta";
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "DARS — Innovations" };
 const COMPARED = 12;
 
 export default async function DarsInnovationsPage({ searchParams }: { searchParams: PageSearch }) {
-  const [{ briefing, archiveDate }, base] = await Promise.all([pageEdition(searchParams), loadInnovations("dars")]);
+  const [{ briefing, archiveDate, params }, base] = await Promise.all([pageEdition(searchParams), loadInnovations("dars")]);
   const today = todayParis();
   const items = base.file.items;
   const stats = innovationStats(items, today);
@@ -31,6 +32,8 @@ export default async function DarsInnovationsPage({ searchParams }: { searchPara
       <InnovationErrors label={PROJECT_META.dars.short} errors={base.errors} />
 
       <div className="space-y-8 md:space-y-10">
+        <InnovationProposalsSection project="dars" items={items} view={params.vue} />
+
         <Card tone="dars" tinted label="Contraintes prises en compte" className="p-4 md:p-5">
           <div className="grid gap-3 md:grid-cols-2">
             <div className="well flex gap-3 px-4 py-3.5">

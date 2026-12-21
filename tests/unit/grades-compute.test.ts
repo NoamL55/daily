@@ -112,7 +112,7 @@ describe("agrégats, ECTS et carnet", () => {
   it("carnet : trimestres, blocs, à classer, masquées et moyenne générale", () => {
     const blocks: GradeBlock[] = [{ id: "B1", name: "Systèmes", trimester: 1, position: 0, ectsTarget: 10 }, { id: "B2", name: "Vide T2", trimester: 2, position: 1, ectsTarget: null }];
     const subjects = [
-      subject("asm", { name: "T1 - assembleur", blockId: "B1", coef: 2, ects: 4 }),
+      subject("asm", { name: "T1 - matière fictive", blockId: "B1", coef: 2, ects: 4 }),
       subject("linux", { name: "T2 - linux", trimester: 2, coef: 1, ects: 3 }),
       subject("wifi", { name: "E2 - wifi", trimester: null, coef: 1 }),
       subject("cache", { name: "Masquée", coef: 5, hidden: true }),
@@ -167,7 +167,7 @@ describe("simulateur : note nécessaire au partiel", () => {
 
 describe("trimestre, libellés et validation", () => {
   it("trimestre déduit du préfixe ou du champ MyGES ; E… à classer", () => {
-    expect(deduceTrimester("T1 - architecture et programmation assembleur")).toBe(1);
+    expect(deduceTrimester("T1 - matière fictive A")).toBe(1);
     expect(deduceTrimester("T2 - projet annuel")).toBe(2);
     expect(deduceTrimester("E2 - sécurité wifi", "Trimestre 2")).toBeNull();
     expect(deduceTrimester("Anglais", "2ème trimestre")).toBe(2);

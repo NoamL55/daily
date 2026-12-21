@@ -2335,5 +2335,55 @@
       "id": "demo-lds-techno-b",
       "isNew": false
     }
+  ],
+  "football": {
+    "teamInjuries": [
+      {
+        "team": "FC Démo",
+        "competition": "Ligue 1",
+        "checkedAt": "2026-12-21T07:30:00+01:00",
+        "injuries": [
+          {
+            "id": "demo-fc-demo-blessure",
+            "player": "Joueur Exemple E",
+            "position": "Attaquant",
+            "kind": "injury",
+            "injury": "[DÉMO] Gêne musculaire",
+            "lastUpdate": "[DÉMO] Incertain pour le prochain match.",
+            "status": "doubtful",
+            "confirmation": "press",
+            "source": {
+              "name": "Source de démonstration",
+              "url": "https://example.com/infirmerie",
+              "kind": "press"
+            },
+            "history": []
+          }
+        ]
+      }
+    ]
+  },
+  "courseSummaries": [
+    {
+      "id": "demo-resume-cours-1",
+      "course": "[DÉMO] Cours d'exemple",
+      "date": "2026-12-21",
+      "start": "09:30",
+      "summary": "[DÉMO] Résumé fictif de ce qui a été vu pendant le cours, dicté par le propriétaire.",
+      "keyPoints": [
+        "[DÉMO] Notion fictive A",
+        "[DÉMO] Notion fictive B"
+      ],
+      "homework": [
+        {
+          "title": "[DÉMO] Exercice d'exemple",
+          "due": "2027-01-04"
+        }
+      ],
+      "questions": [
+        "[DÉMO] Point à revoir"
+      ],
+      "writtenAt": "2026-12-21T17:45:00+01:00"
+    }
   ]
 }

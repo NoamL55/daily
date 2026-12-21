@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CalendarDays, Clock, MapPin, Trophy, UserRound } from "lucide-react";
+import { competitionName } from "@/lib/football/leagues";
 import type { Match } from "@/lib/football/types";
 import { Countdown } from "@/components/ui/Live";
 import { Crest } from "./Crest";
@@ -78,7 +79,7 @@ export function Scoreboard({ match, href, compact }: { match: Match; href?: stri
         ) : (
           <Trophy size={14} aria-hidden className="text-fg3" />
         )}
-        <span className="font-semibold">{match.competition.name}</span>
+        <span className="font-semibold">{competitionName(match.competition.name)}</span>
         {round ? <span className="text-fg3">· {round}</span> : null}
       </div>
 

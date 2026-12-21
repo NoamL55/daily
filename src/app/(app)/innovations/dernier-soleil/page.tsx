@@ -5,6 +5,7 @@ import { ChartEngine } from "@/components/charts/ChartEngine";
 import { ArticleCard, ArticleRow } from "@/components/sections/Articles";
 import { InnovationComparison, InnovationErrors, InnovationSectionHeading, InnovationStatGrid, sortByPriority } from "@/components/sections/InnovationComparison";
 import { InnovationLibrary } from "@/components/sections/InnovationLibrary";
+import { InnovationProposalsSection } from "@/components/sections/InnovationProposalsSection";
 import { InnovationTabs } from "@/components/sections/InnovationTabs";
 import { Card, Empty, PageTitle } from "@/components/ui/Card";
 import { FreshnessChip } from "@/components/ui/Meta";
@@ -20,7 +21,7 @@ const COMPARED = 12;
 const LEAD = 3;
 
 export default async function LastSunPage({ searchParams }: { searchParams: PageSearch }) {
-  const [{ briefing, archiveDate }, base] = await Promise.all([pageEdition(searchParams), loadInnovations("le-dernier-soleil")]);
+  const [{ briefing, archiveDate, params }, base] = await Promise.all([pageEdition(searchParams), loadInnovations("le-dernier-soleil")]);
   const today = todayParis();
   const items = base.file.items;
   const stats = innovationStats(items, today);
@@ -42,6 +43,8 @@ export default async function LastSunPage({ searchParams }: { searchParams: Page
       <InnovationErrors label={PROJECT_META["le-dernier-soleil"].short} errors={base.errors} />
 
       <div className="space-y-8 md:space-y-10">
+        <InnovationProposalsSection project="le-dernier-soleil" items={items} view={params.vue} />
+
         <section aria-labelledby="veille">
           <InnovationSectionHeading id="veille" icon={<Newspaper size={17} />} title={briefing ? `Veille du ${formatLongDate(briefing.date)}` : "Veille du jour"} count={articles.length || undefined} />
           {articles.length ? (

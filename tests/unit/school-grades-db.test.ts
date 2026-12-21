@@ -32,7 +32,7 @@ const json = (result: unknown) => new Response(JSON.stringify({ response_code: 2
 
 describe("import des notes MyGES dans le carnet", () => {
   it("crée les matières (trimestre déduit, coef « N.C. » laissé vide) et les notes avec clé stable", async () => {
-    const s = await importMygesGrades([g("T1 - architecture et programmation assembleur", [12, 14], 9, { coef: 3, ects: 4 }), g("E2 - sécurité wifi", []), g("T2 - linux administration", [], null, { coef: null })]);
+    const s = await importMygesGrades([g("T1 - matière fictive A", [12, 14], 9, { coef: 3, ects: 4 }), g("E2 - sécurité wifi", []), g("T2 - linux administration", [], null, { coef: null })]);
     expect(s).toMatchObject({ createdSubjects: 3, added: 3 });
     const st = await loadGradeState();
     const asm = st.subjects.find((x) => x.name.startsWith("T1"))!;
