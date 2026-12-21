@@ -62,6 +62,7 @@ export async function db(): Promise<Db> {
 
 /** Schéma idempotent, appliqué au premier accès. */
 export const MIGRATIONS: string[] = [
+  `CREATE TABLE IF NOT EXISTS provider_cache (key TEXT PRIMARY KEY, value JSONB NOT NULL, fetched_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS planner_items (
     id TEXT PRIMARY KEY,
     kind TEXT NOT NULL,

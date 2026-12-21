@@ -78,3 +78,10 @@ export function defaultDaySchedule(day: DayType, hasCourses = false): ScheduleEv
       return [];
   }
 }
+
+/** Ajoute la journée par défaut sans doublon : rien si un créneau du même type (ou du même titre) existe déjà. */
+export function mergeDayDefaults(events: ScheduleEvent[], defaults: ScheduleEvent[]): ScheduleEvent[] {
+  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const extra = defaults.filter((d) => !events.some((e) => e.status !== "cancelled" && (norm(e.title) === norm(d.title) || ((d.category === "work" || d.category === "school") && e.category === d.category))));
+  return [...events, ...extra];
+}

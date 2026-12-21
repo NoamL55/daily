@@ -9,7 +9,7 @@ import { loadBriefing } from "@/lib/briefings";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import { CATEGORY_META, STATUS_LABEL, eventDuration, sortEvents } from "@/lib/schedule";
-import { defaultDaySchedule } from "@/lib/habitual";
+import { defaultDaySchedule, mergeDayDefaults } from "@/lib/habitual";
 import type { DayType } from "@/lib/planner/daytype";
 import { loadDayTypes } from "@/lib/planner/days";
 import { loadAgenda, type AgendaLoad } from "@/lib/planner/load";
@@ -29,7 +29,7 @@ async function loadDay(date: string, editions: string[], day: DayType | undefine
       if (outcome?.ok && outcome.value.briefing.status !== "draft") {
         hasEdition = true;
         const schedule = outcome.value.briefing.schedule;
-        if (schedule.length) return { date, events: sortEvents([...schedule, ...(day ? defaultDaySchedule(day) : [])]), origin: "edition", hasEdition, day };
+        if (schedule.length) return { date, events: sortEvents(mergeDayDefaults(schedule, day ? defaultDaySchedule(day) : [])), origin: "edition", hasEdition, day };
       }
     } catch {
       // Stockage indisponible pour ce jour : on retombe sur le planning habituel, marqué non confirmé.
@@ -76,7 +76,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
   const withDefaults = (d: string, events: ScheduleEvent[]) => {
     const day = dayTypes.get(d);
     const hasCourses = agenda.entries.some((e) => e.source === "myges" && e.start && e.start.slice(0, 10) === d && e.status !== "cancelled");
-    return day ? sortEvents([...events, ...defaultDaySchedule(day, hasCourses)]) : events;
+    return day ? sortEvents(mergeDayDefaults(events, defaultDaySchedule(day, hasCourses))) : events;
   };
 
   const dayAgenda = agendaDay(date);

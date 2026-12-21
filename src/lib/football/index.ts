@@ -1,5 +1,5 @@
 import "server-only";
-import { cached, peekCache, providerHealth, type Cached } from "./cache";
+import { cached, peekCache, providerHealth, warmPersistentCache, type Cached } from "./cache";
 import { THESPORTSDB_FREE, theSportsDb } from "./thesportsdb";
 import { briefingToMatch, FREE_SEASON_LIMIT, mergeSeason, providerSeason, psgSideOf, seasonOfDate, type SeasonMatch } from "./season";
 import type { FootballDataProvider, Match, MatchDetail, SquadPlayer, Standing } from "./types";
@@ -161,6 +161,7 @@ export type PsgSeason = {
  * fournisseur, puis par les matchs publiés dans le briefing. Aucun match n'est ajouté par déduction.
  */
 export async function psgSeasonMatches(season: string, briefingMatches: BriefingMatch[] = []): Promise<PsgSeason> {
+  await warmPersistentCache();
   const current = season === currentSeason();
   const free = provider().id === "thesportsdb" && THESPORTSDB_FREE();
   const [lists, overview] = await Promise.all([Promise.all(COMPETITIONS.map(async (c) => ({ c, r: await seasonMatches(c.id, season) }))), current ? psgOverview() : Promise.resolve(null)]);

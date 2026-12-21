@@ -40,3 +40,14 @@ describe("type de journée", () => {
     expect(school.conflict).toMatch(/école/);
   });
 });
+
+import { mergeDayDefaults } from "@/lib/habitual";
+describe("journée par défaut sans doublon", () => {
+  const work = { id: "w", title: "Entreprise", category: "work" as const, status: "assumed" as const, start: "09:30", end: "17:30" };
+  it("pas de second créneau de travail si le briefing en a déjà un", () => {
+    expect(mergeDayDefaults([{ ...work, id: "briefing" }], [work])).toHaveLength(1);
+  });
+  it("ajouté quand la journée n'a qu'un rendez-vous", () => {
+    expect(mergeDayDefaults([{ id: "r", title: "Rendez-vous", category: "appointment", status: "confirmed" }], [work])).toHaveLength(2);
+  });
+});

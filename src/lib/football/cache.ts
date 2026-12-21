@@ -1,4 +1,5 @@
 import "server-only";
+import { databaseConfigured, db } from "../db/client";
 
 /**
  * Cache partagé des appels aux fournisseurs (par instance serverless) :
@@ -72,7 +73,45 @@ export type Cached<T> = { value: T; fetchedAt: string; stale: boolean; error?: s
  * Renvoie la valeur en cache si elle a moins de `ttlMs`, sinon la recalcule.
  * Si le recalcul échoue et qu'une ancienne valeur existe, elle est servie marquée périmée.
  */
+/*
+ * Persistance : sur Vercel, la mémoire d'une instance disparaît souvent. Les données durables
+ * (journées, saisons, classements, équipes) sont donc aussi gardées dans la base, et rechargées
+ * en mémoire au premier appel de chaque instance. Les données en direct ne sont pas persistées.
+ */
+const PERSIST = /^(round|season|table|team|squad|player):/;
+let warming: Promise<void> | null = null;
+let warmedAt = 0;
+
+export async function warmPersistentCache(): Promise<void> {
+  if (!databaseConfigured()) return;
+  if (warming && Date.now() - warmedAt < 5 * 60_000) return warming;
+  warmedAt = Date.now();
+  warming = (async () => {
+    try {
+      const d = await db();
+      const rows = await d.query(`SELECT key, value, fetched_at FROM provider_cache WHERE fetched_at > now() - interval '400 days'`);
+      for (const r of rows) {
+        const key = String(r.key);
+        const at = Date.parse(new Date(r.fetched_at as string).toISOString());
+        const current = store.get(key);
+        if (!current || current.at < at) store.set(key, { value: typeof r.value === "string" ? JSON.parse(r.value) : r.value, at, ttl: 0 });
+      }
+    } catch {
+      // Base indisponible : on continue avec le cache mémoire.
+    }
+  })();
+  return warming;
+}
+
+function persist(key: string, value: unknown) {
+  if (!PERSIST.test(key) || !databaseConfigured()) return;
+  void db()
+    .then((d) => d.query(`INSERT INTO provider_cache (key, value, fetched_at) VALUES ($1, $2, now()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, fetched_at = now()`, [key, JSON.stringify(value)]))
+    .catch(() => {});
+}
+
 export async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<Cached<T>> {
+  await warmPersistentCache();
   const now = Date.now();
   const hit = store.get(key);
   if (hit && now - hit.at < ttlMs) return { value: hit.value as T, fetchedAt: new Date(hit.at).toISOString(), stale: false };
@@ -86,6 +125,7 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
     const value = await running;
     if (store.size >= MAX_ENTRIES) store.delete(store.keys().next().value as string);
     store.set(key, { value, at: Date.now(), ttl: ttlMs });
+    persist(key, value);
     return { value, fetchedAt: new Date().toISOString(), stale: false };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erreur du fournisseur";
@@ -102,5 +142,7 @@ export function peekCache<T>(key: string): { value: T; at: number } | null {
 
 export function clearFootballCache() {
   store.clear();
+  warming = null;
+  warmedAt = 0;
   limiters.clear();
 }

@@ -21,7 +21,7 @@ import { PRIORITY_META, PROJECT_META, STATUS_META } from "@/lib/innovation-meta"
 import { loadInnovations } from "@/lib/innovations";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
-import { defaultDaySchedule } from "@/lib/habitual";
+import { defaultDaySchedule, mergeDayDefaults } from "@/lib/habitual";
 import { loadDayTypes } from "@/lib/planner/days";
 import { loadAgenda } from "@/lib/planner/load";
 import { getLiveShabbat } from "@/lib/services/hebcal";
@@ -71,7 +71,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
   const todayType = (await loadDayTypes(date, date)).get(date);
   const hasCoursesToday = agendaEvents.some((e) => e.category === "school" && e.status !== "cancelled");
   const dayDefaults = todayType ? defaultDaySchedule(todayType, hasCoursesToday) : [];
-  const schedule = [...(usesHabit ? [] : briefing.schedule), ...dayDefaults];
+  const schedule = mergeDayDefaults(usesHabit ? [] : briefing.schedule, dayDefaults);
   const emails = briefing ? sortEmails(briefing.importantEmails) : [];
   const openEmails = emails.filter((e) => e.state !== "resolved");
   const transport = briefing?.transport ?? null;
@@ -98,7 +98,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
     psgLast: providerLast,
     psgLastResult: providerResult,
     schedule: fromAgenda
-      ? { events: [...agendaEvents, ...dayDefaults], source: "agenda", date: edition.today, isToday: true }
+      ? { events: mergeDayDefaults(agendaEvents, dayDefaults), source: "agenda", date: edition.today, isToday: true }
       : schedule.length
         ? { events: schedule, source: usesHabit ? "habituel" : "briefing", date, isToday: !archiveDate && date === edition.today }
         : null,
@@ -161,7 +161,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
         <CardHeader icon={<CalendarDays size={17} />} title="Planning" href={link("/planning")} meta={fromAgenda ? <Chip color="var(--ok)">{agendaSync ? `MyGES, synchronisé à ${formatTime(agendaSync)}` : "Agenda"}</Chip> : usesHabit ? <span className="text-warn">Habituel, non confirmé</span> : <FreshnessChip checkedAt={briefing?.freshness.schedule} />} />
         <div className="px-5 pt-4">
           {fromAgenda ? (
-            <ScheduleTimeline events={[...agendaEvents, ...dayDefaults]} date={edition.today} isToday compact />
+            <ScheduleTimeline events={mergeDayDefaults(agendaEvents, dayDefaults)} date={edition.today} isToday compact />
           ) : schedule.length ? (
             <ScheduleTimeline events={schedule} date={date} isToday={!archiveDate && date === edition.today} compact />
           ) : (

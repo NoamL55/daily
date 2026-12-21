@@ -1,5 +1,5 @@
 import "server-only";
-import { cached, peekCache, type Cached } from "./cache";
+import { cached, peekCache, warmPersistentCache, type Cached } from "./cache";
 import { currentSeason, provider, providerInfo, standings, ttlFor } from "./index";
 import { KNOCKOUT_ROUNDS, LEAGUES, compareStandings, computeStandings, currentRoundOf, leagueById, roundNumber, roundsToLoad, teamMatchesByCompetition, withDescriptions, type CompetitionGroup, type ComputedStanding, type LeagueDef, type StandingCheck } from "./leagues";
 import type { Match, Standing, TeamInfo } from "./types";
@@ -111,6 +111,7 @@ export type LeagueData = {
  * complet, sinon recalculé à partir des journées toutes lues), résultats et calendrier.
  */
 export async function leagueData(def: LeagueDef, budget = PAGE_ROUND_BUDGET, season = currentSeason()): Promise<LeagueData> {
+  await warmPersistentCache();
   const p = provider();
   const info = providerInfo();
   const table = def.kind === "league" ? await standings(def.id, season) : null;
@@ -176,6 +177,7 @@ export type TeamData = {
 export const TEAM_ROUND_BUDGET = 3;
 
 export async function teamData(id: string): Promise<TeamData | null> {
+  await warmPersistentCache();
   if (!/^\d{1,12}$/.test(id)) return null;
   const p = provider();
   const info = providerInfo();
