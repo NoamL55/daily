@@ -207,10 +207,14 @@ Vérifie l'état réel de la ligne de métro du trajet habituel (RATP, Île-de-F
         "category": "Politique",
         "importance": "lead",
         "confirmation": "press",
+        "reliability": "confirmed",
         "summary": "Résumé en deux ou trois phrases, factuel.",
         "illustration": {
           "wikipedia": "fr:Assemblée nationale"
         },
+        "entities": [
+          { "name": "Assemblée nationale", "type": "organization", "wikipedia": "fr:Assemblée nationale" }
+        ],
         "blocks": [
           {
             "type": "text",
@@ -236,6 +240,13 @@ Vérifie l'état réel de la ligne de métro du trajet habituel (RATP, Île-de-F
 }
 ```
 Blocs possibles dans `blocks` : `text`, `image`, `gallery`, `chart`, `table`, `quote`, `stat`, `video` (officielle), `alert`, `timeline`, `list`. Voir `docs/BRIEFING-SCHEMA.md` du dépôt de code.
+
+Champs facultatifs utiles (forme exacte : `docs/CHATGPT-BRIEFING-EXAMPLE.json`, règles : `docs/CHATGPT-BRIEFING-GUIDE.md`, § 24) :
+- `reliability` : `official`, `confirmed`, `reliable-journalist`, `analysis`, `rumor`, `unconfirmed`, cohérent avec `confirmation` ;
+- `entities` : personnes, équipes, entreprises, produits, lieux cités (avec `wikipedia` quand l'article exact existe) ;
+- `body` et `sections` (`{ "title", "text", "blocks" }`) pour un article détaillé ;
+- `links` (pages officielles) et `actions` (suggestions concrètes : `{ "label", "href", "kind" }`) ;
+- graphiques : `period`, `verifiedAt`, et séries en points `{ "x", "y" }` ; vidéos : `platform`, `channel`, `official`, `duration`.
 
 ---
 
@@ -518,7 +529,8 @@ Pour chaque rubrique que tu as **réellement** vérifiée ce matin, l'heure de v
 
 1. Assemble toutes les rubriques dans **un seul** fichier JSON (pars de `modele/briefing-du-jour.json`).
 2. Enregistre-le sous `data/briefings/AAAA-MM-JJ.json` (la date du jour) dans `NoamL55/daily-data`, branche `main`. Message de commit : `briefing(AAAA-MM-JJ): publication`.
-3. Vérifie : la GitHub Action « Valider les briefings » doit être verte. Si elle signale des **avertissements de qualité** (article important sans image, ligne de métro non vérifiée…), corrige et republie.
-4. Dans la journée, pour une nouvelle importante (but, blessure, perturbation) : ne republie pas tout, crée une actualisation partielle dans `data/updates/AAAA-MM-JJ/` (voir `docs/CHATGPT-INTEGRATION.md`).
+3. Avant le commit, si tu as un jeton : `POST /api/v1/validate` doit répondre `valid: true` (règles du validateur : `docs/CHATGPT-BRIEFING-GUIDE.md`, § 25). Parcours `docs/CHATGPT-BRIEFING-CHECKLIST.md`.
+4. Vérifie : la GitHub Action « Valider les briefings » doit être verte. Lis ses **avertissements** (rubrique sans `freshness`, article important sans image, image sans licence, ligne de métro non vérifiée…) et corrige par une actualisation.
+5. Dans la journée, pour une nouvelle importante (but, blessure, perturbation) : ne republie pas tout, crée une actualisation partielle dans `data/updates/AAAA-MM-JJ/` (voir `docs/CHATGPT-BRIEFING-GUIDE.md`, § 4). Une republication complète qui **omet** une rubrique déjà publiée est refusée.
 
 Fin de la feuille.

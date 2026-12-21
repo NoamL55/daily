@@ -2,6 +2,24 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.5.0 — 2026-12-22
+
+Schéma des briefings : ajouts facultatifs et rétrocompatibles (galerie, sujets, entités, liens, actions, fiabilité, graphiques en points, tableaux, vidéos détaillées).
+
+- Moteur d'images centralisé (`src/lib/media/`) : sujets exacts puis thèmes, licence libre vérifiée, appels Wikimedia groupés, anti-répétition sur l'édition et 30 jours, choix stable par édition, cache persistant, galerie plein écran.
+- État commun des données (Vérifié, Synchronisé, Partiel, Non vérifié, Indisponible, En erreur, Ancien) : une absence d'information n'est jamais « rien à signaler ».
+- Corrections de l'audit : dernier résultat PSG rapproché entre fournisseur et briefing, mails « non vérifiés » au lieu de « aucun mail », actualités MyGES décodées et anciennes repliées, rappels signalés comme non notifiés.
+- Page de diagnostic des intégrations (Réglages → Intégrations) avec journal des appels.
+- Source unique du planning (accueil, planning, agenda), rythme de la semaine configurable, périodes de travail et vacances scolaires.
+- Tâches : saisie naturelle en français, Kanban au doigt et au clavier, « Ajouter un devoir » depuis un cours.
+- Transports : ligne 8 dans les deux sens, prochains passages en temps réel (PRIM, clé gratuite), heure de départ conseillée de la maison.
+- Navigation en groupes repliables, barre inférieure mobile, ajout rapide de tâche, hors connexion pour les pages déjà consultées.
+- Guide unique pour ChatGPT, checklist, exemple validé, validateur avant publication, refus d'une republication qui effacerait une rubrique.
+
+## 0.4.0 — 2026-12-21
+
+- Accueil en résumé cliquable, recherche toujours visible, propositions DARS, football multi-championnats, règle du planning, résumés de cours, feuille du jour.
+
 ## 0.3.0 — 2026-12-21
 
 - Code public (`NoamL55/daily`), données privées (`NoamL55/daily-data`) ; réglages personnels déplacés dans des variables d'environnement serveur.

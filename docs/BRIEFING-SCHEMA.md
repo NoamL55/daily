@@ -6,7 +6,7 @@ Deux formats sont décrits ici : le **briefing quotidien** (un fichier par jour,
 
 - `docs/briefing.schema.json`, `docs/briefing-update.schema.json`, `docs/innovations.schema.json` : JSON Schema générés depuis le code par `npm run schema:build`. Ne pas les éditer à la main.
 - `examples/briefing.example.json` : exemple complet de briefing. `examples/innovations.dars.example.json` et `examples/innovations.le-dernier-soleil.example.json` : exemples de bases d'innovations. Toutes leurs données sont des **données de démonstration fictives**.
-- Guide de publication : `docs/CHATGPT-INTEGRATION.md`.
+- Guide de publication (référence unique) : `docs/CHATGPT-BRIEFING-GUIDE.md` ; exemple complet vérifié : `docs/CHATGPT-BRIEFING-EXAMPLE.json` ; JSON Schema pour ChatGPT : `docs/CHATGPT-BRIEFING-SCHEMA.json` (copie générée de `docs/briefing.schema.json`).
 
 ## Conventions
 
@@ -54,6 +54,7 @@ Les champs inconnus sont **supprimés sans erreur** à la validation (sauf à la
 | `motivation` | objet | F | `text` **O** chaîne ≤ 1000 ; `tip` F chaîne ≤ 600 |
 | `anecdote` | objet | F | `id` **O** ; `title` **O** ≤ 200 ; `text` **O** ≤ 2000 ; `year` F ≤ 20 ; `source` **O** ([source](#source)) |
 | `joke` | objet | F | `id` **O** ; `text` **O** ≤ 600 |
+| `actions` | tableau ≤ 12 d'[actions](#action) | F | Suggestions d'actions du jour, jamais exécutées automatiquement |
 | `freshness` | objet | D = `{}` | Clés permises : `schedule`, `importantEmails`, `weather`, `transport`, `news`, `technology`, `github`, `psg`, `shabbat`, `motivation`, `gaming`, `gameDevelopment`, `darsInnovations`, `lastSunInnovations`. Valeurs : `date-heure` de la dernière vérification réelle |
 | `sources` | tableau de [sources](#source) | D = `[]` | Sources générales du briefing |
 
@@ -65,11 +66,21 @@ Les champs inconnus sont **supprimés sans erreur** à la validation (sauf à la
 - **Cohérence de date** (au chargement, `src/lib/briefings.ts`) : `date` doit correspondre au nom du fichier.
 - Au plus 40 erreurs sont renvoyées par validation, sous la forme `chemin.du.champ : message`.
 
+### Validateur éditorial (`src/lib/quality.ts`)
+
+Au-delà du schéma, `checkBriefing` signale en **erreur** les incohérences (date ≠ nom de fichier, vérification datée dans le futur, heure de fin avant le début, match terminé sans score ou pas encore joué, allumage après la havdala, identifiants en double dans les autres listes, `headlineArticleId` inconnu, titre ou résumé vide, image d'une page web ou d'un hôte refusé, licence d'attribution sans crédit, image Wikimedia sans licence, source sans nom ou adresse mal formée, anecdote ou blague déjà publiée) et en **avertissement** ce qui est incomplet ou suspect (rubrique sans `freshness`, doublons de titres ou d'images, image sans licence ni crédit, source sans URL, fiabilité incompatible avec la confirmation, graphique sans données…). Liste complète : `docs/CHATGPT-BRIEFING-GUIDE.md`, § 25. Utilisé par `POST /api/v1/validate`, `npm run validate:data` et l'administration.
+
+**Republication protégée** (`publishBriefing`) : une republication complète qui omet une rubrique ou une sous-liste contenant du contenu dans l'édition publiée est refusée ; pour vider une rubrique, l'envoyer vide.
+
 ## Briques communes
 
 ### Confirmation
 
 Valeurs : `official` (communiqué officiel), `press` (journaliste ou média fiable), `rumor` (rumeur), `unconfirmed` (non confirmé).
+
+### Fiabilité
+
+Valeurs de `reliability` (article, source) : `official` (communiqué officiel), `confirmed` (plusieurs sources indépendantes), `reliable-journalist` (journaliste ou média fiable), `analysis` (analyse ou opinion signée), `rumor` (rumeur), `unconfirmed` (non confirmé). Facultatif ; doit rester cohérent avec `confirmation` / `kind`.
 
 ### Source
 
@@ -78,6 +89,7 @@ Valeurs : `official` (communiqué officiel), `press` (journaliste ou média fiab
 | `name` | chaîne 1–200 | **O** | |
 | `url` | `url https` | F | |
 | `kind` | [confirmation](#confirmation) | F | |
+| `reliability` | [fiabilité](#fiabilité) | F | |
 | `publishedAt` | `date-heure` | F | |
 | `checkedAt` | `date-heure` | F | |
 
@@ -102,13 +114,15 @@ Valeurs : `official` (communiqué officiel), `press` (journaliste ou média fiab
 | `type` | énumération | **O** | Voir tableau ci-dessous |
 | `title` | chaîne 1–200 | **O** | |
 | `description` | chaîne ≤ 600 | F | |
+| `period` | chaîne ≤ 80 | F | Période couverte (« saison 2026-2027 ») |
 | `unit` | chaîne ≤ 30 | F | Unité affichée (`%`, `°C`, `M€`, `buts`…) |
 | `xKey` | chaîne ≤ 60 | F | Clé des catégories dans `data` ; défaut `label` |
-| `series` | tableau ≤ 12 | F | Éléments : `key` **O** 1–60, `label` **O** 1–120, `color` F ≤ 30. Défaut : une série de clé `value` |
-| `data` | tableau ≤ 500 | **O** | Lignes : objets à valeurs `scalaire` |
+| `series` | tableau ≤ 12 | F | Éléments : `key` **O** 1–60, `label` **O** 1–120, `color` F ≤ 30, `points` F (≤ 500 `{ "x": chaîne ou nombre, "y": nombre ou null }`). Défaut : une série de clé `value` |
+| `data` | tableau ≤ 500 | D = `[]` | Lignes : objets à valeurs `scalaire`. **Recalculé à partir des points** dès qu'une série en porte |
 | `max` | nombre | F | Maximum des jauges (`progress`) |
 | `source` | [source](#source) | **O** | |
 | `asOf` | chaîne ≤ 40 | **O** | Date de référence des données |
+| `verifiedAt` | `date-heure` | F | Dernière vérification réelle des données |
 
 Types de graphique et lecture des données (`src/components/charts/ChartEngine.tsx`) :
 
@@ -127,7 +141,7 @@ Types de graphique et lecture des données (`src/components/charts/ChartEngine.t
 | `stat-cards` | Cartes de chiffres | `xKey` + première série ; clé `note` facultative par ligne |
 | `timeline` | Chronologie | `xKey` (date) + première série (événement) ; clé `note` facultative |
 
-Un graphique dont `data` est vide affiche « Aucune donnée fournie pour ce graphique ». Un exemple JSON par type figure dans `docs/CHATGPT-INTEGRATION.md`, section 6.
+Un graphique dont `data` est vide affiche « Aucune donnée fournie pour ce graphique ». Un exemple JSON par type figure dans `docs/CHATGPT-BRIEFING-GUIDE.md`, § 6 ; séries en points : § 24.5.
 
 ### Bloc éditorial (`blocks[]`)
 
@@ -139,10 +153,10 @@ Chaque bloc porte un champ `type` qui détermine les autres champs.
 | `image` | `image` **O** ([image](#image)) |
 | `gallery` | `images` **O** : 1 à 24 [images](#image) |
 | `chart` | `chart` **O** ([graphique](#graphique-chart)) |
-| `table` | `columns` **O** : 1 à 12 chaînes ≤ 120 ; `rows` **O** : ≤ 200 lignes, chacune un tableau de ≤ 12 `scalaire` ; `caption` F ≤ 300 ; `source` F |
+| `table` | `columns` **O** : 1 à 12 chaînes ≤ 120 ; `rows` **O** : ≤ 200 lignes, chacune un tableau de ≤ 12 `scalaire` ; `id` F ; `title` F ≤ 200 ; `caption` F ≤ 300 ; `source` F ; `asOf` F ≤ 40 ; `verifiedAt` F |
 | `quote` | `text` **O** 1–2000 ; `author` **O** ≤ 200 ; `role` F ≤ 200 ; `source` F |
-| `stat` | `label` **O** ≤ 200 ; `value` **O** chaîne ≤ 60 ; `unit` F ≤ 30 ; `delta` F ≤ 60 ; `source` F |
-| `video` | `url` **O** `url https` ; `title` **O** ≤ 300 ; `provider` F ≤ 60. Seules les adresses YouTube sont intégrées (lecteur `youtube-nocookie.com`) |
+| `stat` | `label` **O** ≤ 200 ; `value` **O** chaîne ≤ 60 ; `unit` F ≤ 30 ; `delta` F ≤ 60 ; `period` F ≤ 80 ; `source` F ; `verifiedAt` F |
+| `video` | `url` **O** `url https` ; `title` **O** ≤ 300 ; `provider` F ≤ 60 ; `platform` F (`youtube`, `dailymotion`, `vimeo`, `twitch`, `official-site`, `other`) ; `channel` F ≤ 120 ; `official` F booléen ; `duration` F (`3:12`, `1:02:45` ou `PT3M12S`) ; `publishedAt` F. Seules les adresses YouTube sont intégrées (lecteur `youtube-nocookie.com`) |
 | `alert` | `level` **O** : `info` \| `warning` \| `critical` ; `title` **O** ≤ 200 ; `text` F ≤ 2000 |
 | `timeline` | `events` **O** : 1 à 60 éléments (`date` **O** ≤ 40, `title` **O** ≤ 300, `text` F ≤ 2000) ; `title` F ≤ 200 |
 | `list` | `items` **O** : 1 à 60 chaînes ≤ 1000 ; `ordered` F booléen |
@@ -160,17 +174,35 @@ Utilisé par `news.world`, `news.france`, `news.paris`, `technology.articles`, `
 | `importance` | `lead` \| `major` \| `standard` \| `brief` | D = `standard` | |
 | `urgent` | booléen | F | |
 | `confirmation` | [confirmation](#confirmation) | F | |
+| `reliability` | [fiabilité](#fiabilité) | F | Cohérent avec `confirmation` |
 | `summary` | chaîne 1–1500 | **O** | |
 | `cover` | [image](#image) | F | |
+| `gallery` | tableau ≤ 24 d'[images](#image) | F | Galerie de l'article (voir `docs/CHATGPT-IMAGE-GUIDE.md`) |
+| `subjects` | tableau ≤ 8 de chaînes ≤ 120 | F | Sujets exacts à illustrer (voir `docs/CHATGPT-IMAGE-GUIDE.md`) |
 | `blocks` | tableau ≤ 80 de [blocs](#bloc-éditorial-blocks) | D = `[]` | |
+| `body` | chaîne ≤ 20000 | F | Article détaillé en texte continu, affiché avant les blocs |
+| `sections` | tableau ≤ 20 | F | Parties : `title` **O** 1–200, `text` F ≤ 20000, `blocks` F ≤ 40 [blocs](#bloc-éditorial-blocks), `id` F. Affichées après les blocs (`articleContentBlocks`) |
 | `context` | chaîne ≤ 20000 | F | |
 | `consequences` | chaîne ≤ 20000 | F | |
-| `keyFigures` | tableau ≤ 12 | F | Éléments : `label` **O** ≤ 200, `value` **O** ≤ 60 |
+| `keyFigures` | tableau ≤ 12 | F | Éléments : `label` **O** ≤ 200, `value` **O** ≤ 60, `unit` F ≤ 30, `source` F |
+| `entities` | tableau ≤ 20 | F | `name` **O** 1–200 ; `type` **O** : `person`, `team`, `company`, `organization`, `product`, `place`, `event`, `work`, `other` ; `role` F ≤ 120 ; `wikipedia` F (`fr:Titre`) ; `commons` F (`File:…`) ; `wikidata` F (`Q123`) |
+| `links` | tableau ≤ 12 | F | `label` **O** 1–120 ; `url` **O** `url https` ; `kind` F : `official`, `source`, `document`, `video`, `ticket`, `live`, `other` |
+| `actions` | tableau ≤ 6 d'[actions](#action) | F | |
 | `tags` | tableau ≤ 12 de chaînes ≤ 40 | F | |
 | `related` | tableau ≤ 8 d'`id` | F | Articles associés |
 | `sources` | tableau de [sources](#source) | **O** | Au moins 1 |
 | `publishedAt` | `date-heure` | F | |
 | `checkedAt` | `date-heure` | F | |
+
+### Action
+
+| Champ | Type | | Règles |
+| --- | --- | --- | --- |
+| `id` | `id` | F | |
+| `label` | chaîne 1–160 | **O** | Action concrète (« Déposer le rendu avant 18 h ») |
+| `href` | chaîne ≤ 600 | F | `https://…` ou chemin interne commençant par `/` ; toute autre forme est refusée |
+| `kind` | énumération | D = `other` | `read`, `watch`, `open`, `task`, `reminder`, `calendar`, `check`, `other` |
+| `due` | chaîne ≤ 60 | F | Échéance telle qu'elle est connue |
 
 ## Rubriques
 
@@ -546,7 +578,7 @@ Libellés affichés par le site et dans le Markdown (`src/lib/innovation-meta.ts
 
 Si un seul élément est invalide, ou si le contenu envoyé ressemble à un secret, rien n'est écrit. Sinon le fichier est revalidé en entier puis écrit en un commit, avec `updatedAt` à l'heure de l'écriture.
 
-Quand le fichier est modifié directement dans GitHub, aucune de ces règles n'est appliquée automatiquement : seuls les contrôles de `validateInnovationFile` s'appliquent. La conservation de l'`id`, de `discoveredAt` et la ligne d'historique sont alors à la charge de l'auteur (procédure : `docs/CHATGPT-INTEGRATION.md`, section 18.4).
+Quand le fichier est modifié directement dans GitHub, aucune de ces règles n'est appliquée automatiquement : seuls les contrôles de `validateInnovationFile` s'appliquent. La conservation de l'`id`, de `discoveredAt` et la ligne d'historique sont alors à la charge de l'auteur (procédure : `docs/CHATGPT-BRIEFING-GUIDE.md`, § 18.4).
 
 ### Version
 

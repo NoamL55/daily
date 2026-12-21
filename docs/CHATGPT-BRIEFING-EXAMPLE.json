@@ -1,0 +1,333 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2027-01-08",
+  "timezone": "Europe/Paris",
+  "generatedAt": "2027-01-08T08:41:00+01:00",
+  "updatedAt": "2027-01-08T08:41:00+01:00",
+  "status": "published",
+  "demo": true,
+  "greeting": "[DÉMO] Vendredi chargé : un cours, une échéance et le Chabbat ce soir.",
+  "headlineArticleId": "2027-01-08-demo-sujet-principal",
+  "schedule": [
+    { "id": "demo-cours-2027-01-08-matin", "start": "09:00", "end": "12:00", "title": "[DÉMO] Intitulé exact du cours (MyGES)", "location": "Salle indiquée par MyGES", "category": "school", "priority": "normal", "status": "confirmed" },
+    { "id": "demo-cours-2027-01-08-apres-midi", "start": "13:30", "end": "16:30", "title": "[DÉMO] Intitulé exact du cours (MyGES)", "category": "school", "description": "Annulé d'après MyGES (champ changes).", "status": "cancelled" },
+    { "id": "demo-echeance-2027-01-08-rendu", "title": "[DÉMO] Rendu du projet (échéance MyGES)", "category": "school", "priority": "high", "description": "Échéance du jour, lue dans projects.", "status": "confirmed" }
+  ],
+  "importantEmails": [
+    {
+      "id": "demo-mail-2027-01-08-convocation",
+      "from": "Service des examens de l'école (démo)",
+      "subject": "[DÉMO] Convocation aux examens",
+      "date": "2027-01-07T17:12:00+01:00",
+      "summary": "Le service des examens envoie la convocation et rappelle les consignes du jour d'examen.",
+      "priority": "high",
+      "action": "Vérifier la date et la salle dans le message d'origine.",
+      "deadline": "avant le 15 janvier",
+      "state": "action"
+    }
+  ],
+  "weather": {
+    "summary": "[DÉMO] Journée froide et sèche d'après la prévision consultée.",
+    "advice": "Manteau chaud et gants le matin.",
+    "checkedAt": "2027-01-08T08:05:00+01:00",
+    "sources": [{ "name": "Météo-France - prévisions Paris", "url": "https://meteofrance.com/", "kind": "official", "reliability": "official", "checkedAt": "2027-01-08T08:05:00+01:00" }]
+  },
+  "transport": {
+    "line": "8",
+    "status": "normal",
+    "summary": "[DÉMO] Trafic normal sur l'ensemble de la ligne au moment de la vérification.",
+    "checkedAt": "2027-01-08T08:10:00+01:00",
+    "disruptions": [],
+    "sources": [{ "name": "RATP - Info trafic ligne 8", "url": "https://www.ratp.fr/infos-trafic", "kind": "official", "reliability": "official", "checkedAt": "2027-01-08T08:10:00+01:00" }]
+  },
+  "news": {
+    "world": [
+      {
+        "id": "2027-01-08-demo-sujet-principal",
+        "title": "[DÉMO] Titre factuel du sujet principal",
+        "importance": "lead",
+        "confirmation": "official",
+        "reliability": "official",
+        "summary": "[DÉMO] Deux ou trois phrases factuelles, tirées des sources consultées : ce qui s'est passé, où, quand et qui l'annonce.",
+        "cover": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/1280px-The_Earth_seen_from_Apollo_17.jpg",
+          "alt": "La Terre vue de l'espace, disque entièrement éclairé, avec l'Afrique et l'Antarctique visibles",
+          "caption": "Image d'illustration sans lien avec le contenu fictif de cet exemple.",
+          "credit": "NASA / équipage d'Apollo 17",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg",
+          "license": "Domaine public",
+          "kind": "illustration"
+        },
+        "entities": [
+          { "name": "Organisation des Nations unies", "type": "organization", "role": "institution qui annonce", "wikipedia": "fr:Organisation des Nations unies" },
+          { "name": "New York", "type": "place", "wikipedia": "fr:New York" }
+        ],
+        "body": "[DÉMO] Article détaillé en texte continu : ce qui s'est passé, d'après les sources.\n\nDeuxième paragraphe : ce qui reste incertain, attribué à sa source.",
+        "sections": [
+          { "title": "Ce qui a été annoncé", "text": "[DÉMO] Le contenu de l'annonce, sans extrapolation." },
+          {
+            "title": "Les chiffres clés",
+            "blocks": [
+              {
+                "type": "table",
+                "id": "demo-tableau-chiffres",
+                "title": "[DÉMO] Répartition annoncée",
+                "columns": ["Poste", "Montant (M€)"],
+                "rows": [["Poste A", 120], ["Poste B", 45]],
+                "source": { "name": "Communiqué officiel (démo)", "url": "https://www.example.org/communique", "kind": "official" },
+                "asOf": "2027-01-08",
+                "verifiedAt": "2027-01-08T08:14:00+01:00"
+              }
+            ]
+          }
+        ],
+        "blocks": [
+          { "type": "quote", "text": "Citation exacte, recopiée de la source (démo).", "author": "Nom de la personne citée", "role": "Fonction" },
+          { "type": "video", "url": "https://www.youtube.com/watch?v=AAAAAAAAAAA", "title": "[DÉMO] Déclaration officielle", "platform": "youtube", "channel": "Chaîne officielle de l'institution", "official": true, "duration": "3:12" }
+        ],
+        "context": "[DÉMO] Contexte utile pour comprendre le sujet.",
+        "consequences": "[DÉMO] Conséquences annoncées ou attendues, attribuées à leur source.",
+        "keyFigures": [{ "label": "Montant total annoncé", "value": "165", "unit": "M€", "source": { "name": "Communiqué officiel (démo)", "url": "https://www.example.org/communique", "kind": "official" } }],
+        "links": [{ "label": "Texte intégral du communiqué", "url": "https://www.example.org/communique", "kind": "official" }],
+        "actions": [{ "label": "Lire le communiqué complet", "href": "https://www.example.org/communique", "kind": "read" }],
+        "sources": [
+          { "name": "Communiqué officiel de l'institution (démo)", "url": "https://www.example.org/communique", "kind": "official", "reliability": "official", "publishedAt": "2027-01-08T06:30:00+01:00" },
+          { "name": "Agence de presse (démo)", "url": "https://www.example.org/depeche", "kind": "press", "reliability": "reliable-journalist", "publishedAt": "2027-01-08T07:02:00+01:00" }
+        ],
+        "checkedAt": "2027-01-08T08:15:00+01:00"
+      }
+    ],
+    "france": [
+      {
+        "id": "2027-01-08-demo-france-sujet",
+        "title": "[DÉMO] Titre factuel France",
+        "importance": "major",
+        "confirmation": "press",
+        "reliability": "confirmed",
+        "summary": "[DÉMO] Résumé factuel de l'information, recoupée par deux médias nationaux indépendants.",
+        "illustration": { "wikipedia": "fr:Assemblée nationale (France)" },
+        "entities": [{ "name": "Assemblée nationale", "type": "organization", "wikipedia": "fr:Assemblée nationale (France)" }],
+        "blocks": [{ "type": "text", "text": "[DÉMO] Paragraphe factuel." }],
+        "sources": [{ "name": "Média national (démo)", "url": "https://www.example.org/article-france", "kind": "press", "reliability": "reliable-journalist" }],
+        "checkedAt": "2027-01-08T08:16:00+01:00"
+      }
+    ],
+    "paris": [
+      {
+        "id": "2027-01-08-demo-paris-sujet",
+        "title": "[DÉMO] Titre factuel Paris",
+        "importance": "standard",
+        "confirmation": "official",
+        "summary": "[DÉMO] Résumé factuel d'une annonce de la Ville de Paris, avec la date d'effet.",
+        "sources": [{ "name": "Ville de Paris (démo)", "url": "https://www.example.org/paris-annonce", "kind": "official" }],
+        "checkedAt": "2027-01-08T08:17:00+01:00"
+      }
+    ]
+  },
+  "technology": {
+    "articles": [
+      {
+        "id": "2027-01-08-demo-nouveau-modele-ia",
+        "title": "[DÉMO] Un éditeur publie un nouveau modèle de langage",
+        "category": "Nouveaux modèles IA",
+        "importance": "major",
+        "confirmation": "official",
+        "summary": "[DÉMO] Ce que l'éditeur annonce, et ce qui reste à vérifier indépendamment.",
+        "subjects": ["Grand modèle de langage"],
+        "illustration": { "wikipedia": "fr:Grand modèle de langage" },
+        "blocks": [
+          { "type": "text", "text": "[DÉMO] Annonce, disponibilité, prix publiés." },
+          {
+            "type": "chart",
+            "chart": {
+              "id": "demo-prix-par-modele",
+              "type": "line",
+              "title": "[DÉMO] Prix public par million de jetons en sortie",
+              "period": "juillet 2026 à janvier 2027",
+              "unit": "$",
+              "series": [
+                { "key": "modeleA", "label": "Modèle A", "points": [{ "x": "2026-07", "y": 15 }, { "x": "2026-10", "y": 12 }, { "x": "2027-01", "y": 10 }] },
+                { "key": "modeleB", "label": "Modèle B", "points": [{ "x": "2026-07", "y": 5 }, { "x": "2026-10", "y": 5 }, { "x": "2027-01", "y": 4 }] }
+              ],
+              "source": { "name": "Pages de tarifs officielles (démo)", "url": "https://www.example.org/tarifs", "kind": "official" },
+              "asOf": "2027-01-08",
+              "verifiedAt": "2027-01-08T08:19:00+01:00"
+            }
+          }
+        ],
+        "sources": [{ "name": "Blog officiel de l'éditeur (démo)", "url": "https://www.example.org/annonce-modele", "kind": "official" }],
+        "checkedAt": "2027-01-08T08:20:00+01:00"
+      }
+    ],
+    "modelComparisons": [
+      {
+        "id": "demo-comparatif-prix-modeles-2027-01",
+        "title": "[DÉMO] Prix publics par million de jetons",
+        "columns": ["Modèle", "Entrée ($)", "Sortie ($)"],
+        "rows": [["Modèle A", 1, 10], ["Modèle B", 0.5, 4]],
+        "source": { "name": "Pages de tarifs officielles (démo)", "url": "https://www.example.org/tarifs", "kind": "official" },
+        "asOf": "2027-01-08"
+      }
+    ],
+    "charts": [],
+    "securityAlerts": [
+      {
+        "id": "demo-cve-2027-00000",
+        "title": "[DÉMO] Faille critique dans un logiciel serveur courant",
+        "cve": "CVE-2027-00000",
+        "cvss": 9.8,
+        "severity": "critical",
+        "summary": "[DÉMO] Exécution de code à distance sans authentification, d'après l'avis de l'éditeur.",
+        "affected": "Versions indiquées dans l'avis",
+        "fix": "Mettre à jour vers la version corrigée indiquée dans l'avis.",
+        "source": { "name": "Avis de sécurité de l'éditeur (démo)", "url": "https://www.example.org/avis-securite", "kind": "official" }
+      }
+    ],
+    "repositories": []
+  },
+  "psg": {
+    "news": [
+      {
+        "id": "2027-01-08-demo-psg-conference",
+        "title": "[DÉMO] Ce que l'entraîneur a dit en conférence de presse",
+        "importance": "standard",
+        "confirmation": "official",
+        "summary": "[DÉMO] Points principaux de la conférence d'avant-match, avec les citations exactes.",
+        "subjects": ["Parc des Princes"],
+        "blocks": [{ "type": "quote", "text": "Citation exacte (démo).", "author": "Nom de l'entraîneur", "role": "Entraîneur du PSG" }],
+        "sources": [{ "name": "PSG.fr (démo)", "url": "https://www.example.org/psg-conference", "kind": "official" }],
+        "checkedAt": "2027-01-08T08:25:00+01:00"
+      }
+    ],
+    "matches": [],
+    "standings": [],
+    "statistics": [],
+    "players": [],
+    "injuries": [
+      {
+        "id": "demo-blessure-joueur-2027-01",
+        "player": "Joueur Exemple",
+        "position": "Défenseur",
+        "kind": "injury",
+        "injury": "Nature de la blessure annoncée par le club (démo)",
+        "since": "2027-01-05",
+        "lastUpdate": "[DÉMO] Le club annonce une reprise de la course en solitaire.",
+        "status": "recovering",
+        "confirmation": "official",
+        "source": { "name": "Point médical du club (démo)", "url": "https://www.example.org/point-medical", "kind": "official", "publishedAt": "2027-01-07T13:00:00+01:00" },
+        "history": [
+          { "date": "2027-01-05", "status": "out", "note": "Blessure annoncée par le club.", "confirmation": "official" },
+          { "date": "2027-01-07", "status": "recovering", "note": "Reprise de la course en solitaire.", "confirmation": "official" }
+        ]
+      }
+    ],
+    "press": [
+      { "id": "demo-conf-2027-01-08", "title": "[DÉMO] Conférence de presse d'avant-match", "speaker": "Entraîneur du PSG", "date": "2027-01-08", "url": "https://www.example.org/psg-conference", "kind": "conference" }
+    ],
+    "transfers": [
+      {
+        "id": "demo-mercato-joueur-in",
+        "player": "Joueur Exemple B",
+        "direction": "in",
+        "club": "Club Exemple",
+        "position": "Milieu",
+        "age": 22,
+        "kind": "transfer",
+        "fee": "montant tel que rapporté",
+        "stage": "talks",
+        "confirmation": "press",
+        "summary": "[DÉMO] Discussions rapportées par deux médias spécialisés ; aucune confirmation des clubs.",
+        "updatedAt": "2027-01-08T08:28:00+01:00",
+        "sources": [
+          { "name": "Média sportif national (démo)", "url": "https://www.example.org/mercato-1", "kind": "press", "reliability": "reliable-journalist", "publishedAt": "2027-01-07T21:00:00+01:00" },
+          { "name": "Journaliste spécialisé mercato (démo)", "url": "https://www.example.org/mercato-2", "kind": "press", "reliability": "reliable-journalist" }
+        ],
+        "history": [
+          { "date": "2027-01-04", "stage": "rumor", "note": "Première mention, source unique." },
+          { "date": "2027-01-08", "stage": "talks", "note": "Discussions rapportées par deux médias." }
+        ]
+      }
+    ]
+  },
+  "football": { "teamInjuries": [] },
+  "courseSummaries": [],
+  "gaming": {
+    "articles": [
+      {
+        "id": "2027-01-08-demo-jeu-mise-a-jour",
+        "title": "[DÉMO] « Jeu Exemple » reçoit une mise à jour majeure",
+        "kind": "update",
+        "importance": "standard",
+        "confirmation": "official",
+        "summary": "[DÉMO] Contenu de la mise à jour d'après les notes de version officielles du studio.",
+        "game": { "title": "Jeu Exemple", "platforms": ["PC"], "studio": "Studio Exemple", "engine": "Unreal Engine 5", "engineConfirmation": "official" },
+        "sources": [{ "name": "Notes de mise à jour officielles (démo)", "url": "https://www.example.org/notes", "kind": "official" }],
+        "checkedAt": "2027-01-08T08:30:00+01:00"
+      }
+    ],
+    "releases": [
+      { "id": "demo-sortie-jeu-exemple-2", "title": "Jeu Exemple 2", "date": "printemps 2027", "confirmed": false, "platforms": ["PC", "PlayStation 5"], "source": { "name": "Média spécialisé (démo)", "url": "https://www.example.org/sortie", "kind": "press" } }
+    ],
+    "charts": []
+  },
+  "gameDevelopment": {
+    "articles": [
+      {
+        "id": "2027-01-08-demo-technique-rendu",
+        "title": "[DÉMO] Une technique de rendu présentée par un studio",
+        "category": "Rendu",
+        "importance": "standard",
+        "confirmation": "official",
+        "summary": "[DÉMO] Ce que fait la technique et ce qu'elle change concrètement pour une petite équipe.",
+        "blocks": [{ "type": "list", "items": ["Point clé tiré de la source", "Limite signalée par les auteurs"] }],
+        "sources": [{ "name": "Présentation technique du studio (démo)", "url": "https://www.example.org/presentation", "kind": "official" }],
+        "checkedAt": "2027-01-08T08:32:00+01:00"
+      }
+    ],
+    "charts": []
+  },
+  "darsInnovations": [],
+  "lastSunInnovations": [
+    { "id": "demo-lds-techno-a", "note": "[DÉMO] Fiche actualisée : nouvelle version annoncée.", "isNew": false }
+  ],
+  "shabbat": {
+    "parasha": "Nom de la paracha (Hebcal, démo)",
+    "summary": "[DÉMO] Résumé en deux ou trois phrases, d'après une source de référence.",
+    "date": "2027-01-09",
+    "candleLighting": "2027-01-08T16:49:00+01:00",
+    "havdalah": "2027-01-09T18:02:00+01:00",
+    "convention": "Hebcal, Paris : allumage 18 minutes avant le coucher du soleil ; sortie à la tombée de la nuit.",
+    "sources": [{ "name": "Hebcal - Chabbat à Paris", "url": "https://www.hebcal.com/shabbat?geonameid=2988507", "kind": "official", "checkedAt": "2027-01-08T08:35:00+01:00" }]
+  },
+  "motivation": {
+    "text": "[DÉMO] Phrase de motivation courte, en lien avec la journée.",
+    "tip": "[DÉMO] Un conseil concret et applicable aujourd'hui."
+  },
+  "anecdote": {
+    "id": "demo-anecdote-sujet-precis",
+    "title": "[DÉMO] Titre de l'anecdote",
+    "text": "[DÉMO] Anecdote informatique vérifiable, en trois ou quatre phrases, avec sa date et sa source.",
+    "year": "1947",
+    "source": { "name": "Source de référence consultée (démo)", "url": "https://www.example.org/anecdote", "kind": "press" }
+  },
+  "joke": { "id": "demo-blague-sujet", "text": "[DÉMO] Blague informatique originale, courte, jamais publiée." },
+  "actions": [
+    { "id": "demo-action-rendu", "label": "Déposer le rendu du projet avant ce soir", "href": "/planning", "kind": "task", "due": "aujourd'hui" }
+  ],
+  "freshness": {
+    "schedule": "2027-01-08T08:02:00+01:00",
+    "importantEmails": "2027-01-08T08:03:00+01:00",
+    "weather": "2027-01-08T08:05:00+01:00",
+    "transport": "2027-01-08T08:10:00+01:00",
+    "news": "2027-01-08T08:17:00+01:00",
+    "technology": "2027-01-08T08:20:00+01:00",
+    "psg": "2027-01-08T08:28:00+01:00",
+    "gaming": "2027-01-08T08:30:00+01:00",
+    "gameDevelopment": "2027-01-08T08:32:00+01:00",
+    "darsInnovations": "2027-01-08T08:33:00+01:00",
+    "lastSunInnovations": "2027-01-08T08:33:00+01:00",
+    "shabbat": "2027-01-08T08:35:00+01:00",
+    "motivation": "2027-01-08T08:36:00+01:00"
+  },
+  "sources": []
+}
