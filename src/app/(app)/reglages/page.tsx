@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { SettingsClient, type SettingsInfo } from "@/components/sections/SettingsClient";
+import { HomeLayoutEditor } from "@/components/sections/HomeLayoutEditor";
+import { loadHomeLayout } from "@/lib/home-layout-store";
 import { TripSettingsForm } from "@/components/sections/trips/TripSettingsForm";
 import { UserRound } from "lucide-react";
 import { Card, CardHeader, PageTitle } from "@/components/ui/Card";
@@ -40,12 +42,13 @@ export default async function ReglagesPage() {
     info.storeError = error instanceof StoreError ? error.message : "Stockage des briefings indisponible";
   }
 
-  const [trips, prim, profile] = await Promise.all([loadTripSettings(), primEnv(), readProfile().catch(() => ({ status: "error" as const, content: null, validatedOn: undefined }))]);
+  const [trips, prim, home, profile] = await Promise.all([loadTripSettings(), primEnv(), loadHomeLayout(), readProfile().catch(() => ({ status: "error" as const, content: null, validatedOn: undefined }))]);
 
   return (
     <div>
       <PageTitle title="Réglages" subtitle="Apparence, installation, publication et session." />
       <SettingsClient info={info} />
+      <HomeLayoutEditor initial={home} writable={databaseConfigured()} />
       <TripSettingsForm initial={trips} writable={databaseConfigured()} primKey={Boolean(prim.DAILY_PRIM_API_KEY?.trim())} primLocked={Boolean(process.env.DAILY_PRIM_API_KEY?.trim())} />
       <Card tone="transport" className="mt-3 pb-5" label="Profil">
         <CardHeader icon={<UserRound size={17} />} title="Profil éditorial" />

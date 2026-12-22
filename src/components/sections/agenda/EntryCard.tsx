@@ -72,7 +72,7 @@ export function EntryCard({ entry, progress, showDate, homework }: { entry: Agen
       ) : null}
       {entry.summary ? (
         <details className="mt-2 rounded-[var(--radius-xs)] bg-fill px-3 py-2 text-[13px]" open={Boolean(showDate)}>
-          <summary className="cursor-pointer font-semibold">Résumé du cours</summary>
+          <summary className="cursor-pointer font-semibold">{entry.summary.title || "Résumé du cours"}</summary>
           <p className="mt-1.5 whitespace-pre-line text-fg2">{entry.summary.summary}</p>
           {entry.summary.keyPoints.length ? (
             <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-fg2">{entry.summary.keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul>
@@ -84,7 +84,7 @@ export function EntryCard({ entry, progress, showDate, homework }: { entry: Agen
           <p className="mt-1 text-[11.5px] text-fg3">Résumé rédigé le {formatDateTime(entry.summary.writtenAt)} d&apos;après ce que tu as raconté.</p>
         </details>
       ) : entry.awaitingSummary ? (
-        <p className="mt-1.5 text-[12px] text-fg3">Pas encore de résumé : raconte ce cours à ChatGPT pour qu&apos;il l&apos;ajoute.</p>
+        <p className="mt-1.5 text-[12px] text-fg3">Pas encore de résumé. <Link href={`/ecole?vue=resumes&cours=${encodeURIComponent(entry.id)}`} className="relative z-10 font-semibold underline underline-offset-2">L&apos;écrire ou le dicter</Link></p>
       ) : null}
       {homework ? <HomeworkLink href={homework} /> : null}
       {progress != null ? (

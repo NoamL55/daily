@@ -12,6 +12,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Le Postgres embarqué met parfois plus de 10 s à démarrer quand toutes les suites tournent ensemble.
+    hookTimeout: 40_000,
     environment: "node",
     include: ["tests/unit/**/*.test.ts"],
     testTimeout: 20_000,

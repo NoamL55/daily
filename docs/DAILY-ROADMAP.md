@@ -13,7 +13,7 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 - P2 : PSG, football, transports, graphiques, DARS, Le Dernier Soleil.
 - P3 : personnalisation avancée, animations, hors connexion, finitions.
 
-## Assistant personnel — état au 22 décembre 2026 (0.7.0)
+## Assistant personnel — état au 22 décembre 2026 (0.8.0)
 
 P0
 - [x] Audit, fenêtre de notifications, réglages d'apparence réparés
@@ -26,13 +26,15 @@ P1
 - [~] Réveil, départ, retour, « Je pars maintenant » : testés avec des données fictives, attendent les temps de marche
 - [!] Trois prochains métros réels par sens : attend la clé gratuite Île-de-France Mobilités
 - [~] Point du soir et recalcul du matin : testés en base locale, à confirmer sur une vraie journée
-- [ ] Page d'historique des changements MyGES
+- [~] Page d'historique des changements MyGES : testée avec des cours fictifs, attend un vrai changement
+- [~] Résumé à la fin de chaque cours, écrit ou dicté : testé avec des cours fictifs, dictée réelle à confirmer sur iPhone
+- [x] Notifications détaillées
 
 P2
-- [ ] DAILY Vocal : comparer les voix françaises gratuites, puis lecteur audio
+- [~] DAILY Vocal : voix comparées, lecteur testé dans Chrome ; écoute écran verrouillé à confirmer sur iPhone
 
 P3
-- [~] Match Center · [ ] espaces DARS et Le Dernier Soleil · [ ] accueil personnalisable · [ ] graphiques · [ ] recherche avancée
+- [~] Match Center · [~] espaces DARS et Le Dernier Soleil (dépôt : attend l'accès en lecture) · [x] accueil personnalisable · [~] graphiques · [x] recherche élargie aux projets et aux cours
 
 P4
 - [~] Essais sur un vrai iPhone · [ ] hors connexion complet · [ ] optimisation
@@ -68,7 +70,7 @@ P4
 - [x] Résumé du briefing cliquable (livré en version 0.4)
 - [ ] Ordre complet des 19 blocs selon les données disponibles
 - [ ] Réduction des grandes zones vides, densité
-- [ ] Mode personnalisation (déplacer, masquer, taille, épingler, restaurer, synchro entre appareils, disposition mobile)
+- [x] Mode personnalisation (déplacer, masquer, taille, restaurer, commun aux appareils)
 
 ## Phase 4 — Navigation et mobile
 
@@ -88,7 +90,7 @@ P4
 
 - [x] Ligue 1, Premier League, Bundesliga, Liga, Serie A, Ligue des champions, Ligue Europa
 - [x] Classements complets : 9 compétitions, dont Ligue 2 et Ligue Conférence
-- [ ] Coupe de France
+- [x] Coupe de France
 - [~] Match Center (selon couverture du fournisseur gratuit : voir DAILY-INTEGRATIONS.md)
 - [~] Notifications de match : codées et testées en simulation, à vérifier sur un vrai match
 - [x] Historique par saison, conservation en base
@@ -99,7 +101,7 @@ P4
 
 - [x] Connexion, emploi du temps, notes, supports, projets (vérifié en production)
 - [~] Notifications de changement de salle, campus, nouveau cours, note, support : codées et testées en simulation, à vérifier sur un vrai changement
-- [ ] Historique des modifications
+- [~] Historique des modifications (page « Changements »)
 - [x] Ajouter un devoir depuis un cours
 - [x] Résumé de chaque cours
 - [x] Simulateur de moyennes (blocs, trimestres, pondérations)
@@ -120,7 +122,7 @@ P4
 ## Phase 10 — DARS
 
 - [x] Propositions du jour, garder ou archiver
-- [ ] Commits, branches, audits, coordination, idées personnelles
+- [~] Commits, branches, audits et documents : codés, attendent l'accès en lecture au dépôt
 - [-] Métriques du serveur : pas de connexion sécurisée au serveur pour l'instant ; aucune métrique inventée
 
 ## Phase 11 — Le Dernier Soleil
@@ -136,12 +138,12 @@ P4
 ## Phase 13 — Archives et recherche
 
 - [x] Calendrier avec points bleus
-- [ ] Recherche par personnalité, projet ; comparaison d'éditions ; historique des modifications
+- [x] Recherche par projet, comparaison d'éditions
 
 ## Phase 14 — Graphiques
 
 - [x] Météo, notes (existants)
-- [ ] Classement PSG, statistiques de match, charge de travail, activité GitHub
+- [~] Points et buts du PSG, charge de travail, activité GitHub ; statistiques de match non fournies par la source gratuite
 
 ## Phase 15 — Alimentation
 

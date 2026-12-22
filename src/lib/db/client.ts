@@ -263,6 +263,25 @@ export const MIGRATIONS: string[] = [
     UNIQUE (notification_id, device_id)
   )`,
   `CREATE INDEX IF NOT EXISTS push_deliveries_due ON push_deliveries (next_attempt_at) WHERE state IN ('pending', 'sending')`,
+  // Résumés de cours écrits ou dictés (src/lib/school/notes.ts).
+  `CREATE TABLE IF NOT EXISTS course_notes (
+    id TEXT PRIMARY KEY,
+    course_ids JSONB NOT NULL,
+    course TEXT NOT NULL,
+    start_at TIMESTAMPTZ NOT NULL,
+    end_at TIMESTAMPTZ NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  // DAILY Vocal : texte puis MP3 (base64) de chaque chapitre, gardés trois jours (src/lib/voice/store.ts).
+  `CREATE TABLE IF NOT EXISTS voice_audio (
+    key TEXT PRIMARY KEY,
+    sentences JSONB NOT NULL,
+    audio TEXT,
+    marks JSONB,
+    seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
 ];
 
 async function migrate(d: Db) {

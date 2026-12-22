@@ -61,3 +61,6 @@ next-env.d.ts
 /.workflow-data/
 /.swc/
 /src/app/.well-known/workflow/
+
+# Voix de DAILY Vocal (téléchargée à la construction)
+/voice-model/

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { RepoPanel } from "@/components/sections/github/RepoPanel";
+import { loadProjectRepos } from "@/lib/github";
 import { ChartColumn, Layers, Library, Newspaper, Table2 } from "lucide-react";
 import { ChartEngine } from "@/components/charts/ChartEngine";
 import { ArticleCard, ArticleRow } from "@/components/sections/Articles";
@@ -19,6 +22,10 @@ export const metadata: Metadata = { title: "Le Dernier Soleil — Laboratoire de
 
 const COMPARED = 12;
 const LEAD = 3;
+
+async function ProjectRepo() {
+  return <RepoPanel repo={(await loadProjectRepos())["le-dernier-soleil"]} tone="lastsun" project="le-dernier-soleil" />;
+}
 
 export default async function LastSunPage({ searchParams }: { searchParams: PageSearch }) {
   const [{ briefing, archiveDate, params }, base] = await Promise.all([pageEdition(searchParams), loadInnovations("le-dernier-soleil")]);
@@ -44,6 +51,10 @@ export default async function LastSunPage({ searchParams }: { searchParams: Page
 
       <div className="space-y-8 md:space-y-10">
         <InnovationProposalsSection project="le-dernier-soleil" items={items} view={params.vue} />
+
+        <Suspense fallback={<Card tone="lastsun" className="skeleton min-h-[320px]"><span className="sr-only">Lecture de GitHub</span></Card>}>
+          <ProjectRepo />
+        </Suspense>
 
         <section aria-labelledby="veille">
           <InnovationSectionHeading id="veille" icon={<Newspaper size={17} />} title={briefing ? `Veille du ${formatLongDate(briefing.date)}` : "Veille du jour"} count={articles.length || undefined} />

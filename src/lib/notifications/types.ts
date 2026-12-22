@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** Modèle commun des notifications (utilisable côté serveur et côté navigateur : aucune donnée sensible ici). */
 
-export const CATEGORIES = ["briefing", "taches", "agenda", "devoirs", "myges", "psg", "transports", "trajet", "github", "systeme"] as const;
+export const CATEGORIES = ["briefing", "taches", "agenda", "devoirs", "cours", "myges", "psg", "transports", "trajet", "github", "systeme"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_META: Record<Category, { label: string; help: string; sensitive: boolean; color: string }> = {
@@ -10,6 +10,7 @@ export const CATEGORY_META: Record<Category, { label: string; help: string; sens
   taches: { label: "Tâches", help: "Rappels réglés sur chaque tâche.", sensitive: true, color: "#2fd08f" },
   agenda: { label: "Rendez-vous", help: "Rappel avant chaque rendez-vous ou événement.", sensitive: true, color: "#ff9d3d" },
   devoirs: { label: "Devoirs", help: "Rappel avant l'échéance.", sensitive: true, color: "#a56bff" },
+  cours: { label: "Résumé de cours", help: "À la fin de chaque cours : deux phrases à écrire ou à dicter.", sensitive: true, color: "#7dd3fc" },
   myges: { label: "École (MyGES)", help: "Salle, campus, horaire, annulation, nouveau cours, note ou support.", sensitive: true, color: "#c084fc" },
   psg: { label: "PSG", help: "Composition, coup d'envoi, buts, fin du match.", sensitive: false, color: "#e5324b" },
   transports: { label: "Transports", help: "Perturbation confirmée sur ton trajet.", sensitive: false, color: "#d8b4e2" },
@@ -25,11 +26,13 @@ const on = z.boolean().default(true);
 export const PrefsSchema = z.object({
   /** Interrupteur général : à false, plus rien n'est créé ni envoyé. */
   enabled: on,
-  categories: z.object({ briefing: on, taches: on, agenda: on, devoirs: on, myges: on, psg: on, transports: on, trajet: on, github: on, systeme: on }).prefault({}),
+  categories: z.object({ briefing: on, taches: on, agenda: on, devoirs: on, cours: on, myges: on, psg: on, transports: on, trajet: on, github: on, systeme: on }).prefault({}),
   quiet: z.object({ enabled: on, start: hhmm.default("23:00"), end: hhmm.default("07:00") }).prefault({}),
   shabbat: z.object({ enabled: on }).prefault({}),
   /** Écran verrouillé : « generic » masque le contenu des catégories sensibles. */
-  preview: z.enum(["generic", "full"]).default("generic"),
+  preview: z.enum(["generic", "full"]).default("full"),
+  /** Version des réglages : 2 = alertes détaillées, demandées par le propriétaire. */
+  version: z.number().int().default(2),
   /** Délais par défaut (minutes avant), pour les éléments sans rappel réglé à la main. */
   reminders: z.object({ task: delays.default([]), appointment: delays.default([30]), homework: delays.default([1440]) }).prefault({}),
   sport: z.object({ lineup: on, kickoff: on, goals: on, end: on }).prefault({}),

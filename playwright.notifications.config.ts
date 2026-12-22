@@ -15,6 +15,7 @@ const DATA = path.join(__dirname, "tests", "e2e", ".data");
 
 export default defineConfig({
   testDir: "tests/e2e-notifications",
+  outputDir: "test-results/notifications",
   timeout: 200_000,
   workers: 1,
   reporter: [["list"]],

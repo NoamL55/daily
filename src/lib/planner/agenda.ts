@@ -33,9 +33,9 @@ export type AgendaEntry = {
   priority?: string;
   changes?: Array<{ field: string; from: string | null; to: string | null; at: string }>;
   notes?: string[];
-  /** Résumé du cours dicté par le propriétaire et publié par ChatGPT dans le briefing. */
-  summary?: { summary: string; keyPoints: string[]; homework: Array<{ title: string; due?: string }>; questions: string[]; writtenAt: string; date: string };
-  /** Cours terminé sans résumé : DAILY invite à le raconter à ChatGPT. */
+  /** Résumé du cours : écrit ou dicté dans DAILY, ou publié par ChatGPT dans le briefing. */
+  summary?: { title?: string; summary: string; keyPoints: string[]; homework: Array<{ title: string; due?: string }>; questions: string[]; writtenAt: string; date: string };
+  /** Cours terminé sans résumé : DAILY invite à l'écrire ou à le dicter. */
   awaitingSummary?: boolean;
   occurrence?: string;
 };

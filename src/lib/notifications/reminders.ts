@@ -3,6 +3,7 @@ import type { PlannerItem } from "@/lib/planner/schema";
 import type { ScheduleEvent } from "@/lib/schema/briefing";
 import { formatTime, todayParis } from "@/lib/time";
 import { parisInstant } from "./policy";
+import { cut } from "./details";
 import type { Category, Draft, Prefs } from "./types";
 
 /**
@@ -25,6 +26,20 @@ function dayLabel(target: Date, now: Date): string {
   if (day === todayParis(now)) return `aujourd'hui à ${formatTime(target)}`;
   if (day === todayParis(new Date(now.getTime() + 86400_000))) return `demain à ${formatTime(target)}`;
   return `${new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" }).format(target)} à ${formatTime(target)}`;
+}
+
+/** Matière, lieu, durée prévue, étapes restantes, début de la description. */
+function extras(item: PlannerItem): string {
+  const left = item.subtasks?.filter((s) => !s.done).length ?? 0;
+  const parts = [
+    item.subject,
+    item.location,
+    item.estimateMinutes ? `environ ${item.estimateMinutes >= 60 ? `${Math.floor(item.estimateMinutes / 60)} h${item.estimateMinutes % 60 ? ` ${item.estimateMinutes % 60}` : ""}` : `${item.estimateMinutes} min`}` : null,
+    left ? `${left} étape${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}` : null,
+    item.priority === "high" ? "prioritaire" : null,
+    item.description ? cut(item.description, 110) : null,
+  ].filter(Boolean);
+  return parts.length ? ` · ${parts.join(" · ")}` : "";
 }
 
 /** Rappels dont l'heure tombe dans [from, to]. */
@@ -54,7 +69,7 @@ export function planReminders(items: PlannerItem[], prefs: Prefs, from: Date, to
           dedupeKey: `rappel:${item.id}:${target.toISOString()}:${m}`,
           category,
           title: item.title,
-          body: `${category === "devoirs" ? "À rendre" : item.dueAt && !item.startAt ? "Échéance" : item.allDay ? "Toute la journée," : "Prévu"} ${item.allDay ? dayLabel(target, at).replace(/ à \d.*$/, "") : dayLabel(target, at)}${item.location ? ` · ${item.location}` : ""}`,
+          body: `${category === "devoirs" ? "À rendre" : item.dueAt && !item.startAt ? "Échéance" : item.allDay ? "Toute la journée," : "Prévu"} ${item.allDay ? dayLabel(target, at).replace(/ à \d.*$/, "") : dayLabel(target, at)}${extras(item)}`,
           href: category === "agenda" ? "/agenda" : "/taches",
           dueAt: at.toISOString(),
           expiresAt: new Date(Math.max(target.getTime(), due + 30 * MIN)).toISOString(),
@@ -74,7 +89,7 @@ export function planBriefingReminders(date: string, events: ScheduleEvent[], pre
     for (const m of prefs.reminders.appointment) {
       const due = target.getTime() - m * MIN;
       if (due < from.getTime() || due > to.getTime()) continue;
-      out.push({ dedupeKey: `rappel-briefing:${date}:${e.id}:${e.start}:${m}`, category: "agenda", title: e.title, body: `Prévu ${dayLabel(target, new Date(due))}${e.location ? ` · ${e.location}` : ""}`, href: "/planning", dueAt: new Date(due).toISOString(), expiresAt: new Date(Math.max(target.getTime(), due + 30 * MIN)).toISOString() });
+      out.push({ dedupeKey: `rappel-briefing:${date}:${e.id}:${e.start}:${m}`, category: "agenda", title: e.title, body: `Prévu ${dayLabel(target, new Date(due))}${e.location ? ` · ${e.location}` : ""}${e.description ? ` · ${cut(e.description, 110)}` : ""}`, href: "/planning", dueAt: new Date(due).toISOString(), expiresAt: new Date(Math.max(target.getTime(), due + 30 * MIN)).toISOString() });
     }
   }
   return out;

@@ -1,3 +1,7 @@
+import { ChangesView } from "@/components/sections/school/ChangesView";
+import { CourseNotes } from "@/components/sections/school/CourseNotes";
+import { courseHistory } from "@/lib/myges/history";
+import { listCourseNotes, recentBlocks } from "@/lib/school/notes";
 import "server-only";
 import { cache } from "react";
 import { Database } from "lucide-react";
@@ -235,4 +239,19 @@ export async function ProjectsSection() {
 
 export async function AbsencesSection() {
   return guarded("Absences", "", async () => <AbsencesView absences={await storedData<MygesAbsence[]>("absences")} />);
+}
+
+export async function CourseNotesSection({ focus }: { focus: string | null }) {
+  return guarded("Résumés de cours", "", async () => {
+    const [blocks, notes] = await Promise.all([recentBlocks(), listCourseNotes()]);
+    const recent = new Set(blocks.flatMap((b) => (b.note ? [b.note.id] : [])));
+    return <CourseNotes key={focus ?? "liste"} blocks={blocks} older={notes.filter((n) => !recent.has(n.id))} focus={focus} />;
+  });
+}
+
+export async function ChangesSection() {
+  return guarded("Changements", "", async () => {
+    const [entries, status] = await Promise.all([courseHistory(), mygesStatus().catch(() => null)]);
+    return <ChangesView entries={entries} syncedAt={status?.lastSyncAt ?? null} />;
+  });
 }

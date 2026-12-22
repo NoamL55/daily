@@ -31,6 +31,7 @@ Consommation estimée : 50 à 100 passages par jour, environ 6 événements chac
 | Briefing | toutes les 5 min de 7 h à 12 h tant qu'il manque, sinon toutes les 30 min jusqu'à 22 h |
 | MyGES | toutes les 2 h en journée, 8 h la nuit |
 | PSG | toutes les 3 min pendant le match, 15 min dans l'heure qui précède |
+| Fin de cours | à la fin de la dernière séance d'une même matière |
 | GitHub (dépôts suivis) | toutes les 3 h |
 | Transports | à chaque nouvelle édition ou actualisation du briefing |
 | Réveil et départ | à l'heure du point du soir, puis 90, 60, 30 et 15 min avant le départ (`docs/SMART-WAKEUP.md`) |
@@ -64,3 +65,9 @@ Les adresses push et la clé privée VAPID sont chiffrées en base (AES-256-GCM)
 ## Tester en local
 
 `npx next build`, puis `npx playwright test -c playwright.notifications.config.ts` : vraie boucle, base temporaire, vraie réception dans Chrome (Google Chrome doit être installé). Hors production, la boucle reste arrêtée sauf si `DAILY_LOCAL_SCHEDULER=1`.
+
+## Contenu et fin de cours (0.8.0)
+
+- Chaque alerte dit ce qui a changé, avec l'ancienne et la nouvelle valeur quand elles sont connues. Une donnée absente n'est jamais remplacée par une supposition.
+- Le contenu complet s'affiche par défaut sur l'écran verrouillé, notes et mails compris. Réglages → Notifications permet de revenir au contenu discret.
+- **Fin de cours** (`src/lib/notifications/details.ts`, `src/lib/school/blocks.ts`) : les séances d'une même matière qui se suivent à moins de 90 minutes sont réunies. De 9 h 30 à 13 h, une seule invitation part à 13 h. Elle ouvre le formulaire du cours et n'est pas envoyée si le résumé existe déjà.

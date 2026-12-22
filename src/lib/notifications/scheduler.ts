@@ -4,7 +4,8 @@ import { databaseConfigured, db } from "@/lib/db/client";
 import { isPsg, matchDetail, psgOverview } from "@/lib/football";
 import type { Match } from "@/lib/football/types";
 import type { MygesFile, MygesGrade, MygesYearCourse } from "@/lib/myges/client";
-import { accountStatus, storedData, syncMyges, type CourseFilesPayload } from "@/lib/myges/sync";
+import { listCourseNotes } from "@/lib/school/notes";
+import { accountStatus, storedCourses, storedData, syncMyges, type CourseFilesPayload } from "@/lib/myges/sync";
 import { listItems } from "@/lib/planner/repo";
 import { getStore } from "@/lib/store";
 import { sanitizeRunText } from "@/lib/service-runs";
@@ -13,6 +14,7 @@ import { addDays, formatTime, parisParts, todayParis } from "@/lib/time";
 import { loadPlan, loadTripSettings } from "@/lib/trips/load";
 import { eveningText, morningChange } from "@/lib/trips/plan";
 import { matchEvents, mygesEvents, repoEvents, type MatchState, type MygesCourse, type MygesState } from "./detect";
+import { briefingText, courseEnds, disruptionText } from "./details";
 import { deliver, nextRetryAt, route } from "./dispatch";
 import { parisInstant, quietWindow, suppression } from "./policy";
 import type { Sender } from "./push";
@@ -65,10 +67,10 @@ async function checkBriefing(prefs: Prefs, now: Date): Promise<string | null> {
   if (b.status === "draft") return null;
   // Tout premier passage : l'édition déjà en ligne est mémorisée sans être annoncée.
   if (state && state.announced !== today)
-    await emit({ dedupeKey: `briefing:${today}`, category: "briefing", title: "DAILY", body: "Ton briefing du jour est disponible sur DAILY.", href: "/", expiresAt: new Date(now.getTime() + 14 * HOUR).toISOString() }, prefs, now);
+    await emit({ dedupeKey: `briefing:${today}`, category: "briefing", ...briefingText(b), href: "/", expiresAt: new Date(now.getTime() + 14 * HOUR).toISOString() }, prefs, now);
   const tr = b.transport;
   if (state && tr?.sources.length && ["disrupted", "interrupted", "works"].includes(tr.status) && now.getTime() - Date.parse(tr.checkedAt) < 3 * HOUR)
-    for (const x of tr.disruptions) if (x.impactOnTrip !== "none") await emit({ dedupeKey: `transport:${today}:${x.id}`, category: "transports", title: `Ligne ${tr.line} : ${x.title}`, body: x.impactOnTrip === "blocking" ? "Ton trajet est bloqué. Regarde les alternatives." : "Ton trajet est en partie touché.", href: "/transports", expiresAt: new Date(now.getTime() + 3 * HOUR).toISOString() }, prefs, now);
+    for (const x of tr.disruptions) if (x.impactOnTrip !== "none") await emit({ dedupeKey: `transport:${today}:${x.id}`, category: "transports", title: `Ligne ${tr.line} : ${x.title}`, body: disruptionText(x, tr.alternatives), href: "/transports", expiresAt: new Date(now.getTime() + 3 * HOUR).toISOString() }, prefs, now);
   await setState("briefing", { announced: today, signature, invalid: null } satisfies BriefingState);
   return signature;
 }
@@ -93,6 +95,15 @@ async function checkReminders(prefs: Prefs, now: Date): Promise<Date | null> {
     if (Date.parse(r.expiresAt) > now.getTime()) await emit(r, prefs, now);
   }
   return next === null ? null : new Date(next);
+}
+
+/** Fin de cours : invite à écrire ou dicter un résumé. Des séances consécutives de la même matière ne comptent qu'une fois. */
+export async function checkCourseEnds(prefs: Prefs, now: Date): Promise<Date | null> {
+  const from = new Date(now.getTime() - 24 * HOUR);
+  const [sessions, notes] = await Promise.all([storedCourses(from, new Date(now.getTime() + 4 * 24 * HOUR)), listCourseNotes(from)]);
+  const r = courseEnds(sessions, new Set(notes.flatMap((n) => n.courseIds)), process.env.DAILY_OWNER_NAME?.trim() || null, now);
+  for (const x of r.drafts) await emit(x, prefs, now);
+  return r.next;
 }
 
 type TripState = { evening: string | null; plan: { date: string; leaveAt: string | null } | null };
@@ -170,9 +181,9 @@ async function checkMyges(prefs: Prefs, now: Date): Promise<string> {
 
 export async function detectMyges(prefs: Prefs, now: Date): Promise<void> {
   const d = await db();
-  const rows = await d.query(`SELECT reservation_id, name, start_at, status, changes, first_seen_at FROM myges_events WHERE start_at > $1`, [now.toISOString()]);
+  const rows = await d.query(`SELECT reservation_id, name, start_at, end_at, room, teacher, status, changes, first_seen_at FROM myges_events WHERE start_at > $1`, [now.toISOString()]);
   const iso = (v: unknown) => new Date(v as string).toISOString();
-  const courses: MygesCourse[] = rows.map((r) => ({ id: String(r.reservation_id), name: String(r.name), startAt: iso(r.start_at), status: String(r.status), firstSeenAt: iso(r.first_seen_at), changes: (typeof r.changes === "string" ? JSON.parse(r.changes) : (r.changes ?? [])) as MygesCourse["changes"] }));
+  const courses: MygesCourse[] = rows.map((r) => ({ id: String(r.reservation_id), name: String(r.name), startAt: iso(r.start_at), endAt: iso(r.end_at), room: r.room as string | null, teacher: r.teacher as string | null, status: String(r.status), firstSeenAt: iso(r.first_seen_at), changes: (typeof r.changes === "string" ? JSON.parse(r.changes) : (r.changes ?? [])) as MygesCourse["changes"] }));
   const [grades, files, years] = await Promise.all([storedData<MygesGrade[]>("grades"), storedData<CourseFilesPayload>("course-files"), storedData<MygesYearCourse[]>("courses")]);
   const names = new Map((years?.data ?? []).map((c) => [c.rcId, c.name]));
   const r = mygesEvents(await getState<MygesState>("myges"), {
@@ -251,7 +262,7 @@ export function nextBriefingPoll(signature: string | null, now: Date): Date {
   return new Date(now.getTime() + Math.max(30, minutes) * MIN);
 }
 
-export type RunOptions = { send?: Sender; only?: Array<"briefing" | "reminders" | "myges" | "psg" | "github" | "daily" | "trips"> };
+export type RunOptions = { send?: Sender; only?: Array<"briefing" | "reminders" | "myges" | "psg" | "github" | "daily" | "trips" | "courses"> };
 
 /** Passage complet avec la base. Une source en panne n'empêche jamais les autres. */
 export async function runAll(now = new Date(), options: RunOptions = {}): Promise<{ next: Date; signature: string | null; errors: string[] }> {
@@ -277,10 +288,12 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
   let signature: string | null = null;
   let nextReminder: Date | null = null;
   let nextTrip: Date | null = null;
+  let nextCourse: Date | null = null;
   if (prefs.enabled) {
     if (wants("briefing")) signature = await attempt("briefing", () => checkBriefing(prefs, now), null);
     if (wants("reminders")) nextReminder = await attempt("rappels", () => checkReminders(prefs, now), new Date(now.getTime() + 5 * MIN));
     if (wants("myges") && prefs.categories.myges && isDue(due.myges, now)) due.myges = await attempt("MyGES", () => checkMyges(prefs, now), soon);
+    if (wants("courses") && prefs.categories.cours) nextCourse = await attempt("fin de cours", () => checkCourseEnds(prefs, now), new Date(now.getTime() + 15 * MIN));
     // Après MyGES : le plan du lendemain part ainsi des cours les plus récents.
     if (wants("trips")) nextTrip = await attempt("trajets", () => checkTrips(prefs, now), new Date(now.getTime() + 15 * MIN));
     if (wants("psg") && prefs.categories.psg && isDue(due.psg, now)) due.psg = await attempt("PSG", () => checkPsg(prefs, now), soon);
@@ -293,6 +306,7 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
   const candidates: number[] = [now.getTime() + 6 * HOUR];
   if (due.daily) candidates.push(Date.parse(due.daily));
   if (prefs.enabled) {
+    if (nextCourse) candidates.push(nextCourse.getTime());
     if (nextTrip) candidates.push(nextTrip.getTime());
     if (nextReminder) candidates.push(nextReminder.getTime());
     if (prefs.categories.myges && due.myges) candidates.push(Date.parse(due.myges));

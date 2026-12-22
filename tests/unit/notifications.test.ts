@@ -65,9 +65,9 @@ describe("Chabbat", () => {
 });
 
 describe("écran verrouillé et abonnements", () => {
-  it("masque les catégories sensibles par défaut", () => {
+  it("masque les catégories sensibles si c'est demandé", () => {
     const n = { category: "myges" as const, title: "Nouvelle note", body: "Matière fictive" };
-    expect(JSON.stringify(lockScreenContent(n, prefs()))).not.toContain("Matière");
+    expect(JSON.stringify(lockScreenContent(n, prefs({ preview: "generic" })))).not.toContain("Matière");
     expect(lockScreenContent(n, prefs({ preview: "full" })).body).toBe("Matière fictive");
     expect(lockScreenContent({ category: "briefing", title: "DAILY", body: "x" }, prefs()).body).toBe("x");
   });
@@ -135,7 +135,7 @@ describe("MyGES", () => {
     expect(run({ courses: [c({ status: "cancelled", changes: [change("statut", "annulé")] })] }).drafts[0].title).toBe("Cours annulé");
     const g = run({ grades: [{ course: "A", grades: [12, 12], exam: 9 }] });
     expect(g.drafts.map((d) => d.title)).toEqual(["Nouvelle note", "Nouvelle note"]);
-    expect(JSON.stringify(g.drafts.map((d) => d.body))).not.toContain("12");
+    expect(g.drafts.map((d) => d.body)).toEqual(["A : 12/20 (contrôle continu)", "A : 9/20 (examen)"]);
     expect(run({ files: [{ id: "f1", name: "s.pdf", course: "A" }, { id: "f2", name: "t.pdf", course: "A" }] }).drafts).toHaveLength(1);
     expect(mygesEvents(g.state, input({ grades: [{ course: "A", grades: [12, 12], exam: 9 }] }), now).drafts).toEqual([]);
   });

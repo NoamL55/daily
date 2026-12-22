@@ -21,7 +21,9 @@ export async function setState(key: string, value: unknown): Promise<void> {
 }
 
 export async function getPrefs(): Promise<Prefs> {
-  const parsed = PrefsSchema.safeParse((await getState("prefs")) ?? {});
+  const stored = await getState<Partial<Prefs>>("prefs");
+  // Réglages d'avant les alertes détaillées : passage unique au contenu complet. Le choix fait ensuite est respecté.
+  const parsed = PrefsSchema.safeParse(stored && stored.version === undefined ? { ...stored, preview: "full", version: 2 } : (stored ?? {}));
   return parsed.success ? parsed.data : DEFAULT_PREFS;
 }
 

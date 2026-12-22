@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { RepoPanel } from "@/components/sections/github/RepoPanel";
+import { loadProjectRepos } from "@/lib/github";
 import { Cpu, HardDrive, Library, Table2 } from "lucide-react";
 import { InnovationComparison, InnovationErrors, InnovationSectionHeading, InnovationStatGrid, sortByPriority } from "@/components/sections/InnovationComparison";
 import { InnovationLibrary } from "@/components/sections/InnovationLibrary";
@@ -14,6 +17,10 @@ import { todayParis } from "@/lib/time";
 export const metadata: Metadata = { title: "DARS — Innovations" };
 
 const COMPARED = 12;
+
+async function ProjectRepo() {
+  return <RepoPanel repo={(await loadProjectRepos())["dars"]} tone="dars" project="dars" />;
+}
 
 export default async function DarsInnovationsPage({ searchParams }: { searchParams: PageSearch }) {
   const [{ briefing, archiveDate, params }, base] = await Promise.all([pageEdition(searchParams), loadInnovations("dars")]);
@@ -33,6 +40,10 @@ export default async function DarsInnovationsPage({ searchParams }: { searchPara
 
       <div className="space-y-8 md:space-y-10">
         <InnovationProposalsSection project="dars" items={items} view={params.vue} />
+
+        <Suspense fallback={<Card tone="dars" className="skeleton min-h-[320px]"><span className="sr-only">Lecture de GitHub</span></Card>}>
+          <ProjectRepo />
+        </Suspense>
 
         <Card tone="dars" tinted label="Contraintes prises en compte" className="p-4 md:p-5">
           <div className="grid gap-3 md:grid-cols-2">

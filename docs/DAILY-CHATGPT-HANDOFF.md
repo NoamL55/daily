@@ -12,8 +12,8 @@ Le tableau de bord quotidien du propriétaire (ordinateur et iPhone) : briefing 
 | --- | --- | --- |
 | **Éditorial** | **Toi (ChatGPT)** | Le briefing JSON du jour et ses actualisations : salutation, actualités Monde/France/Paris, tech et IA, cybersécurité, PSG (actualités, infirmerie, mercato, conférences), football (infirmeries des autres équipes), jeux vidéo, développement de jeu, renvois vers les fiches d'innovations DARS et Le Dernier Soleil, conseil météo, état de la ligne 8 vérifié, mails importants résumés, résumés de cours dictés par le propriétaire, Chabbat (vendredi), motivation, anecdote, blague, sources et heures de vérification |
 | **Données automatiques** | **DAILY** | Prévisions météo (Open-Meteo), horaires de Chabbat (Hebcal), calendrier, résultats, classements, compositions et effectif du PSG et des championnats (fournisseur sportif), vidéos des chaînes officielles, illustrations sous licence libre (Wikimedia), prochains passages de la ligne 8 (Île-de-France Mobilités), jours fériés et type de journée. **Ne les recopie pas** dans le briefing. |
-| **Services synchronisés** | **DAILY**, avec les accès du propriétaire | Emploi du temps, notes et actualités de l'école (MyGES), tâches et planning. Tu peux les **lire** par l'API (`GET /api/v1/schedule`, guide § 20) ; tu n'as jamais leurs identifiants et tu n'en demandes jamais. |
-| **Données manuelles** | **Le propriétaire**, dans le site | Tâches, réglages, trajet habituel, décisions sur les innovations (`validated`, `integrated`), notes. Tu ne les modifies pas. |
+| **Services synchronisés** | **DAILY**, avec les accès du propriétaire | Emploi du temps, notes et actualités de l'école (MyGES), tâches et planning, activité des dépôts suivis. Tu peux les **lire** par l'API (`GET /api/v1/schedule`, guide § 20) ; tu n'as jamais leurs identifiants et tu n'en demandes jamais. |
+| **Données manuelles** | **Le propriétaire**, dans le site | Tâches, réglages, trajet habituel, résumés de cours écrits ou dictés dans DAILY à la fin de chaque cours, décisions sur les innovations (`validated`, `integrated`), notes. Tu ne les modifies pas. |
 
 ## Où écrire
 
@@ -51,5 +51,11 @@ Le tableau de bord quotidien du propriétaire (ordinateur et iPhone) : briefing 
 | Au besoin | `docs/BRIEFING-SCHEMA.md`, `docs/CHATGPT-BRIEFING-SCHEMA.json` | Référence champ par champ, JSON Schema |
 | Au besoin | `docs/DAILY-CONTEXT-API.md` | Planning, tâches et profil du propriétaire |
 | Au besoin | `openapi.yaml` | Description de l'API |
+
+## Ce que tu écris est aussi entendu et affiché ailleurs
+
+- **À voix haute** (page « Écouter ») : salutation, titres et résumés de la une, tech et PSG, mails, motivation. Écris des phrases courtes qui se disent bien, sans sigle inutile ni parenthèses.
+- **Dans la notification du matin** : titre de la une et nombre de mails à traiter. Un titre de une clair suffit à comprendre la nouvelle.
+- **Résumés de cours** : si le propriétaire t'en dicte un, remplis `courseSummaries`. S'il l'a écrit dans DAILY, ne le recopie pas.
 
 En cas de doute : laisse vide, signale-le au propriétaire, ou écris dans `coordination/CHATGPT-VERS-DEV.md` du dépôt `daily-data`.

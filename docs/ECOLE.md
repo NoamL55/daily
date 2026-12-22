@@ -103,3 +103,9 @@ Toutes réservées à la session du propriétaire (écritures : même origine), 
 - La forme exacte des réponses `courses`, `files` et `projects` n'est pas documentée officiellement : la normalisation est défensive (plusieurs noms de champs acceptés, champs inconnus gardés à part) et n'a pas encore été vérifiée sur un vrai compte avec des supports publiés.
 - Les détails d'un projet (`/me/projects/{id}`) ne sont pas appelés, pour limiter le nombre d'appels : seules les étapes et fichiers présents dans la liste annuelle sont affichés.
 - Un lien de téléchargement en erreur (session expirée par exemple) peut produire un petit fichier texte contenant le message d'erreur au lieu du support.
+
+## Résumés écrits ou dictés, et changements
+
+- `/ecole?vue=resumes` : un résumé par cours (titre facultatif, texte), gardé dans la table `course_notes`. Brouillon conservé sur l'appareil en cas de coupure.
+- API réservée au propriétaire connecté : `PUT` et `DELETE /api/v1/school/notes`.
+- `/ecole?vue=changements` : reconstruit depuis les changements relevés à chaque synchronisation MyGES.

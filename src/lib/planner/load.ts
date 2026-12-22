@@ -6,6 +6,7 @@ import { buildAgenda, type AgendaEntry } from "./agenda";
 import { listItems } from "./repo";
 import { listEditions, loadBriefing } from "../briefings";
 import type { CourseSummary } from "../schema/briefing";
+import { listCourseNotes, notesAsSummaries } from "../school/notes";
 import { attachSummaries } from "./summaries";
 
 export type AgendaLoad = {
@@ -70,7 +71,8 @@ export async function loadAgenda(from: Date, to: Date, options: { sync?: AgendaS
     if (mode === "blocking") await syncIfStale(SYNC_MAX_AGE_MINUTES).catch(() => null);
     const [courses, items, myges] = await Promise.all([storedCourses(from, to), listItems(from, to, { includeUndated: false }), accountStatus()]);
     const syncPending = mode === "background" ? scheduleMygesSync(myges) : false;
-    const summaries = await courseSummariesBetween(from, to).catch(() => [] as CourseSummary[]);
+    const [published, own] = await Promise.all([courseSummariesBetween(from, to).catch(() => [] as CourseSummary[]), listCourseNotes(from, to).catch(() => [])]);
+    const summaries = [...notesAsSummaries(own), ...published];
     return { entries: attachSummaries(buildAgenda(courses, items, from, to), summaries), myges, databaseReady: true, syncPending };
   } catch (error) {
     return { entries: [], myges: null, databaseReady: true, error: error instanceof Error ? error.message : "Agenda indisponible" };

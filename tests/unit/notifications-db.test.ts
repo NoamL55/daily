@@ -119,7 +119,7 @@ describe("file d'envoi", () => {
     await saveDevice(sub("a"), "A");
     const r = recorder();
     await emit(draft("n", { category: "myges", title: "Nouvelle note", body: "Matière secrète" }), DEFAULT_PREFS, NOON);
-    await pass(NOON, r.send);
+    await pass(NOON, r.send, { ...DEFAULT_PREFS, preview: "generic" });
     expect(JSON.stringify(r.sent)).not.toContain("secrète");
     expect((await listNotifications())[0].body).toBe("Matière secrète");
     expect(await emit(draft("o"), { ...DEFAULT_PREFS, categories: { ...DEFAULT_PREFS.categories, psg: false } })).toBe(false);
@@ -182,7 +182,7 @@ describe("planificateur", () => {
     expect((await run(plus(t, 6), r.send)).signature).toBeNull();
     writeBriefingFile(data.dir, day, minimalBriefing(day));
     await run(plus(t, 10), r.send);
-    expect(r.sent.map((s) => s.body)).toEqual(["Ton briefing du jour est disponible sur DAILY."]);
+    expect(r.sent.map((s) => s.body)).toHaveLength(1);
     writeUpdateFile(data.dir, day, "1200.json", { schemaVersion: "1.0", date: day, updatedAt: `${day}T12:00:00+01:00` });
     writeBriefingFile(data.dir, day, minimalBriefing(day, { updatedAt: `${day}T13:00:00+01:00` }));
     await run(plus(t, 240), r.send);

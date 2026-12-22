@@ -18,10 +18,7 @@ Mis à jour le 22 décembre 2026 (version 0.7.0).
 
 ## Pas encore fait
 
-- Personnalisation de l'accueil (déplacer, masquer, redimensionner les cartes).
-- Coupe de France ; audit comparatif des fournisseurs de football.
-- Espace DARS (commits, branches, audits, idées) et rubriques techniques du Dernier Soleil.
-- Comparaison d'éditions dans les archives.
+- Audit comparatif des fournisseurs de football.
 - Le cache des fichiers statiques du service worker n'est purgé qu'en changeant son nom de version.
 - Rubriques sans vue dédiée dans le menu : « Devoirs » (les devoirs sont dans Tâches).
 
@@ -39,4 +36,11 @@ Mis à jour le 22 décembre 2026 (version 0.7.0).
 - Perturbations : lues dans le briefing, donc aussi récentes que lui (moins de 3 h). Pas de surveillance continue sans clé PRIM.
 - Si la boucle s'arrête, elle est relancée à l'ouverture de DAILY ou une fois par jour : une alerte peut manquer entre-temps.
 - Quota gratuit de Vercel Workflow : consommation réelle à relever après quelques jours.
-- Le journal des modifications MyGES n'a pas encore sa propre page : les changements sont dans le centre de notifications.
+
+## Voix, résumés et dépôts (0.8.0)
+
+- **Première écoute** : le son de chaque chapitre est calculé à la demande, il faut donc attendre quelques secondes. Il est ensuite gardé 3 jours.
+- **Prononciation** : la voix lit mal certains noms étrangers et sigles.
+- **Dictée** : c'est celle du navigateur. Le son est transcrit par Apple ou Google, DAILY ne reçoit que le texte. Sans prise en charge, le micro du clavier reste disponible.
+- **Invitation au résumé** : elle suit les heures MyGES. Un cours qui finit plus tôt sans mise à jour MyGES garde l'heure prévue. Elle expire après 3 h.
+- **Dépôt privé** : lisible seulement si le jeton GitHub de DAILY a accès à ce dépôt (Contents, Issues et Pull requests en lecture).

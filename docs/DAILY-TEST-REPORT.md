@@ -1,14 +1,16 @@
-# DAILY — rapport de tests (version 0.7.0, 22 décembre 2026)
+# DAILY — rapport de tests (version 0.8.0, 22 décembre 2026)
 
 | Vérification | Résultat |
 | --- | --- |
 | Types (`tsc --noEmit`) | aucune erreur |
-| Lint (`eslint src`) | 0 erreur, 1 avertissement connu (page de connexion) |
-| Tests unitaires et d'intégration (`vitest run`) | 695 réussis, 1 ignoré |
+| Lint (`eslint src tests`) | 0 erreur, 3 avertissements connus |
+| Tests unitaires et d'intégration (`vitest run`) | 713 réussis, 1 ignoré |
 | Build de production (`next build`) | réussi |
-| Application, ordinateur et iPhone émulé (`app.spec.ts`) | 40 scénarios réussis, dont 3 rejoués après correction des tests ; 1 connexion trop lente avec 4 groupes en parallèle, réussie au second passage |
-| 8 largeurs, 375 à 2560 px, et bords d'écran | 8 largeurs, bords et réglages d'apparence : 16 réussis |
-| Notifications de bout en bout, vraie boucle et vrai Chrome, trajets réglés à l'écran | 4 réussis |
+| Application, ordinateur et iPhone émulé, 8 largeurs | 56 réussis, dont 1 rejoué : deux suites partageaient le même dossier de traces, corrigé |
+| Notifications et trajets, vraie boucle et vrai Chrome | 4 réussis |
+| Voix, résumés, changements, accueil et dépôt (`playwright.assistant.config.ts`) | 6 réussis, avec du vrai son calculé et lu dans Chrome |
+
+Simulés dans ces essais : la reconnaissance vocale (micro factice), les cours (fictifs) et le dépôt GitHub (accès refusé).
 
 ## Notifications : preuves
 
@@ -20,7 +22,7 @@
 | Vrai iPhone, écran verrouillé | reçue, confirmé par l'utilisateur le 22 décembre 2026 |
 | Vrai changement MyGES, vrai match, vraie perturbation | **non vérifié** : testés avec des données simulées |
 
-Lancer tout : `npx tsc --noEmit`, `npx eslint .`, `npx vitest run`, `npx next build`, puis `npx playwright test`.
+Lancer tout : `npx tsc --noEmit`, `npx eslint .`, `npx vitest run`, `npx next build`, puis `npx playwright test`, sans oublier `-c playwright.notifications.config.ts` et `-c playwright.assistant.config.ts`.
 Playwright sert le dernier build : toujours reconstruire avant de le lancer.
 
 ## Défauts trouvés par ces tests, puis corrigés
@@ -34,6 +36,8 @@ Playwright sert le dernier build : toujours reconstruire avant de le lancer.
 
 ## Ce que ces tests ne couvrent pas
 
+- Dictée réelle et écoute écran verrouillé sur iPhone.
+- Lecture réelle d'un dépôt privé et fin d'un vrai cours MyGES.
 - Vrai iPhone (l'émulation utilise Chromium, pas Safari), installation de la PWA, lecture hors connexion.
 - Vraie réponse de l'API PRIM (aucune clé) : testée avec une réponse simulée.
 - Galerie plein écran avec un article réel à plusieurs images.

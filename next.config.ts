@@ -22,6 +22,11 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Moteur de DAILY Vocal : module natif, chargé tel quel, avec sa voix (scripts/fetch-voice.mjs).
+  serverExternalPackages: ["sherpa-onnx-node"],
+  outputFileTracingIncludes: {
+    "/api/v1/voice/audio": ["./voice-model/**/*", "./node_modules/sherpa-onnx-node/**/*", "./node_modules/sherpa-onnx-linux-x64/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -39,7 +44,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=()" },
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],

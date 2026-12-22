@@ -2,6 +2,16 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.8.0 — 2026-12-22
+
+- Écouter : le briefing lu à voix haute, chapitre par chapitre, avec le texte suivi, la vitesse et la lecture écran verrouillé. Voix calculée sur le serveur de DAILY, sans service vocal externe (`docs/DAILY-VOICE.md`).
+- École : à la fin de chaque cours, une notification propose d'écrire ou de dicter un petit résumé, avec un titre. Deux séances d'une même matière qui se suivent ne donnent qu'une invitation.
+- École : page « Changements » avec l'ancienne et la nouvelle valeur (horaire, salle, professeur, annulation).
+- Notifications plus détaillées : une du briefing, mails à traiter, ancien et nouvel horaire, note, buteurs, lieu, étapes restantes. Le détail s'affiche aussi sur l'écran verrouillé ; réglable dans Réglages → Notifications.
+- Accueil personnalisable : ordre, taille et visibilité de chaque bloc, communs à tous les appareils.
+- DARS, Le Dernier Soleil et Projets : activité d'un dépôt GitHub en lecture seule (commits par semaine, branches, demandes ouvertes, documents).
+- Recherche étendue aux fiches des projets et aux résumés de cours.
+
 ## 0.7.0 — 2026-12-22
 
 - Notifications : la cloche ouvre une fenêtre par-dessus la page. L'ancienne page redirige vers elle.

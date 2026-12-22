@@ -85,7 +85,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pa
 
   return (
     <div>
-      <PageTitle title="Recherche" subtitle="Retrouve un article, un mail, un match ou une blessure dans toutes les éditions conservées." />
+      <PageTitle title="Recherche" subtitle="Retrouve un article, un mail, un match, une fiche de projet ou un résumé de cours." />
 
       <Card className="p-4 md:p-5" label="Critères de recherche">
         <form action="/recherche" method="get" role="search" className="grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">

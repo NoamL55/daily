@@ -1,7 +1,7 @@
 export type Tone = "planning" | "mails" | "weather" | "transport" | "news" | "tech" | "security" | "psg" | "shabbat" | "motivation" | "github" | "gaming" | "dars" | "lastsun" | "innovation";
 
 export type NavIcon =
-  | "today" | "planning" | "agenda" | "tasks" | "mails" | "weather" | "transport"
+  | "today" | "listen" | "courseNotes" | "changes" | "planning" | "agenda" | "tasks" | "mails" | "weather" | "transport"
   | "school" | "timetable" | "grades" | "courses" | "schoolProjects" | "absences"
   | "news" | "world" | "france" | "paris" | "tech" | "innovation" | "gaming" | "videos"
   | "psg" | "football" | "live" | "standings"
@@ -29,6 +29,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     label: "Mon quotidien",
     items: [
       { href: "/", label: "Aujourd'hui", icon: "today" },
+      { href: "/ecouter", label: "Écouter", icon: "listen" },
       { href: "/planning", label: "Planning", icon: "planning" },
       { href: "/agenda", label: "Agenda", icon: "agenda" },
       { href: "/taches", label: "Tâches", icon: "tasks" },
@@ -45,8 +46,10 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/ecole?vue=planning", label: "Emploi du temps", icon: "timetable", short: "Emploi du temps" },
       { href: "/ecole?vue=notes", label: "Notes", icon: "grades" },
       { href: "/ecole?vue=cours", label: "Cours", icon: "courses" },
+      { href: "/ecole?vue=resumes", label: "Résumés", icon: "courseNotes" },
       { href: "/ecole?vue=projets", label: "Projets", icon: "schoolProjects" },
       { href: "/ecole?vue=absences", label: "Absences", icon: "absences" },
+      { href: "/ecole?vue=changements", label: "Changements", icon: "changes" },
     ],
   },
   {

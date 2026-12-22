@@ -1,4 +1,10 @@
 import "server-only";
+import { databaseConfigured } from "@/lib/db/client";
+import { loadInnovations } from "@/lib/innovations";
+import { PROJECT_META } from "@/lib/innovation-meta";
+import { deepLink } from "@/lib/links";
+import { listCourseNotes } from "@/lib/school/notes";
+import { todayParis } from "@/lib/time";
 import { allArticles, listEditions, loadBriefing, type ArticleSection } from "./briefings";
 import { withEdition, type Tone } from "./nav";
 import { articleContentBlocks, type Article, type Block, type Briefing } from "./schema/briefing";
@@ -6,7 +12,7 @@ import { DATE_RE, getStore } from "./store";
 
 /* ---------- Rubriques interrogeables ---------- */
 
-export type SearchSection = ArticleSection | "planning" | "mails" | "blessures" | "matchs" | "anecdotes" | "securite";
+export type SearchSection = ArticleSection | "planning" | "mails" | "blessures" | "matchs" | "anecdotes" | "securite" | "dars" | "soleil" | "resumes";
 
 export const SEARCH_SECTIONS: Record<SearchSection, { label: string; tone: Tone }> = {
   monde: { label: "Monde", tone: "news" },
@@ -22,6 +28,9 @@ export const SEARCH_SECTIONS: Record<SearchSection, { label: string; tone: Tone 
   matchs: { label: "Matchs PSG", tone: "psg" },
   anecdotes: { label: "Anecdotes", tone: "motivation" },
   securite: { label: "Alertes de sécurité", tone: "security" },
+  dars: { label: "DARS", tone: "dars" },
+  soleil: { label: "Le Dernier Soleil", tone: "lastsun" },
+  resumes: { label: "Résumés de cours", tone: "planning" },
 };
 
 export function isSearchSection(value: unknown): value is SearchSection {
@@ -270,6 +279,21 @@ async function entriesFor(date: string, updateNames: string[]): Promise<Entry[]>
   return entries;
 }
 
+/** Fiches des projets et résumés de cours : hors édition, datés de leur dernière mise à jour. Une panne ne bloque pas la recherche. */
+async function standingEntries(): Promise<Array<Entry & { date: string }>> {
+  const projects = (["dars", "le-dernier-soleil"] as const).map(async (project) => {
+    const { file } = await loadInnovations(project);
+    return file.items.map((i) => ({
+      ...entry(project === "dars" ? "dars" : "soleil", i.name, join([i.category, i.useCase]), join([i.description, i.license, ...(i.tags ?? [])]), deepLink(PROJECT_META[project].href, { params: { fiche: i.id } }), [i.officialSource.name]),
+      date: i.updatedAt ?? i.discoveredAt,
+    }));
+  });
+  const notes = databaseConfigured()
+    ? listCourseNotes().then((list) => list.map((n) => ({ ...entry("resumes", n.title || n.course, join([n.title ? n.course : null, n.text]), "", `/ecole?vue=resumes&cours=${encodeURIComponent(n.courseIds[0])}`, []), date: todayParis(new Date(n.startAt)) })))
+    : Promise.resolve([]);
+  return (await Promise.all([...projects, notes].map((p) => p.catch(() => [])))).flat();
+}
+
 /* ---------- Recherche ---------- */
 
 export type SearchOptions = {
@@ -309,13 +333,23 @@ export async function searchIndex(options: SearchOptions = {}): Promise<SearchOu
   const limit = Math.min(200, Math.max(1, Math.floor(options.limit ?? 60)));
   const active = terms.length > 0 || Boolean(section) || Boolean(source);
 
-  const [all, index] = await Promise.all([listEditions(), getStore().index()]);
+  const [all, index, standing] = await Promise.all([listEditions(), getStore().index(), active ? standingEntries() : []]);
   for (const date of indexCache.keys()) if (!all.includes(date)) indexCache.delete(date);
   const dates = all.filter((d) => (!from || d >= from) && (!to || d <= to));
 
   const sources = new Map<string, string>();
   const results: SearchResult[] = [];
   const query = terms.join(" ");
+  const consider = (e: Entry, date: string) => {
+    if (section && e.section !== section) return;
+    if (source && !e.nSources.some((s) => s.includes(source))) return;
+    // Sans mot recherché, les filtres seuls servent à parcourir une rubrique ou une source.
+    const score = terms.length ? scoreNormalized(e.nTitle, e.nSummary, e.nBody, terms) : 1;
+    if (score <= 0) return;
+    const best = e.texts.find((t) => hitRanges(t, terms).length > 0) ?? e.texts[0] ?? "";
+    results.push({ date, section: e.section, title: e.title, excerpt: excerptAround(best, query), href: e.href, score });
+  };
+  for (const e of standing) if ((!from || e.date >= from) && (!to || e.date <= to)) consider(e, e.date);
   for (let i = 0; i < dates.length; i += BATCH) {
     const batch = dates.slice(i, i + BATCH);
     const loaded = await Promise.all(batch.map((date) => entriesFor(date, index.updates[date] ?? [])));
@@ -325,14 +359,7 @@ export async function searchIndex(options: SearchOptions = {}): Promise<SearchOu
         e.sources.forEach((name, n) => {
           if (!sources.has(e.nSources[n])) sources.set(e.nSources[n], name);
         });
-        if (!active) continue;
-        if (section && e.section !== section) continue;
-        if (source && !e.nSources.some((s) => s.includes(source))) continue;
-        // Sans mot recherché, les filtres seuls servent à parcourir une rubrique ou une source.
-        const score = terms.length ? scoreNormalized(e.nTitle, e.nSummary, e.nBody, terms) : 1;
-        if (score <= 0) continue;
-        const best = e.texts.find((t) => hitRanges(t, terms).length > 0) ?? e.texts[0] ?? "";
-        results.push({ date, section: e.section, title: e.title, excerpt: excerptAround(best, query), href: e.href, score });
+        if (active) consider(e, date);
       }
     });
   }

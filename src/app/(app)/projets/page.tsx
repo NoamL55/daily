@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import { CircleDot, ExternalLink, FolderGit2, GitCommitHorizontal, GitPullRequest, Tag, TriangleAlert } from "lucide-react";
 import { Card, CardHeader, Chip, Empty, PageTitle } from "@/components/ui/Card";
+import { RepoPanel } from "@/components/sections/github/RepoPanel";
+import { followedRepos } from "@/lib/github";
 import { FreshnessChip } from "@/components/ui/Meta";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import type { Briefing } from "@/lib/schema/briefing";
@@ -30,6 +33,11 @@ function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; 
   );
 }
 
+async function LiveRepos() {
+  const repos = await followedRepos();
+  return repos.length ? <section className="mb-4 space-y-3" aria-label="Dépôts suivis en direct">{repos.map((r) => <RepoPanel key={r} repo={r} tone="github" />)}</section> : null;
+}
+
 export default async function Page({ searchParams }: { searchParams: PageSearch }) {
   const { briefing, archiveDate } = await pageEdition(searchParams);
   const github = briefing?.github ?? null;
@@ -45,11 +53,12 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
         {archiveDate ? <Chip color="var(--warn)">Édition archivée</Chip> : null}
         {github ? <FreshnessChip checkedAt={github.checkedAt ?? briefing?.freshness.github} /> : null}
       </PageTitle>
+      {archiveDate ? null : <Suspense fallback={null}><LiveRepos /></Suspense>}
 
       {!github || (repos.length === 0 && alerts.length === 0) ? (
         <Card tone="github">
           <Empty icon={<FolderGit2 size={30} />} title={briefing ? "Aucun suivi de projet dans ce briefing" : "Aucun briefing publié"} className="py-14">
-            Cette rubrique est facultative : elle s&apos;affiche lorsque le briefing contient un relevé de mes dépôts GitHub (commits, demandes de fusion, tickets, état des workflows). DAILY n&apos;interroge pas GitHub directement.
+            Cette rubrique est facultative : elle s&apos;affiche lorsque le briefing contient un relevé de mes dépôts GitHub (commits, demandes de fusion, tickets, état des workflows). Pour suivre un dépôt en direct, indique-le dans les pages DARS et Le Dernier Soleil, ou dans les réglages des notifications.
           </Empty>
         </Card>
       ) : (

@@ -5,7 +5,8 @@ import { Legend } from "@/components/sections/agenda/AgendaBoard";
 import { DATE_RE, MONTHS, mondayOf } from "@/components/sections/agenda/shared";
 import { OVERVIEW_SLOTS, OverviewGrid } from "@/components/sections/school/Overview";
 import { BannerSkeleton, CardSkeleton, NowSkeleton } from "@/components/sections/school/Skeletons";
-import { SCHOOL_VIEWS, SchoolTabs, type SchoolViewId } from "@/components/sections/school/shared";
+import { SCHOOL_VIEWS, type SchoolViewId } from "@/components/sections/school/shared";
+import { SchoolTabs } from "@/components/sections/school/SchoolTabs";
 import { Card, CardHeader, Empty, PageTitle } from "@/components/ui/Card";
 import { databaseConfigured } from "@/lib/db/client";
 import { addDays, formatLongDate, todayParis } from "@/lib/time";
@@ -13,6 +14,8 @@ import {
   AbsencesSection,
   AlertsSection,
   AveragesSection,
+  ChangesSection,
+  CourseNotesSection,
   CoursesSection,
   DeadlinesSection,
   LoadSection,
@@ -108,7 +111,7 @@ function ProjectsSkeleton() {
   );
 }
 
-function ViewBody({ view, date }: { view: SchoolViewId; date: string | null }) {
+function ViewBody({ view, date, course }: { view: SchoolViewId; date: string | null; course: string | null }) {
   switch (view) {
     case "planning":
       return <PlanningView date={date} />;
@@ -118,6 +121,10 @@ function ViewBody({ view, date }: { view: SchoolViewId; date: string | null }) {
       return <Suspense fallback={<CardSkeleton className="min-h-[520px]" lines={6} label="cours et supports" />}><CoursesSection /></Suspense>;
     case "projets":
       return <Suspense fallback={<ProjectsSkeleton />}><ProjectsSection /></Suspense>;
+    case "resumes":
+      return <Suspense fallback={<CardSkeleton className="min-h-[360px]" lines={4} label="résumés de cours" />}><CourseNotesSection focus={course} /></Suspense>;
+    case "changements":
+      return <Suspense fallback={<CardSkeleton className="min-h-[360px]" lines={5} label="changements" />}><ChangesSection /></Suspense>;
     case "absences":
       return <Suspense fallback={<CardSkeleton className="min-h-[260px]" lines={3} label="absences" />}><AbsencesSection /></Suspense>;
     default:
@@ -156,7 +163,7 @@ export default async function EcolePage({ searchParams }: { searchParams: Search
       <Suspense fallback={<BannerSkeleton />}>
         <SchoolStatus />
       </Suspense>
-      <ViewBody view={view} date={date} />
+      <ViewBody view={view} date={date} course={typeof params.cours === "string" ? params.cours : null} />
     </div>
   );
 }

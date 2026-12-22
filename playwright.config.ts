@@ -24,6 +24,7 @@ export const DATA_DIR = process.env.E2E_DATA_DIR || path.join(__dirname, "tests"
 
 export default defineConfig({
   testDir: "tests/e2e",
+  outputDir: "test-results/app",
   timeout: 60_000,
   fullyParallel: false,
   workers: 1,
