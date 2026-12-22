@@ -1,10 +1,10 @@
-# DAILY — rapport de tests (version 0.8.0, 22 décembre 2026)
+# DAILY — rapport de tests (version 0.8.1, 22 décembre 2026)
 
 | Vérification | Résultat |
 | --- | --- |
 | Types (`tsc --noEmit`) | aucune erreur |
 | Lint (`eslint src tests`) | 0 erreur, 3 avertissements connus |
-| Tests unitaires et d'intégration (`vitest run`) | 713 réussis, 1 ignoré |
+| Tests unitaires et d'intégration (`vitest run`) | 715 réussis, 1 ignoré |
 | Build de production (`next build`) | réussi |
 | Application, ordinateur et iPhone émulé, 8 largeurs | 56 réussis, dont 1 rejoué : deux suites partageaient le même dossier de traces, corrigé |
 | Notifications et trajets, vraie boucle et vrai Chrome | 4 réussis |

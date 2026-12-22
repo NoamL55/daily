@@ -1,6 +1,6 @@
 # DAILY — cahier des charges
 
-Version 1.0, 22 décembre 2026. Décrit l'application 0.8.0 et la suite du travail.
+Version 1.0, 22 décembre 2026. Décrit l'application 0.8.1 et la suite du travail.
 
 **État** : ✅ fait et vérifié · 🟡 fait, à confirmer en usage réel · 🔒 fait, attend une action du propriétaire · ⬜ à faire
 
@@ -96,7 +96,7 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 | iPhone | Installable, sans bande noire, zones tactiles confortables | 🟡 |
 | Accessibilité | Clavier, contrastes, animations réduites respectées | 🟡 |
 | Sécurité | Connexion obligatoire, routes privées contrôlées côté serveur, secrets chiffrés | ✅ |
-| Rapidité | Pages principales servies en moins de 2 s ; mesuré entre 3 et 5 s le 22 décembre, dix pages demandées en même temps | ⬜ |
+| Rapidité | Pages principales servies en moins de 2 s. Mesuré le 22 décembre : 0,2 à 0,6 s en usage courant, environ 2 s pour la première ouverture après une pause | ✅ |
 | Hors connexion | Dernier briefing, agenda et tâches lisibles sans réseau | 🟡 pages déjà ouvertes seulement |
 | Pannes | Un fournisseur en panne ne bloque jamais une page | ✅ |
 
@@ -108,9 +108,8 @@ Technique : Next.js sur Vercel, base Neon, données éditoriales dans un dépôt
 Débloquer ce qui attend le propriétaire (partie 7), puis suivre une semaine réelle.
 **Terminé quand** : 5 briefings publiés à l'heure sur 5 jours, un résumé dicté depuis l'iPhone, une heure de départ juste sur un vrai trajet.
 
-### Lot 2 — Rapidité
-Mesurer chaque page séparément, puis afficher d'abord ce qui est déjà en base.
-**Terminé quand** : accueil, agenda et école sont servis en moins de 2 s, sur 10 mesures de suite.
+### Lot 2 — Rapidité ✅ (0.8.1)
+Accueil, agenda et école servis en moins de 0,5 s sur 10 mesures de suite. Le premier affichage après un réveil du serveur est passé de 6 s à 1,4 s.
 
 ### Lot 3 — Hors connexion
 **Terminé quand** : en mode avion, le dernier briefing, l'agenda de la semaine et les tâches s'ouvrent, avec l'heure des données.
