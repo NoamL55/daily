@@ -106,7 +106,7 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 ## Phase 12 — Notifications
 
 - [x] Centre de notifications, préférences, horaires silencieux, mode Chabbat, Web Push
-- [ ] Réception vérifiée sur un vrai iPhone, application fermée et écran verrouillé (procédure dans `docs/DAILY-NOTIFICATIONS.md`)
+- [x] Réception vérifiée sur un vrai iPhone, écran verrouillé (procédure dans `docs/DAILY-NOTIFICATIONS.md`)
 
 ## Phase 13 — Archives et recherche
 

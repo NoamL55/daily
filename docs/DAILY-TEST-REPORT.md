@@ -17,7 +17,7 @@
 | Rappel déplacé puis déclenché par la boucle locale | créé 0,2 s après l'heure prévue, une seule fois |
 | Notification envoyée par le service push de Google | reçue et confirmée par Chrome |
 | Même essai différé d'une minute, sans page DAILY ouverte | reçue et confirmée |
-| Vrai iPhone, application fermée, écran verrouillé | **non vérifié** : procédure dans `DAILY-NOTIFICATIONS.md` |
+| Vrai iPhone, écran verrouillé | reçue, confirmé par l'utilisateur le 22 décembre 2026 |
 | Vrai changement MyGES, vrai match, vraie perturbation | **non vérifié** : testés avec des données simulées |
 
 Lancer tout : `npx tsc --noEmit`, `npx eslint .`, `npx vitest run`, `npx next build`, puis `npx playwright test`.

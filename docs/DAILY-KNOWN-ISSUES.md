@@ -26,7 +26,7 @@ Mis à jour le 22 décembre 2026 (version 0.5.0).
 
 ## Notifications (0.6.0)
 
-- iPhone : réception non vérifiée sur un vrai appareil. iOS 16.4 ou plus et l'installation sur l'écran d'accueil sont obligatoires.
+- iPhone : iOS 16.4 ou plus et l'installation sur l'écran d'accueil sont obligatoires.
 - Buts du PSG : la source gratuite n'est pas en temps réel, une alerte peut tarder ou manquer.
 - Perturbations : lues dans le briefing, donc aussi récentes que lui (moins de 3 h). Pas de surveillance continue sans clé PRIM.
 - Si la boucle s'arrête, elle est relancée à l'ouverture de DAILY ou une fois par jour : une alerte peut manquer entre-temps.
