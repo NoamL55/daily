@@ -216,6 +216,16 @@ test.describe("application", () => {
         const res = await page.goto(url);
         expect(res!.status(), url).toBe(200);
       }
+      // Accueil sur téléphone : une carte vide tient sur la ligne de son titre.
+      if ((page.viewportSize()?.width ?? 1440) < 768) {
+        await page.goto("/");
+        for (const title of ["Mails importants", "Tech & IA", "Jeux vidéo", "Innovations", "Pour bien démarrer", "Le saviez-vous"]) {
+          const card = page.locator("main section").filter({ has: page.getByRole("heading", { name: title, exact: true }) }).last();
+          expect((await card.boundingBox())!.height, title).toBeLessThanOrEqual(60);
+        }
+        await page.screenshot({ path: "tests/e2e/.screenshots/accueil-vide.png", fullPage: true });
+        expect(await findOverlaps(page)).toEqual([]);
+      }
       await page.goto("/transports");
       await expect(page.locator("main")).not.toContainText("Trafic normal");
     } finally {

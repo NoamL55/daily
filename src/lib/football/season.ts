@@ -105,6 +105,8 @@ export function sameFixture(a: Match, b: Match): boolean {
   const ta = Date.parse(a.kickoff);
   const tb = Date.parse(b.kickoff);
   if (Number.isNaN(ta) || Number.isNaN(tb) || Math.abs(ta - tb) > DAY) return false;
+  // Le PSG ne joue jamais deux fois en douze heures : même match, même si l'adversaire est écrit autrement.
+  if (psgSideOf(a) && psgSideOf(a) === psgSideOf(b) && Math.abs(ta - tb) < DAY / 2) return true;
   return sameTeam(a.home, b.home) && sameTeam(a.away, b.away);
 }
 
@@ -139,6 +141,8 @@ const WANTED: Record<"v" | "n" | "d", PsgOutcome> = { v: "W", n: "D", d: "L" };
 export function competitionKey(m: Pick<Match, "competition">): string {
   const n = teamKey(m.competition.name);
   if (/champions league|ligue champions|ucl/.test(n)) return "ucl";
+  if (/intercontinental/.test(n)) return "ic";
+  if (/uefa super ?cup|supercoupe d europe/.test(n)) return "usc";
   if (/trophee champions|super ?cup/.test(n)) return "tdc";
   if (/coupe france|french cup/.test(n)) return "cdf";
   if (/\bligue ?1\b/.test(n)) return "ligue1";

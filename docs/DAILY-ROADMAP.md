@@ -37,7 +37,7 @@ P3
 - [~] Match Center · [~] espaces DARS et Le Dernier Soleil (dépôt : attend l'accès en lecture) · [x] accueil personnalisable · [~] graphiques · [x] recherche élargie aux projets et aux cours
 
 P4
-- [~] Essais sur un vrai iPhone · [ ] hors connexion complet · [ ] optimisation
+- [~] Essais sur un vrai iPhone · [x] hors connexion complet · [x] optimisation
 
 ## Phase 1 — Audit et corrections
 
@@ -77,7 +77,7 @@ P4
 - [x] Menu en groupes repliables
 - [x] Barre inférieure mobile (Accueil, Agenda, Actualités, Sport, Plus) + ajout rapide de tâche
 - [x] Recherche toujours accessible
-- [~] PWA installable, hors connexion pour les pages déjà consultées — testé en unitaire, pas sur un vrai iPhone
+- [~] PWA installable, hors connexion avec pages gardées d'avance — testé dans Chromium, pas sur un vrai iPhone
 
 ## Phase 5 — Briefing et ChatGPT
 
@@ -89,7 +89,7 @@ P4
 ## Phase 6 — PSG et football
 
 - [x] Ligue 1, Premier League, Bundesliga, Liga, Serie A, Ligue des champions, Ligue Europa
-- [x] Classements complets : 9 compétitions, dont Ligue 2 et Ligue Conférence
+- [x] Classements complets : 8 compétitions ; saisons complètes et détail des matchs ; 6 coupes et trophées
 - [x] Coupe de France
 - [~] Match Center (selon couverture du fournisseur gratuit : voir DAILY-INTEGRATIONS.md)
 - [~] Notifications de match : codées et testées en simulation, à vérifier sur un vrai match

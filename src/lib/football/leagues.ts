@@ -1,5 +1,5 @@
 import type { Injury, TeamInjuries } from "@/lib/schema/briefing";
-import { isPsgTeam, teamKey } from "./season";
+import { isPsgTeam, sameFixture, teamKey } from "./season";
 import type { Match, Standing, StandingRow, TeamRef } from "./types";
 
 /**
@@ -13,6 +13,8 @@ export type LeagueDef = {
   key: string;
   /** Identifiant TheSportsDB, vérifié avec lookupleague.php le 21/12/2026. */
   id: string;
+  /** Code de la compétition chez ESPN. */
+  code: string;
   name: string;
   country: string;
   kind: "league" | "cup";
@@ -23,16 +25,50 @@ export type LeagueDef = {
 };
 
 export const LEAGUES: LeagueDef[] = [
-  { key: "ligue-1", id: "4334", name: "Ligue 1", country: "France", kind: "league", teams: 18, rounds: 34 },
-  { key: "ligue-2", id: "4401", name: "Ligue 2", country: "France", kind: "league", teams: 18, rounds: 34 },
-  { key: "premier-league", id: "4328", name: "Premier League", country: "Angleterre", kind: "league", teams: 20, rounds: 38 },
-  { key: "bundesliga", id: "4331", name: "Bundesliga", country: "Allemagne", kind: "league", teams: 18, rounds: 34 },
-  { key: "liga", id: "4335", name: "Liga", country: "Espagne", kind: "league", teams: 20, rounds: 38 },
-  { key: "serie-a", id: "4332", name: "Serie A", country: "Italie", kind: "league", teams: 20, rounds: 38 },
-  { key: "ligue-des-champions", id: "4480", name: "Ligue des champions", country: "Europe", kind: "cup", teams: 36, rounds: 8 },
-  { key: "ligue-europa", id: "4481", name: "Ligue Europa", country: "Europe", kind: "cup", teams: 36, rounds: 8 },
-  { key: "ligue-conference", id: "5071", name: "Ligue Conférence", country: "Europe", kind: "cup", teams: 36, rounds: 6 },
+  { key: "ligue-1", id: "4334", code: "fra.1", name: "Ligue 1", country: "France", kind: "league", teams: 18, rounds: 34 },
+  { key: "premier-league", id: "4328", code: "eng.1", name: "Premier League", country: "Angleterre", kind: "league", teams: 20, rounds: 38 },
+  { key: "bundesliga", id: "4331", code: "ger.1", name: "Bundesliga", country: "Allemagne", kind: "league", teams: 18, rounds: 34 },
+  { key: "liga", id: "4335", code: "esp.1", name: "Liga", country: "Espagne", kind: "league", teams: 20, rounds: 38 },
+  { key: "serie-a", id: "4332", code: "ita.1", name: "Serie A", country: "Italie", kind: "league", teams: 20, rounds: 38 },
+  { key: "ligue-des-champions", id: "4480", code: "uefa.champions", name: "Ligue des champions", country: "Europe", kind: "cup", teams: 36, rounds: 8 },
+  { key: "ligue-europa", id: "4481", code: "uefa.europa", name: "Ligue Europa", country: "Europe", kind: "cup", teams: 36, rounds: 8 },
+  { key: "ligue-conference", id: "5071", code: "uefa.europa.conf", name: "Ligue Conférence", country: "Europe", kind: "cup", teams: 36, rounds: 6 },
 ];
+
+/** Coupe à élimination directe : pas de classement, seulement des tours. */
+export type CupDef = {
+  key: string;
+  /** Identifiant TheSportsDB s'il existe, pour regrouper les deux sources ; sinon « espn-… ». */
+  id: string;
+  /** Code de la compétition chez ESPN, vérifié le 22/12/2026. */
+  code: string;
+  name: string;
+  country: string;
+  category: "europe" | "cup";
+  /** Coupe que le PSG peut jouer. */
+  psg: boolean;
+};
+
+export const CUPS: CupDef[] = [
+  { key: "coupe-de-france", id: "4484", code: "fra.coupe_de_france", name: "Coupe de France", country: "France", category: "cup", psg: true },
+  { key: "trophee-des-champions", id: "4901", code: "fra.super_cup", name: "Trophée des champions", country: "France", category: "cup", psg: true },
+  { key: "supercoupe-d-europe", id: "espn-uefa.super_cup", code: "uefa.super_cup", name: "Supercoupe d'Europe", country: "Europe", category: "europe", psg: true },
+  { key: "coupe-intercontinentale", id: "espn-fifa.intercontinental_cup", code: "fifa.intercontinental_cup", name: "Coupe intercontinentale", country: "Monde", category: "europe", psg: true },
+  { key: "coupe-du-roi", id: "espn-esp.copa_del_rey", code: "esp.copa_del_rey", name: "Coupe du Roi", country: "Espagne", category: "cup", psg: false },
+  { key: "supercoupe-d-espagne", id: "espn-esp.super_cup", code: "esp.super_cup", name: "Supercoupe d'Espagne", country: "Espagne", category: "cup", psg: false },
+];
+export const cupByKey = (key: string | undefined | null) => CUPS.find((c) => c.key === key);
+/** Toute compétition suivie, championnat ou coupe. */
+export type Competition = Pick<CupDef, "key" | "id" | "code" | "name">;
+export const competitionByKey = (key: string | undefined | null): Competition | undefined => [...LEAGUES, ...CUPS].find((c) => c.key === key);
+export const competitionById = (id: string | undefined | null): Competition | undefined => [...LEAGUES, ...CUPS].find((c) => c.id === id);
+export const cupById = (id: string | undefined | null) => CUPS.find((c) => c.id === id);
+
+/** Ordre des onglets de la rubrique Football : les compétitions françaises d'abord, puis l'Europe et le monde. */
+export const FOOTBALL_TABS: Array<{ key: string; name: string }> = [
+  "ligue-1", "coupe-de-france", "trophee-des-champions", "ligue-des-champions", "supercoupe-d-europe", "coupe-intercontinentale",
+  "premier-league", "bundesliga", "liga", "coupe-du-roi", "supercoupe-d-espagne", "serie-a", "ligue-europa", "ligue-conference",
+].map((key) => [...LEAGUES, ...CUPS].find((c) => c.key === key)!);
 
 /** Codes TheSportsDB des tours à élimination directe, dans l'ordre de la compétition. */
 export const KNOCKOUT_ROUNDS = [170, 180, 125, 150, 200] as const;
@@ -50,6 +86,10 @@ export function leagueById(id: string | undefined | null): LeagueDef | undefined
 const NAMES: Array<[RegExp, string]> = [
   [/^french ligue 1$|^ligue 1$/i, "Ligue 1"],
   [/^french ligue 2$|^ligue 2$/i, "Ligue 2"],
+  [/uefa super ?cup|supercoupe d.europe/i, "Supercoupe d'Europe"],
+  [/intercontinental/i, "Coupe intercontinentale"],
+  [/copa del rey|coupe du roi/i, "Coupe du Roi"],
+  [/supercopa de espa|spanish super ?cup|spanish supercopa/i, "Supercoupe d'Espagne"],
   [/premier league/i, "Premier League"],
   [/bundesliga/i, "Bundesliga"],
   [/la ?liga/i, "Liga"],
@@ -71,7 +111,7 @@ export type CompetitionCategory = "league" | "europe" | "cup" | "other";
 
 export const CATEGORY_LABEL: Record<CompetitionCategory, string> = {
   league: "Championnat",
-  europe: "Coupes d'Europe",
+  europe: "Coupes d'Europe et du monde",
   cup: "Coupes nationales",
   other: "Autres matchs",
 };
@@ -81,8 +121,10 @@ const CATEGORY_ORDER: CompetitionCategory[] = ["league", "europe", "cup", "other
 export function competitionCategory(c: Pick<Match["competition"], "id" | "name">): CompetitionCategory {
   const def = leagueById(c.id);
   if (def) return def.kind === "league" ? "league" : "europe";
+  const cup = cupById(c.id);
+  if (cup) return cup.category;
   const n = c.name.toLowerCase();
-  if (/uefa|champions league|europa|conference/.test(n)) return "europe";
+  if (/uefa|champions league|europa|conference|intercontinental/.test(n)) return "europe";
   if (/cup|coupe|copa|pokal|coppa|troph|super ?cup|supercopa|supercoppa|shield/.test(n)) return "cup";
   if (/friendl|amical/.test(n)) return "other";
   if (/league|liga|ligue|serie|bundesliga|eredivisie|primeira/.test(n)) return "league";
@@ -137,6 +179,21 @@ export function groupByRound(matches: Match[], order: "asc" | "desc" = "asc"): R
   for (const g of out) g.matches.sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
   const first = (g: RoundGroup) => Date.parse(g.matches[0].kickoff);
   out.sort((a, b) => first(a) - first(b));
+  return order === "desc" ? out.reverse() : out;
+}
+
+/** Regroupe des matchs par jour, à l'heure de Paris (« samedi 20 décembre »). */
+export function groupByDay(matches: Match[], order: "asc" | "desc" = "asc"): RoundGroup[] {
+  const day = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" });
+  const label = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" });
+  const groups = new Map<string, RoundGroup>();
+  for (const m of [...matches].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))) {
+    const at = new Date(m.kickoff);
+    const key = day.format(at);
+    if (!groups.has(key)) groups.set(key, { key, label: label.format(at), round: null, matches: [] });
+    groups.get(key)!.matches.push(m);
+  }
+  const out = [...groups.values()];
   return order === "desc" ? out.reverse() : out;
 }
 
@@ -261,7 +318,7 @@ export type CompetitionGroup = {
  */
 export function teamMatchesByCompetition(teamId: string, lists: Match[][]): CompetitionGroup[] {
   const byId = new Map<string, Match>();
-  for (const list of lists) for (const m of list) if (playsIn(m, teamId) && !byId.has(m.id)) byId.set(m.id, m);
+  for (const list of lists) for (const m of list) if (playsIn(m, teamId) && !byId.has(m.id) && ![...byId.values()].some((x) => sameFixture(x, m))) byId.set(m.id, m);
   const groups = new Map<string, CompetitionGroup>();
   for (const m of byId.values()) {
     const key = m.competition.id || m.competition.name;

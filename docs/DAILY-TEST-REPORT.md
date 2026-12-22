@@ -1,14 +1,14 @@
-# DAILY — rapport de tests (version 0.8.1, 22 décembre 2026)
+# DAILY — rapport de tests (version 0.9.0, 22 décembre 2026)
 
 | Vérification | Résultat |
 | --- | --- |
 | Types (`tsc --noEmit`) | aucune erreur |
 | Lint (`eslint src tests`) | 0 erreur, 3 avertissements connus |
-| Tests unitaires et d'intégration (`vitest run`) | 715 réussis, 1 ignoré |
+| Tests unitaires et d'intégration (`vitest run`) | 727 réussis, 1 ignoré |
 | Build de production (`next build`) | réussi |
-| Application, ordinateur et iPhone émulé, 8 largeurs | 56 réussis, dont 1 rejoué : deux suites partageaient le même dossier de traces, corrigé |
-| Notifications et trajets, vraie boucle et vrai Chrome | 4 réussis |
-| Voix, résumés, changements, accueil et dépôt (`playwright.assistant.config.ts`) | 6 réussis, avec du vrai son calculé et lu dans Chrome |
+| Application, ordinateur et iPhone émulé, 8 largeurs | 56 réussis |
+| Notifications et trajets, vraie boucle et vrai Chrome | 4 réussis ; un passage précédent avait échoué : accusé de réception du service push de Google absent après 45 s, non reproduit depuis |
+| Voix, résumés, changements, accueil, dépôt et lecture hors connexion (`playwright.assistant.config.ts`) | 8 réussis, avec du vrai son calculé et lu dans Chrome |
 
 Simulés dans ces essais : la reconnaissance vocale (micro factice), les cours (fictifs) et le dépôt GitHub (accès refusé).
 

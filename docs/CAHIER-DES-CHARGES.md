@@ -1,6 +1,6 @@
 # DAILY — cahier des charges
 
-Version 1.0, 22 décembre 2026. Décrit l'application 0.8.1 et la suite du travail.
+Version 1.0, 22 décembre 2026. Décrit l'application 0.9.0 et la suite du travail.
 
 **État** : ✅ fait et vérifié · 🟡 fait, à confirmer en usage réel · 🔒 fait, attend une action du propriétaire · ⬜ à faire
 
@@ -97,7 +97,7 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 | Accessibilité | Clavier, contrastes, animations réduites respectées | 🟡 |
 | Sécurité | Connexion obligatoire, routes privées contrôlées côté serveur, secrets chiffrés | ✅ |
 | Rapidité | Pages principales servies en moins de 2 s. Mesuré le 22 décembre : 0,2 à 0,6 s en usage courant, environ 2 s pour la première ouverture après une pause | ✅ |
-| Hors connexion | Dernier briefing, agenda et tâches lisibles sans réseau | 🟡 pages déjà ouvertes seulement |
+| Hors connexion | Dernier briefing, agenda et tâches lisibles sans réseau | 🟡 testé dans Chromium, à confirmer sur iPhone |
 | Pannes | Un fournisseur en panne ne bloque jamais une page | ✅ |
 
 Technique : Next.js sur Vercel, base Neon, données éditoriales dans un dépôt GitHub privé. Détail dans `DAILY-ARCHITECTURE.md`.
@@ -111,14 +111,15 @@ Débloquer ce qui attend le propriétaire (partie 7), puis suivre une semaine r�
 ### Lot 2 — Rapidité ✅ (0.8.1)
 Accueil, agenda et école servis en moins de 0,5 s sur 10 mesures de suite. Le premier affichage après un réveil du serveur est passé de 6 s à 1,4 s.
 
-### Lot 3 — Hors connexion
+### Lot 3 — Hors connexion ✅ (0.9.0, à confirmer sur iPhone)
 **Terminé quand** : en mode avion, le dernier briefing, l'agenda de la semaine et les tâches s'ouvrent, avec l'heure des données.
 
-### Lot 4 — Accueil plus dense
+### Lot 4 — Accueil plus dense ✅ (0.9.0)
 **Terminé quand** : aucune carte vide n'occupe plus d'une ligne sur téléphone.
 
 ### Lot 5 — Sport et Le Dernier Soleil
-Comparatif des fournisseurs, rubriques par technologie, galerie.
+Fournisseur choisi : flux public d'ESPN, gratuit et sans clé, saisons complètes avec buts, compositions et statistiques. Écartés : football-data.org (offre gratuite sans compositions ni direct) et API-Football (100 appels par jour). Limite : flux sans documentation officielle, TheSportsDB reste en secours.
+Reste : rubriques par technologie, galerie.
 **Terminé quand** : le comparatif est écrit avec ses limites gratuites, et chaque rubrique contient au moins une fiche sourcée.
 
 ## 7. Actions du propriétaire

@@ -78,7 +78,7 @@ export type Cached<T> = { value: T; fetchedAt: string; stale: boolean; error?: s
  * (journées, saisons, classements, équipes) sont donc aussi gardées dans la base, et rechargées
  * en mémoire au premier appel de chaque instance. Les données en direct ne sont pas persistées.
  */
-const PERSIST = /^(round|season|table|team|squad|player):/;
+const PERSIST = /^(round|season|table|team|squad|player|psg-espn):/;
 let warming: Promise<void> | null = null;
 let warmedAt = 0;
 

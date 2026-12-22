@@ -11,12 +11,11 @@ import type { Match, Standing, StandingRow, TeamRef } from "./types";
  * officielle : il peut changer ou s'arrêter, donc TheSportsDB et le classement calculé restent en secours.
  */
 const ID = "espn";
-configureLimiter(ID, 12);
+configureLimiter(ID, 40);
 export const TABLE_SOURCE = { name: "ESPN", url: "https://www.espn.com/soccer/standings" } as const;
 
-/** Identifiant TheSportsDB → code de la compétition. */
-const CODES: Record<string, string> = { "4334": "fra.1", "4401": "fra.2", "4328": "eng.1", "4331": "ger.1", "4335": "esp.1", "4332": "ita.1", "4480": "uefa.champions", "4481": "uefa.europa", "5071": "uefa.europa.conf" };
-export const hasFullTable = (leagueId: string) => leagueId in CODES;
+const codeOf = (leagueId: string) => LEAGUES.find((l) => l.id === leagueId)?.code;
+export const hasFullTable = (leagueId: string) => codeOf(leagueId) !== undefined;
 
 type Stat = { name?: string; value?: number };
 type Entry = { team?: { id?: string; displayName?: string; shortDisplayName?: string; abbreviation?: string; logos?: Array<{ href?: string }> }; note?: { description?: string }; stats?: Stat[] };
@@ -42,7 +41,7 @@ export function parseTable(json: unknown, leagueId: string, season: string): Sta
 }
 
 export async function fetchTable(leagueId: string, season: string): Promise<Standing | null> {
-  const code = CODES[leagueId];
+  const code = codeOf(leagueId);
   if (!code) return null;
   try {
     const res = await limitedFetch(ID, `https://site.api.espn.com/apis/v2/sports/soccer/${code}/standings`, { headers: { Accept: "application/json" } });
@@ -62,6 +61,14 @@ const key = (name: string) => {
   const k = teamKey(name.replace(/&/g, " and ").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/\bSt\.?[ -]/g, "Saint ").replace(/^RB /, "Red Bull ")).replace(/\b(cf|afc|ac|ca|sv|fk|sk|vfl|vfb|tsg|\d+)\b/g, " ").replace(/\s+/g, " ").trim();
   return ALIASES.find(([a]) => a === k)?.[1] ?? k;
 };
+
+/** Remplace les clubs d'ESPN par ceux que DAILY connaît déjà (fiche, logo) ; un doute = le club d'ESPN reste. */
+export function linkMatches(matches: Match[], known: TeamRef[]): Match[] {
+  const teams = [...new Map(matches.flatMap((m) => [m.home, m.away]).map((t) => [t.id, t])).values()];
+  const linked = linkTeams({ competition: { id: "", name: "" }, season: "", rows: teams.map((team) => ({ team, rank: 0, played: 0, points: 0 })) }, known);
+  const by = new Map(teams.map((t, i) => [t.id, linked.rows[i].team]));
+  return matches.map((m) => ({ ...m, home: by.get(m.home.id)!, away: by.get(m.away.id)! }));
+}
 
 /**
  * Rattache chaque ligne au club déjà connu de DAILY (fiche, logo, blessés, PSG surligné) et ajoute la forme.

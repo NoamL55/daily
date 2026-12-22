@@ -19,7 +19,6 @@ Mis à jour le 22 décembre 2026 (version 0.8.0).
 ## Pas encore fait
 
 - Audit comparatif des fournisseurs de football.
-- Le cache des fichiers statiques du service worker n'est purgé qu'en changeant son nom de version.
 - Rubriques sans vue dédiée dans le menu : « Devoirs » (les devoirs sont dans Tâches).
 
 ## Réveil et trajets (0.7.0)
@@ -44,3 +43,4 @@ Mis à jour le 22 décembre 2026 (version 0.8.0).
 - **Dictée** : c'est celle du navigateur. Le son est transcrit par Apple ou Google, DAILY ne reçoit que le texte. Sans prise en charge, le micro du clavier reste disponible.
 - **Invitation au résumé** : elle suit les heures MyGES. Un cours qui finit plus tôt sans mise à jour MyGES garde l'heure prévue. Elle expire après 3 h.
 - **Dépôt privé** : lisible seulement si le jeton GitHub de DAILY a accès à ce dépôt (Contents, Issues et Pull requests en lecture).
+- Football : le flux d'ESPN est public mais sans documentation officielle ; s'il change, DAILY retombe sur TheSportsDB (listes plus courtes) et le signale.

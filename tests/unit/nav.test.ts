@@ -118,7 +118,7 @@ function loadServiceWorker(network: (req: { url: string; mode?: string }) => Pro
   };
   const handlers: Record<string, Handler> = {};
   const self = { location: { origin: "https://daily.test" }, addEventListener: (type: string, fn: Handler) => (handlers[type] = fn), skipWaiting: () => undefined, clients: { claim: () => undefined } };
-  vm.runInNewContext(readFileSync(path.join(ROOT, "public", "sw.js"), "utf8"), { self, caches, fetch: network, URL, Response, Set, Math, Promise });
+  vm.runInNewContext(readFileSync(path.join(ROOT, "public", "sw.js"), "utf8"), { self, caches, fetch: network, URL, Response, Request, Headers, Set, Math, Promise, Date, Number, String, RegExp, setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms).unref() });
 
   async function dispatch(url: string, init: { method?: string; mode?: string; headers?: Record<string, string> } = {}) {
     let responded = null as Promise<Response> | null;
@@ -169,9 +169,11 @@ describe("service worker hors connexion", () => {
     expect(await sw.dispatch("/api/v1/briefings/latest", { mode: "navigate" })).toBeNull();
     expect(await sw.dispatch("/api/auth/login", { method: "POST" })).toBeNull();
     expect(await sw.dispatch("/login", { mode: "navigate" })).toBeNull();
-    expect(await sw.dispatch("/actus?_rsc=abc")).toBeNull();
-    expect(await sw.dispatch("/actus", { headers: { RSC: "1" } })).toBeNull();
+    // Préchargement : le worker ne s'en mêle pas. Changement de page : relayé au réseau, jamais gardé.
+    expect(await sw.dispatch("/actus?_rsc=abc", { headers: { "Next-Router-Prefetch": "1" } })).toBeNull();
     expect(calls).toEqual([]);
+    expect(await (await sw.dispatch("/actus", { headers: { RSC: "1" } }))!.text()).toBe("x");
+    expect(calls).toHaveLength(1);
     expect(sw.stores.get("daily-pages-v1")?.size ?? 0).toBe(0);
   });
 

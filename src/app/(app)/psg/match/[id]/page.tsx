@@ -13,7 +13,8 @@ import { isGoal, isLive } from "@/components/sections/football/format";
 import { MatchVideo } from "@/components/sections/video/MatchVideo";
 import { teamHref } from "@/components/sections/football/StandingTable";
 import { isPsg, matchDetail, providerInfo, ttlFor, type MatchDetail } from "@/lib/football";
-import { leagueById } from "@/lib/football/leagues";
+import { ESPN_SOURCE } from "@/lib/football/espn";
+import { cupById, leagueById } from "@/lib/football/leagues";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: "Match" };
@@ -91,13 +92,13 @@ export default async function MatchPage({ params, searchParams }: Props) {
   const tab: Tab = TABS.find((t) => t.key === requested)?.key ?? "resume";
 
   const result = await matchDetail(id);
-  const info = providerInfo();
   const match = result.value;
+  const info = id.startsWith("espn-") ? { attribution: ESPN_SOURCE, partial: false } : providerInfo();
   if (!match && !result.stale) notFound();
 
   // Retour vers la rubrique d'origine : PSG pour ses matchs, Football (sur la bonne compétition) pour les autres.
   const psgMatch = !match || isPsg(match.home) || isPsg(match.away);
-  const league = match ? leagueById(match.competition.id) : undefined;
+  const league = match ? (cupById(match.competition.id) ?? leagueById(match.competition.id)) : undefined;
   const back = psgMatch ? { href: "/psg", label: "PSG" } : { href: league ? `/football?ligue=${league.key}` : "/football", label: "Football" };
   const teams = match ? [match.home, match.away].map((t) => ({ t, href: teamHref(t) })).filter((x): x is { t: MatchDetail["home"]; href: string } => x.href !== null) : [];
 

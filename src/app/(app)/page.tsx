@@ -1,4 +1,4 @@
-import { CalendarDays, CloudOff, CloudSun, Cpu, FlaskConical, Gamepad2, Headphones, Lightbulb, Mail, Newspaper, Shield, Sparkles, TrainFront, TriangleAlert } from "lucide-react";
+import { CalendarDays, CloudSun, Cpu, FlaskConical, Gamepad2, Headphones, Lightbulb, Mail, Newspaper, Shield, Sparkles, TrainFront, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
 import { ArticleHero, ArticleRow } from "@/components/sections/Articles";
@@ -10,7 +10,7 @@ import { ScheduleTimeline } from "@/components/sections/Schedule";
 import { entriesToSchedule } from "@/components/sections/agenda/shared";
 import { ShabbatCard } from "@/components/sections/Shabbat";
 import { HourlyStrip, WeatherIcon, weatherBackdrop } from "@/components/sections/Weather";
-import { Card, CardHeader, Chip, Empty } from "@/components/ui/Card";
+import { Card, CardHeader, Chip, EmptyCard } from "@/components/ui/Card";
 import { BigClock } from "@/components/ui/Live";
 import { FreshnessChip, SourceLink } from "@/components/ui/Meta";
 import { allArticles } from "@/lib/briefings";
@@ -146,25 +146,26 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
     resume: (
       <div className={place("resume", "min-w-0")}><BriefingDigest groups={digest} /></div>
     ),
-    planning: (
+    planning: !schedule.length ? (
+      <EmptyCard index={1} tone="planning" icon={<CalendarDays size={17} />} title="Planning" href={link("/planning")} status="Rien de prévu" className={place("planning", "")}>Aucun événement connu pour cette journée.</EmptyCard>
+    ) : (
       <Card index={1} tone="planning" className={place("planning", "pb-5")}>
         <CardHeader icon={<CalendarDays size={17} />} title="Planning" href={link("/planning")} meta={fromAgenda ? <Chip color="var(--ok)">{agendaSync ? `MyGES, synchronisé à ${formatTime(agendaSync)}` : "Agenda"}</Chip> : usesHabit ? <span className="text-warn">Habituel, non confirmé</span> : <FreshnessChip checkedAt={briefing?.freshness.schedule} />} />
         <div className="px-5 pt-4">
-          {schedule.length ? (
-            <ScheduleTimeline events={schedule} date={plan ? edition.today : date} isToday={Boolean(plan)} compact />
-          ) : (
-            <Empty icon={<CalendarDays size={26} />} title="Rien de prévu" className="!py-10">Aucun événement connu pour cette journée.</Empty>
-          )}
+          <ScheduleTimeline events={schedule} date={plan ? edition.today : date} isToday={Boolean(plan)} compact />
           <p className="mt-3 text-[12px] text-fg3">Source : {fromAgenda ? (agendaSync ? `agenda, MyGES synchronisé à ${formatTime(agendaSync)}` : "agenda DAILY") : usesHabit ? "planning habituel, non confirmé" : "briefing"}</p>
         </div>
       </Card>
     ),
-    mails: (
+    mails: !emails.length ? (
+      <EmptyCard index={2} tone="mails" icon={<Mail size={17} />} title="Mails importants" href={link("/mails")} status={mailCheck.verified ? "Rien à signaler" : "Non vérifiés"} className={place("mails", "")}>
+        {mailCheck.verified ? "Boîte vérifiée : aucun mail important." : briefing ? "Ce briefing ne dit pas que la boîte a été vérifiée : l'absence de mail n'est pas confirmée." : "Les mails sont sélectionnés dans le briefing."}
+      </EmptyCard>
+    ) : (
       <Card index={2} tone="mails" className={place("mails", "pb-4")}>
         <CardHeader icon={<Mail size={17} />} title="Mails importants" href={link("/mails")} meta={openEmails.length ? <Chip>{openEmails.length} à suivre</Chip> : null} />
         <div className="space-y-1 px-3 pt-3">
-          {emails.length ? (
-            emails.slice(0, 3).map((email) => (
+          {emails.slice(0, 3).map((email) => (
               <Link key={email.id} href={deepLink("/mails", { params: { id: email.id }, edition: archiveDate, hash: anchorId.mail(email.id) })}className={`pressable hover-fill flex items-start gap-3 rounded-[var(--radius-xs)] px-2 py-2 ${email.state === "resolved" ? "opacity-60" : ""}`}>
                 <span className="dot mt-[7px]" style={{ color: EMAIL_STATE[email.state].color }} title={EMAIL_STATE[email.state].label} />
                 <span className="min-w-0">
@@ -172,19 +173,16 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
                   <span className="block truncate text-[13px] text-fg2">{email.from} · {EMAIL_STATE[email.state].label}{email.state !== "resolved" && email.deadline ? ` · échéance ${email.deadline}` : ""}</span>
                 </span>
               </Link>
-            ))
-          ) : mailCheck.verified ? (
-            <Empty icon={<Mail size={24} />} title="Aucun mail important" className="!py-6">Boîte vérifiée : rien à signaler.</Empty>
-          ) : (
-            <Empty icon={<Mail size={24} />} title="Mails non vérifiés" className="!py-6">{briefing ? "Ce briefing ne dit pas que la boîte a été vérifiée : l'absence de mail n'est pas confirmée." : "Les mails sont sélectionnés dans le briefing."}</Empty>
-          )}
+            ))}
         </div>
       </Card>
     ),
-    meteo: (
+    meteo: !weather ? (
+      <EmptyCard index={3} tone="weather" icon={<CloudSun size={17} />} title="Météo" href="/meteo" status={archiveDate ? "Non archivée" : "Indisponible"} className={place("meteo", "")}>
+        {archiveDate ? "Les prévisions ne sont affichées que pour aujourd'hui." : "Le service météo ne répond pas. Aucune valeur n'est affichée plutôt qu'une valeur fausse."}
+      </EmptyCard>
+    ) : (
       <Card index={3} tone="weather" className={place("meteo", "relative overflow-hidden pb-4")}>
-        {weather ? (
-          <>
             <div className="absolute inset-0 opacity-55" style={{ background: weatherBackdrop(weather.current.condition, weather.current.isDay) }} aria-hidden />
             <div className="on-photo relative">
               <Link href="/meteo" className="pressable block px-5 pt-4">
@@ -203,13 +201,6 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
               <div className="mt-2 px-3"><HourlyStrip weather={weather} count={10} /></div>
               {briefing?.weather?.advice ? <p className="muted mx-5 mt-2 border-t border-white/15 pt-2.5 text-[13.5px]">{briefing.weather.advice}</p> : null}
             </div>
-          </>
-        ) : (
-          <>
-            <CardHeader icon={<CloudSun size={17} />} title="Météo" href="/meteo" />
-            <Empty icon={<CloudOff size={26} />} title={archiveDate ? "Météo non archivée" : "Météo indisponible"}>{archiveDate ? "Les prévisions ne sont affichées que pour aujourd'hui." : "Le service météo ne répond pas. Aucune valeur n'est affichée plutôt qu'une valeur fausse."}</Empty>
-          </>
-        )}
       </Card>
     ),
     transports: (
@@ -232,11 +223,11 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
     une: headline && briefing ? (
         <ArticleHero article={headline.article} section={headline.section} date={briefing.date} priority className={place("une", "")} />
       ) : (
-        <Card index={5} tone="news" className={place("une", "grid min-h-[300px] place-items-center")}>
-          <Empty icon={<Newspaper size={30} />} title="Pas encore d'actualités">Le briefing du matin est publié chaque jour vers 8 h. Les actualités apparaîtront ici dès sa publication.</Empty>
-        </Card>
+        <EmptyCard index={5} tone="news" icon={<Newspaper size={17} />} title="À la une" href={link("/actus")} status="Pas encore d'actualités" className={place("une", "")}>Le briefing du matin est publié chaque jour vers 8 h. Les actualités apparaîtront ici dès sa publication.</EmptyCard>
       ),
-    psg: (
+    psg: !providerNext && !providerLast && !nextMatch && !lastMatch && !unavailable.length && !psgNews.length ? (
+      <EmptyCard index={6} tone="psg" icon={<Shield size={17} />} title="PSG" href={link("/psg")} status="Pas d'information" className={place("psg", "")}>Résultats, calendrier et infirmerie arrivent avec le briefing.</EmptyCard>
+    ) : (
       <Card index={6} tone="psg" className={place("psg", "pb-4")}>
         <CardHeader icon={<Shield size={17} />} title="PSG" href={link("/psg")} meta={unavailable.length ? <Chip color="var(--warn)">{unavailable.length} à l'infirmerie</Chip> : null} />
         <div className="space-y-2.5 px-4 pt-3">
@@ -247,40 +238,46 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
           {!providerNext && !providerLast && !nextMatch && !lastMatch && !unavailable.length && psgNews[0] && briefing ? (
             <div className="-mx-2">{psgNews.slice(0, 2).map((a) => <ArticleRow key={a.id} article={a} section="psg" date={briefing.date} />)}</div>
           ) : null}
-          {!providerNext && !providerLast && !nextMatch && !lastMatch && !unavailable.length && !psgNews.length ? <Empty icon={<Shield size={24} />} title="Pas d'information PSG" className="!py-6">Résultats, calendrier et infirmerie arrivent avec le briefing.</Empty> : null}
         </div>
       </Card>
     ),
-    actus: (
+    actus: !news.length || !briefing ? (
+      <EmptyCard index={7} tone="news" icon={<Newspaper size={17} />} title="Actualités" href={link("/actus")} status="Aucune autre actualité" className={place("actus", "")} />
+    ) : (
       <Card index={7} tone="news" className={place("actus", "pb-3")}>
         <CardHeader icon={<Newspaper size={17} />} title="Actualités" href={link("/actus")} meta={<FreshnessChip checkedAt={briefing?.freshness.news} freshMinutes={360} staleMinutes={1440} />} />
         <div className="px-3 pt-2">
-          {news.length && briefing ? news.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />) : <Empty title="Aucune autre actualité" className="!py-6" />}
+          {news.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />)}
         </div>
       </Card>
     ),
-    tech: (
+    tech: !tech.length || !briefing ? (
+      <EmptyCard index={8} tone="tech" icon={<Cpu size={17} />} title="Tech & IA" href={link("/tech")} status="Aucune actualité" className={place("tech", "")} />
+    ) : (
       <Card index={8} tone="tech" className={place("tech", "pb-3")}>
         <CardHeader icon={<Cpu size={17} />} title="Tech & IA" href={link("/tech")} meta={criticalAlerts.length ? <span data-tone="security"><Chip>{criticalAlerts.length} alerte{criticalAlerts.length > 1 ? "s" : ""} de sécurité</Chip></span> : null} />
         <div className="px-3 pt-2">
-          {tech.length && briefing ? tech.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />) : <Empty title="Aucune actualité tech" className="!py-6" />}
+          {tech.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />)}
         </div>
       </Card>
     ),
-    jeux: (
+    jeux: !games.length || !briefing ? (
+      <EmptyCard index={9} tone="gaming" icon={<Gamepad2 size={17} />} title="Jeux vidéo" href={link("/jeux")} status="Aucune actualité" className={place("jeux", "")} />
+    ) : (
       <Card index={9} tone="gaming" className={place("jeux", "pb-3")}>
         <CardHeader icon={<Gamepad2 size={17} />} title="Jeux vidéo" href={link("/jeux")} meta={<FreshnessChip checkedAt={briefing?.freshness.gaming} freshMinutes={720} staleMinutes={2880} />} />
         <div className="px-3 pt-2">
-          {games.length && briefing ? games.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />) : <Empty title="Aucune actualité jeux vidéo" className="!py-6" />}
+          {games.map((a) => <ArticleRow key={a.article.id} article={a.article} section={a.section} date={briefing.date} />)}
         </div>
       </Card>
     ),
-    innovations: (
+    innovations: !flagged.length ? (
+      <EmptyCard index={9} tone="innovation" icon={<FlaskConical size={17} />} title="Innovations" href="/innovations" status="Rien de nouveau" className={place("innovations", "")}>Aucune découverte pertinente n&apos;est signalée dans ce briefing. La base complète reste consultable.</EmptyCard>
+    ) : (
       <Card index={9} tone="innovation" className={place("innovations", "pb-4")}>
         <CardHeader icon={<FlaskConical size={17} />} title="Innovations" href="/innovations" meta={refs.length ? <Chip>{refs.length} signalée{refs.length > 1 ? "s" : ""}</Chip> : null} />
         <div className="space-y-2 px-4 pt-3">
-          {flagged.length ? (
-            flagged.map(({ ref, item }) => (
+          {flagged.map(({ ref, item }) => (
               <Link key={`${ref.project}-${ref.id}`} href={deepLink(PROJECT_META[ref.project].href, { params: { fiche: ref.id } })} data-tone={PROJECT_META[ref.project].tone} className="pressable well block px-3.5 py-2.5">
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate font-semibold">{item?.name ?? ref.id}</span>
@@ -289,10 +286,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
                 <span className="clamp-2 mt-0.5 block text-[13px] text-fg2">{ref.note ?? item?.useCase ?? "Fiche introuvable dans la base."}</span>
                 {item ? <span className="mt-1 block text-[12px] text-fg3">Priorité {PRIORITY_META[item.priority].label.toLowerCase()} · {STATUS_META[item.status].label}</span> : <span className="mt-1 block text-[12px] text-warn">Fiche introuvable dans la base</span>}
               </Link>
-            ))
-          ) : (
-            <Empty icon={<FlaskConical size={24} />} title="Rien de nouveau aujourd'hui" className="!py-6">Aucune découverte pertinente n'est signalée dans ce briefing. La base complète reste consultable.</Empty>
-          )}
+            ))}
         </div>
       </Card>
     ),
@@ -301,31 +295,23 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
           <ShabbatCard shabbat={briefing?.shabbat ?? null} live={liveShabbat} compact />
         </div>
       ) : null,
-    motivation: (
+    motivation: !briefing?.motivation ? (
+      <EmptyCard index={10} tone="motivation" icon={<Sparkles size={17} />} title="Pour bien démarrer" status="Avec le briefing" className={place("motivation", "")}>La motivation du jour arrive avec le briefing.</EmptyCard>
+    ) : (
       <Card index={10} tone="motivation" tinted className={place("motivation", "p-5 md:p-6")}>
         <div className="flex items-center gap-2 text-[15px]" style={{ color: "var(--tone)" }}><Sparkles size={17} aria-hidden /><h2 className="title">Pour bien démarrer</h2></div>
-        {briefing?.motivation ? (
-          <>
             <p className="editorial mt-3 text-[23px] !leading-snug md:text-[27px]">{briefing.motivation.text}</p>
             {briefing.motivation.tip ? <p className="well mt-4 px-4 py-3 text-[14.5px]"><span className="font-semibold">Le conseil du jour. </span>{briefing.motivation.tip}</p> : null}
-          </>
-        ) : (
-          <p className="mt-3 text-fg3">La motivation du jour arrive avec le briefing.</p>
-        )}
       </Card>
     ),
-    anecdote: (
+    anecdote: !briefing?.anecdote ? (
+      <EmptyCard index={11} tone="tech" icon={<Lightbulb size={17} />} title="Le saviez-vous" status="Avec le briefing" className={place("anecdote", "")}>L&apos;anecdote informatique du jour arrive avec le briefing.</EmptyCard>
+    ) : (
       <Card index={11} tone="tech" className={place("anecdote", "p-5 md:p-6")}>
         <div className="flex items-center gap-2 text-[15px]" style={{ color: "var(--tone)" }}><Lightbulb size={17} aria-hidden /><h2 className="title">Le saviez-vous</h2></div>
-        {briefing?.anecdote ? (
-          <>
             <h3 className="title mt-3 text-[19px]">{briefing.anecdote.title}{briefing.anecdote.year ? <span className="num ml-2 text-[14px] font-medium text-fg3">{briefing.anecdote.year}</span> : null}</h3>
             <p className="mt-1.5 text-[15px] text-fg2">{briefing.anecdote.text}</p>
             <div className="mt-3"><SourceLink source={briefing.anecdote.source} /></div>
-          </>
-        ) : (
-          <p className="mt-3 text-fg3">L'anecdote informatique du jour arrive avec le briefing.</p>
-        )}
         {briefing?.joke ? <p className="mt-4 border-t border-line pt-3 text-[14.5px] italic text-fg2">{briefing.joke.text}</p> : null}
       </Card>
     ),

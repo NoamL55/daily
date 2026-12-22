@@ -20,6 +20,7 @@ import { DataStateBadge } from "@/components/ui/DataStateBadge";
 import { briefingSectionState } from "@/lib/data-state";
 import { TABLE_SOURCE } from "@/lib/football/tables";
 import { COMPETITIONS, competitionKey, currentSeason, filterSeason, isPsg, matchDetail, ORIGIN_LABEL, providerInfo, psgOverview, psgSeasonMatches, recentSeasons, seasonMatches, squad, standings, summarize, type Match, type PsgSeason, type SeasonFilters, type SeasonMatch, type SquadPlayer } from "@/lib/football";
+import { ESPN_SOURCE } from "@/lib/football/espn";
 import { loadMercato } from "@/lib/football/mercato";
 import { reconcileLastResult } from "@/lib/football/reconcile";
 import { byRecent, sortByProgress } from "@/lib/football/transfers";
@@ -623,7 +624,7 @@ async function SquadView({ psg, info }: { psg: Psg | null; info: Info }) {
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{g.players.map((p, i) => <SquadCard key={p.id} p={p} index={i} />)}</div>
             </section>
           ))}
-          {info.partial ? <p className="px-1 text-[12.5px] text-fg3">Effectif partiel : l&apos;offre gratuite du fournisseur ne renvoie qu&apos;une partie des joueurs ({players.length} ici).</p> : null}
+          {providerInfo().partial ? <p className="px-1 text-[12.5px] text-fg3">Effectif partiel : l&apos;offre gratuite du fournisseur ne renvoie qu&apos;une partie des joueurs ({players.length} ici).</p> : null}
         </>
       ) : result.stale ? (
         <ProviderDown what="Effectif" />
@@ -875,7 +876,7 @@ export default async function PsgPage({ searchParams }: { searchParams: PageSear
   const { briefing, archiveDate, params } = await pageEdition(searchParams);
   const requested = typeof params.vue === "string" ? params.vue : "apercu";
   const view: View = VIEWS.find((v) => v.key === requested)?.key ?? LEGACY[requested] ?? "apercu";
-  const info = providerInfo();
+  const info = { ...providerInfo(), attribution: { name: "ESPN et TheSportsDB", url: ESPN_SOURCE.url }, partial: false };
   const psg = briefing?.psg ?? null;
 
   return (

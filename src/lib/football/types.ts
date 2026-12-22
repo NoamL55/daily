@@ -5,7 +5,7 @@
  */
 
 /** « briefing » : match publié dans le briefing quotidien, converti vers le modèle commun. */
-export type ProviderId = "thesportsdb" | "football-data" | "api-football" | "briefing";
+export type ProviderId = "thesportsdb" | "football-data" | "api-football" | "espn" | "briefing";
 
 export type TeamRef = { id: string; name: string; short?: string; badge?: string };
 
@@ -56,6 +56,8 @@ export type Match = {
   provider: ProviderId;
   competition: { id: string; name: string; badge?: string; round?: string; season?: string };
   kickoff: string; // ISO
+  /** Jour connu, heure pas encore fixée : l'heure de `kickoff` ne doit pas être affichée. */
+  timeUnknown?: boolean;
   venue?: string;
   city?: string;
   referee?: string;

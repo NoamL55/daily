@@ -12,6 +12,7 @@ import { activeNavItem, MOBILE_TABS, QUICK_TASK_HREF, withEdition } from "@/lib/
 import { NAV_ICONS } from "./icons";
 import { SheetNav, SidebarNav } from "./NavGroups";
 import { NotificationBell } from "./NotificationBell";
+import { OfflineNotice } from "./OfflineNotice";
 
 export type ShellStatus = {
   today: string;
@@ -170,6 +171,7 @@ export function Shell({ status, notifications = false, children }: { status: She
             <Link href={pathname} className="pressable flex-none rounded-full bg-fill2 px-3 py-1.5 font-medium">Aujourd'hui</Link>
           </div>
         ) : null}
+        <OfflineNotice />
         <Suspense fallback={null}><DemoNotice live={status.live} /></Suspense>
       </header>
 

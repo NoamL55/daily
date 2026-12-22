@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { authorizeApi, jsonError } from "@/lib/auth/guard";
-import { matchDetail, providerInfo, psgOverview } from "@/lib/football";
+import { MATCH_ID, matchDetail, providerInfo, psgOverview } from "@/lib/football";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
 
   if (vue === "match") {
     const matchId = url.searchParams.get("id") ?? "";
-    if (!/^\d{1,12}$/.test(matchId)) return jsonError(400, "Identifiant de match invalide", ["Paramètre id attendu : nombre de 1 à 12 chiffres"], HEADERS);
+    if (!MATCH_ID.test(matchId)) return jsonError(400, "Identifiant de match invalide", ["Paramètre id attendu : identifiant d'un match affiché par DAILY"], HEADERS);
     const data = await matchDetail(matchId);
     if (!data.value && !data.stale) return jsonError(404, "Match introuvable chez le fournisseur", undefined, HEADERS);
     return NextResponse.json({ vue, provider, data }, { headers: HEADERS });

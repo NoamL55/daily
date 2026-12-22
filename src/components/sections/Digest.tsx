@@ -28,8 +28,8 @@ export function BriefingDigest({ groups, className = "" }: { groups: DigestGroup
   return (
     <section aria-labelledby="resume-briefing" className={`glass materialize p-4 md:p-5 ${className}`}>
       <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
-        <h2 id="resume-briefing" className="title text-[19px]">Résumé du briefing</h2>
-        {total ? <span className="num text-[13px] text-fg3">{total} élément{total > 1 ? "s" : ""} · {groups.length} rubrique{groups.length > 1 ? "s" : ""}</span> : null}
+        <h2 id="resume-briefing" className="title whitespace-nowrap text-[19px]">Résumé du briefing</h2>
+        {total ? <span className="num whitespace-nowrap text-[13px] text-fg3">{total} élément{total > 1 ? "s" : ""}<span className="max-md:hidden"> · {groups.length} rubrique{groups.length > 1 ? "s" : ""}</span></span> : null}
       </div>
       {groups.length ? (
         <div className="gap-3 md:columns-2[&>*]:mb-3 [&>*:last-child]:mb-0">

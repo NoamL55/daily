@@ -63,6 +63,19 @@ export function Chip({ children, color, solid, className = "", title }: { childr
   );
 }
 
+/**
+ * Carte sans contenu : sur téléphone, elle tient sur la ligne de son titre (« Mails importants · Non vérifiés ») ;
+ * sur grand écran, où la grille garde sa place, l'explication complète reste affichée.
+ */
+export function EmptyCard({ icon, title, href, tone, index, status, className = "", children }: { icon: React.ReactNode; title: string; href?: string; tone?: Tone; index?: number; status: string; className?: string; children?: React.ReactNode }) {
+  return (
+    <Card index={index} tone={tone} className={`pb-3.5 md:pb-4 ${className}`}>
+      <CardHeader icon={icon} title={title} href={href} meta={<span className="truncate md:hidden">{status}</span>} />
+      <div className="max-md:hidden"><Empty title={status} className="!py-6">{children}</Empty></div>
+    </Card>
+  );
+}
+
 export function Empty({ icon, title, children, className = "" }: { icon?: React.ReactNode; title: string; children?: React.ReactNode; className?: string }) {
   return (
     <div className={`flex flex-col items-center justify-center gap-2 px-6 py-8 text-center ${className}`}>

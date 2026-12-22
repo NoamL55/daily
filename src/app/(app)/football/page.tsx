@@ -6,9 +6,10 @@ import { MatchCard } from "@/components/sections/football/MatchCard";
 import { StandingTable } from "@/components/sections/football/StandingTable";
 import { SyncBadge } from "@/components/sections/football/SyncBadge";
 import { parisShortDay } from "@/components/sections/football/format";
-import { providerInfo } from "@/lib/football";
+import { currentSeason, isPsg, providerInfo } from "@/lib/football";
+import { ESPN_SOURCE, espnSeason } from "@/lib/football/espn";
 import { leagueData, type LeagueData } from "@/lib/football/explore";
-import { LEAGUES, groupByRound, leagueByKey, teamInjuryState, unavailableCount, type RoundGroup } from "@/lib/football/leagues";
+import { FOOTBALL_TABS, cupByKey, groupByDay, groupByRound, type CupDef, leagueByKey, teamInjuryState, unavailableCount, type RoundGroup } from "@/lib/football/leagues";
 import type { Match, Standing } from "@/lib/football/types";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
@@ -124,8 +125,8 @@ function Rounds({ groups, empty }: { groups: RoundGroup[]; empty: string }) {
       {groups.map((g) => (
         <section key={g.key} aria-label={g.label}>
           <h2 className="mb-3 flex flex-wrap items-baseline gap-x-2 px-1">
-            <span className="title text-[18px]">{g.label}</span>
-            <span className="text-[12.5px] text-fg3 first-letter:uppercase">{dateRange(g)} · <span className="num">{g.matches.length}</span> match{g.matches.length > 1 ? "s" : ""}</span>
+            <span className="title text-[18px] first-letter:uppercase">{g.label}</span>
+            <span className="text-[12.5px] text-fg3 first-letter:uppercase">{/^\d{4}-/.test(g.key) ? null : <>{dateRange(g)} · </>}<span className="num">{g.matches.length}</span> match{g.matches.length > 1 ? "s" : ""}</span>
           </h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {g.matches.map((m, i) => <MatchCard key={m.id} match={m} index={i} tone={TONE} />)}
@@ -139,14 +140,15 @@ function Rounds({ groups, empty }: { groups: RoundGroup[]; empty: string }) {
 const isDone = (m: Match) => m.status === "finished" || m.status === "cancelled";
 
 function ResultsView({ data, journee, date }: { data: LeagueData; journee: string; date: string | null }) {
-  const groups = groupByRound(data.matches.filter(isDone), "desc");
+  const done = data.matches.filter(isDone);
+  const groups = data.complete ? groupByDay(done, "desc") : groupByRound(done, "desc");
   const picked = journee ? groups.filter((g) => g.key === journee) : groups.slice(0, 3);
   return (
     <div className="space-y-5">
       {groups.length > 3 ? (
         <nav aria-label="Choisir une journée" className="scroll-x no-scrollbar -mx-3 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
-          <Pill to={href(data.def.key, "resultats", date)} active={!journee}>Dernières journées</Pill>
-          {groups.map((g) => <Pill key={g.key} to={href(data.def.key, "resultats", date, { journee: g.key })} active={journee === g.key}>{g.label}</Pill>)}
+          <Pill to={href(data.def.key, "resultats", date)} active={!journee}>{data.complete ? "Derniers jours" : "Dernières journées"}</Pill>
+          {groups.slice(0, 40).map((g) => <Pill key={g.key} to={href(data.def.key, "resultats", date, { journee: g.key })} active={journee === g.key}>{g.label}</Pill>)}
         </nav>
       ) : null}
       <Rounds groups={picked.length ? picked : groups.slice(0, 3)} empty={`Aucun résultat de ${data.def.name} n'a encore été obtenu du fournisseur.`} />
@@ -154,33 +156,80 @@ function ResultsView({ data, journee, date }: { data: LeagueData; journee: strin
   );
 }
 
-function CalendarView({ data }: { data: LeagueData }) {
-  const groups = groupByRound(data.matches.filter((m) => !isDone(m)), "asc");
-  return <Rounds groups={groups} empty={`Aucun match à venir de ${data.def.name} n'est connu du fournisseur pour l'instant.`} />;
+function CalendarView({ data, journee, date }: { data: LeagueData; journee: string; date: string | null }) {
+  const coming = data.matches.filter((m) => !isDone(m));
+  const groups = data.complete ? groupByDay(coming, "asc") : groupByRound(coming, "asc");
+  const picked = groups.filter((g) => g.key === journee);
+  return (
+    <div className="space-y-5">
+      {data.complete && groups.length > 5 ? (
+        <nav aria-label="Choisir un jour" className="scroll-x no-scrollbar -mx-3 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
+          <Pill to={href(data.def.key, "calendrier", date)} active={!picked.length}>Prochains jours</Pill>
+          {groups.map((g) => <Pill key={g.key} to={href(data.def.key, "calendrier", date, { journee: g.key })} active={journee === g.key}>{g.label}</Pill>)}
+        </nav>
+      ) : null}
+      <Rounds groups={picked.length ? picked : data.complete ? groups.slice(0, 5) : groups} empty={`Aucun match à venir de ${data.def.name} n'est connu du fournisseur pour l'instant.`} />
+    </div>
+  );
+}
+
+/** Coupe à élimination directe : résultats et calendrier par tour, matchs du PSG en tête. */
+async function CupPage({ cup, view, journee, date }: { cup: CupDef; view: View; journee: string; date: string | null }) {
+  const season = currentSeason();
+  const r = await espnSeason(cup, season);
+  const past = view !== "calendrier";
+  const list = r.value.filter((m) => isDone(m) === past);
+  const groups = groupByRound(list, past ? "desc" : "asc");
+  const psg = list.filter((m) => isPsg(m.home) || isPsg(m.away));
+  const picked = groups.filter((g) => g.key === journee);
+  return (
+    <div className="space-y-6">
+      {psg.length && !picked.length ? (
+        <section aria-label="Matchs du PSG">
+          <h2 className="title mb-3 px-1 text-[18px]">Le PSG</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{(past ? [...psg].reverse() : psg).map((m, i) => <MatchCard key={m.id} match={m} index={i} />)}</div>
+        </section>
+      ) : null}
+      {groups.length > 1 ? (
+        <nav aria-label="Choisir un tour" className="scroll-x no-scrollbar -mx-3 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
+          {groups.map((g, i) => <Pill key={g.key} to={href(cup.key, view, date, { journee: g.key })} active={picked.length ? journee === g.key : i === 0}>{g.label}</Pill>)}
+        </nav>
+      ) : null}
+      {r.stale && !r.value.length ? (
+        <Card tone={TONE}><Empty icon={<CloudOff size={26} />} title="Matchs indisponibles">Le fournisseur ne répond pas pour l&apos;instant. Aucun résultat n&apos;est inventé.</Empty></Card>
+      ) : (
+        <Rounds groups={picked.length ? picked : groups.slice(0, 1)} empty={past ? `Aucun match de ${cup.name} joué cette saison.` : `Aucun match à venir publié pour ${cup.name}. Le prochain tour apparaîtra ici après le tirage.`} />
+      )}
+      <div className="px-1"><SyncBadge source={ESPN_SOURCE} fetchedAt={r.fetchedAt} stale={r.stale} error={r.error} partial={false} /></div>
+    </div>
+  );
 }
 
 export default async function FootballPage({ searchParams }: { searchParams: PageSearch }) {
   const { briefing, archiveDate, params } = await pageEdition(searchParams);
+  const cup = cupByKey(typeof params.ligue === "string" ? params.ligue : null);
   const def = leagueByKey(typeof params.ligue === "string" ? params.ligue : null);
+  const shown = cup ?? def;
   const requested = typeof params.vue === "string" ? params.vue : "classement";
-  const view: View = VIEWS.find((v) => v.key === requested)?.key ?? "classement";
+  // Une coupe n'a pas de classement : elle s'ouvre sur ses résultats.
+  const views = VIEWS.filter((v) => !cup || v.key !== "classement");
+  const view: View = views.find((v) => v.key === requested)?.key ?? views[0].key;
   const journee = typeof params.journee === "string" ? params.journee : "";
   const info = providerInfo();
-  const data = await leagueData(def);
-  const rounds = data.rounds;
+  const data = cup ? null : await leagueData(def);
 
   return (
     <div data-tone={TONE}>
-      <PageTitle title="Football" subtitle="Classements, résultats et calendrier des grands championnats et des coupes d'Europe." tone={TONE} />
+      <PageTitle title="Football" subtitle="Classements, résultats et calendrier des grands championnats et des coupes." tone={TONE} />
 
       <nav aria-label="Compétitions" className="scroll-x no-scrollbar -mx-3 mb-3 flex gap-2 px-3 py-1 md:mx-0 md:px-0">
-        {LEAGUES.map((l) => <Pill key={l.key} to={href(l.key, view, archiveDate)} active={l.key === def.key}>{l.name}</Pill>)}
+        {FOOTBALL_TABS.map((l) => <Pill key={l.key} to={href(l.key, view, archiveDate)} active={l.key === shown.key}>{l.name}</Pill>)}
       </nav>
-      <nav aria-label={`Rubriques, ${def.name}`} className="mb-5 flex gap-2 px-0 py-1">
-        {VIEWS.map((v) => (
+      <nav aria-label={`Rubriques, ${shown.name}`} className="mb-5 flex gap-2 px-0 py-1">
+        {views.map((v) => (
           <Link
             key={v.key}
-            href={href(def.key, v.key, archiveDate)}
+            href={href(shown.key, v.key, archiveDate)}
             aria-current={v.key === view ? "page" : undefined}
             className={`pressable rounded-[var(--radius-sm)] px-3 py-1.5 text-[13.5px] font-semibold ${v.key === view ? "bg-fill2 text-fg" : "text-fg2 hover-fill"}`}
           >
@@ -189,22 +238,26 @@ export default async function FootballPage({ searchParams }: { searchParams: Pag
         ))}
       </nav>
 
-      {view === "resultats" ? <ResultsView data={data} journee={journee} date={archiveDate} /> : view === "calendrier" ? <CalendarView data={data} /> : <StandingView data={data} briefing={briefing} />}
+      {cup ? <CupPage cup={cup} view={view} journee={journee} date={archiveDate} /> : data ? <>
+      {view === "resultats" ? <ResultsView data={data} journee={journee} date={archiveDate} /> : view === "calendrier" ? <CalendarView data={data} journee={journee} date={archiveDate} /> : <StandingView data={data} briefing={briefing} />}
 
       <div className="mt-6 space-y-2 px-1">
-        <SyncBadge source={info.attribution} fetchedAt={data.freshness.fetchedAt} stale={data.freshness.stale} error={data.freshness.error} partial={data.partial} />
+        <SyncBadge source={data.complete ? ESPN_SOURCE : info.attribution} fetchedAt={data.freshness.fetchedAt} stale={data.freshness.stale} error={data.freshness.error} partial={data.partial} />
         {data.freshness.stale ? (
           <p className="text-[12.5px] text-fg3">Limite de requêtes du fournisseur atteinte ou service injoignable : les données en cache sont affichées.</p>
         ) : null}
         <p className="flex items-start gap-1.5 text-[12.5px] text-fg3">
           <Trophy size={13} className="mt-px flex-none" aria-hidden />
           <span>
-            Journées lues : <span className="num">{rounds.rounds.size}</span>
-            {rounds.deferred ? <>, <span className="num">{rounds.deferred}</span> en attente (lecture par petits lots pour respecter le quota)</> : null}. Journée en cours : <span className="num">{data.currentRound}</span>.
+            {data.complete ? <>Saison complète : <span className="num">{data.matches.length}</span> matchs, dont <span className="num">{data.matches.filter(isDone).length}</span> joués.</> : <>
+            Journées lues : <span className="num">{data.rounds.rounds.size}</span>
+            {data.rounds.deferred ? <>, <span className="num">{data.rounds.deferred}</span> en attente (lecture par petits lots pour respecter le quota)</> : null}. Journée en cours : <span className="num">{data.currentRound}</span>.
             {data.partial ? " L'offre gratuite ne renvoie qu'un dernier et un prochain match par compétition : le reste vient des journées complètes." : ""}
+            </>}
           </span>
         </p>
       </div>
+      </> : null}
     </div>
   );
 }

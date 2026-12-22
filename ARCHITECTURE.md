@@ -133,7 +133,7 @@ Les en-têtes de sécurité (CSP, HSTS, `X-Frame-Options`, `Referrer-Policy`, `X
 - Le planning habituel affiché à défaut d'événements (`src/lib/habitual.ts`) est un module réservé au serveur.
 - Images des briefings : balise `<img>` simple, chargée par le navigateur depuis l'adresse fournie, avec `referrerPolicy="no-referrer"`. Pas d'optimisation d'image Vercel.
 - Graphiques : un moteur générique (`ChartEngine`, recharts) piloté par la configuration JSON du briefing.
-- Application installable (manifeste, icônes). Le service worker ne met en cache que les fichiers statiques publics ; jamais les pages ni les réponses d'API.
+- Application installable (manifeste, icônes). Le service worker garde, dans le navigateur de l'appareil seulement, les fichiers statiques et une copie datée des pages (consultées, et essentielles gardées d'avance) ; jamais les réponses d'API. Les copies sont effacées à la déconnexion et à l'expiration de la session.
 - Apparence (mode, thème, couleurs, réglages du verre) : `localStorage` (`daily.appearance.v1`). Fond d'écran importé : IndexedDB (base `daily`), avec un aperçu dans `localStorage`. Favoris : `localStorage` (`daily.favorites.v1`, 500 au plus). Tout cela reste sur l'appareil.
 
 ## Comparaison des architectures

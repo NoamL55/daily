@@ -1,7 +1,9 @@
 import "server-only";
 import { cached, peekCache, warmPersistentCache, type Cached } from "./cache";
 import { cachedMatches, currentSeason, provider, providerInfo, standings, ttlFor } from "./index";
-import { linkTeams, TABLE_SOURCE } from "./tables";
+import { espnSeason, psgEspnMatches } from "./espn";
+import { PSG_TEAM_ID, sameFixture } from "./season";
+import { linkMatches, linkTeams, TABLE_SOURCE } from "./tables";
 import { KNOCKOUT_ROUNDS, LEAGUES, compareStandings, computeStandings, currentRoundOf, leagueById, roundNumber, roundsToLoad, teamMatchesByCompetition, withDescriptions, type CompetitionGroup, type ComputedStanding, type LeagueDef, type StandingCheck } from "./leagues";
 import type { Match, Standing, TeamInfo } from "./types";
 
@@ -103,6 +105,8 @@ export type LeagueData = {
   rounds: RoundsState;
   currentRound: number;
   freshness: { fetchedAt: string; stale: boolean; error?: string };
+  /** true si la saison entière est connue (tous les matchs, joués et à venir). */
+  complete: boolean;
   /** true si le fournisseur tronque les listes (offre gratuite). */
   partial: boolean;
 };
@@ -116,28 +120,37 @@ export async function leagueData(def: LeagueDef, budget = PAGE_ROUND_BUDGET, sea
   const p = provider();
   const info = providerInfo();
   const table = await standings(def.id, season);
-  const last = p.leagueLast ? await safe(`league-last:${def.id}`, 10 * MIN, () => p.leagueLast!(def.id), [] as Match[]) : null;
-  const next = p.leagueNext ? await safe(`league-next:${def.id}`, 10 * MIN, () => p.leagueNext!(def.id), [] as Match[]) : null;
+  const espn = await espnSeason(def, season);
+  const complete = espn.value.length > 0;
+  const last = !complete && p.leagueLast ? await safe(`league-last:${def.id}`, 10 * MIN, () => p.leagueLast!(def.id), [] as Match[]) : null;
+  const next = !complete && p.leagueNext ? await safe(`league-next:${def.id}`, 10 * MIN, () => p.leagueNext!(def.id), [] as Match[]) : null;
   const hints = [...(last?.value ?? []), ...(next?.value ?? [])];
   const currentRound = Math.min(currentRoundOf(hints, table.value), def.rounds);
   // Tours à élimination directe d'une coupe d'Europe : lus seulement quand la phase de ligue est finie.
   const knockout = def.kind === "cup" && hints.some((m) => roundNumber(m) === null && m.competition.round) ? [...KNOCKOUT_ROUNDS] : [];
-  const rounds = await loadRounds(def, season, currentRound, budget, knockout);
-  const matches = [...new Map([...[...rounds.rounds.values()].flat(), ...hints].map((m) => [m.id, m])).values()].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
+  // Saison déjà complète : une journée par affichage suffit pour reconnaître les clubs et numéroter les journées.
+  const rounds = await loadRounds(def, season, currentRound, complete ? Math.min(budget, 1) : budget, knockout);
+  const partialMatches = [...new Map([...[...rounds.rounds.values()].flat(), ...hints].map((m) => [m.id, m])).values()].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
+
+  const known = [...partialMatches.flatMap((m) => [m.home, m.away]), ...(table.value?.rows ?? []).map((r) => r.team)].filter((t) => !t.id.startsWith("espn-"));
+  const numbered = partialMatches.filter((m) => m.competition.round);
+  const matches = complete
+    ? linkMatches(espn.value, known).map((m) => (roundNumber(m) !== null || (m.competition.round && m.competition.round !== "Phase de ligue") ? m : { ...m, competition: { ...m.competition, round: numbered.find((n) => sameFixture(n, m))?.competition.round ?? m.competition.round } }))
+    : partialMatches;
 
   let source: TableSource;
   let providerTable = table.value;
   // Une journée vient peut-être d'être lue : les clubs encore inconnus sont rattachés maintenant.
-  if (providerTable && table.full) providerTable = linkTeams(providerTable, matches.flatMap((m) => [m.home, m.away]).concat(providerTable.rows.map((r) => r.team).filter((t) => !t.id.startsWith("espn-"))), matches);
+  if (providerTable && table.full) providerTable = linkTeams(providerTable, known, matches);
   if (providerTable && providerTable.rows.length >= def.teams) source = { kind: "provider", standing: providerTable, ...(table.full ? { source: { ...TABLE_SOURCE } } : {}) };
   else if (rounds.needed > 0 && rounds.loadedNeeded === rounds.needed) {
     // Coupe d'Europe : seule la phase de ligue (journées numérotées) entre dans le classement.
-    const counted = def.kind === "cup" ? matches.filter((m) => (roundNumber(m) ?? 99) <= def.rounds) : matches;
+    const counted = def.kind === "cup" ? partialMatches.filter((m) => (roundNumber(m) ?? 99) <= def.rounds) : partialMatches;
     const full = computeStandings(counted, { id: def.id, name: def.name }, season);
     source = { kind: "computed", standing: withDescriptions(full.standing, providerTable), computed: full, check: compareStandings(providerTable, full.standing) };
   } else source = { kind: "partial", standing: providerTable, loaded: rounds.loadedNeeded, needed: rounds.needed };
 
-  const all: Fetch[] = [table, ...(last ? [last] : []), ...(next ? [next] : []), ...rounds.fetches];
+  const all: Fetch[] = [table, ...(complete ? [espn] : []), ...(last ? [last] : []), ...(next ? [next] : []), ...rounds.fetches];
   const oldest = all.reduce((min, r) => (r.fetchedAt < min ? r.fetchedAt : min), new Date().toISOString());
   const failed = all.find((r) => r.stale);
   return {
@@ -148,7 +161,8 @@ export async function leagueData(def: LeagueDef, budget = PAGE_ROUND_BUDGET, sea
     rounds,
     currentRound,
     freshness: { fetchedAt: oldest, stale: Boolean(failed), error: failed?.error },
-    partial: info.partial,
+    complete,
+    partial: info.partial && !complete,
   };
 }
 
@@ -184,7 +198,9 @@ export async function teamData(id: string): Promise<TeamData | null> {
   const league = mainDef ? await leagueData(mainDef, TEAM_ROUND_BUDGET, season) : null;
   // Coupes d'Europe suivies : seulement ce qui est déjà en cache, plus les derniers/prochains matchs.
   const others = team.value.leagues.filter((l) => l.id !== mainDef?.id).flatMap((l) => cachedMatches(l.id, season));
-  const lists = [last.value, next.value, league?.matches ?? [], others];
+  // Les listes les plus détaillées d'abord : un même match n'est gardé qu'une fois.
+  const direct = [league?.matches ?? [], last.value, next.value, others];
+  const lists = id === PSG_TEAM_ID ? [await psgEspnMatches(season), ...direct] : direct;
   const groups = teamMatchesByCompetition(id, lists);
   const known = groups.reduce((n, g) => n + g.results.length + g.upcoming.length, 0);
   const standing = league && league.table.standing;

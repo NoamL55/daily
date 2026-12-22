@@ -2,6 +2,14 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.9.0 — 2026-12-22
+
+- Football : saison complète de toutes les compétitions (résultats, calendrier, buts, compositions, statistiques), sans clé ni abonnement. TheSportsDB reste en secours.
+- Football : Coupe de France à la place de la Ligue 2, Trophée des champions, Supercoupe d'Europe, Coupe intercontinentale, Coupe du Roi et Supercoupe d'Espagne. Les coupes du PSG apparaissent aussi sur l'accueil, dans l'agenda et les notifications.
+- Accueil sur téléphone : une carte sans contenu tient sur une seule ligne.
+- Hors connexion : briefing, articles du jour, agenda, tâches, planning et école sont gardés d'avance sur l'appareil, avec la date des données affichée.
+- Réseau trop lent : la copie s'affiche au bout de 4 secondes au lieu d'un écran blanc, et la vraie page revient avec le réseau.
+
 ## 0.8.1 — 2026-12-22
 
 - Rapidité : le site s'exécute désormais à côté de sa base de données, la base est reconnue en une seule requête au réveil, et la page s'affiche sans attendre la lecture du briefing.

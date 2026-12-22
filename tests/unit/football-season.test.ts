@@ -167,7 +167,10 @@ describe("psgSeasonMatches avec le fournisseur simulé", () => {
     expect(data.matches.at(-1)!.origins).toEqual(["prochains", "saison", "briefing"]);
     expect(data.matches[3].provider).toBe("briefing");
     // Budget de journées respecté : 4 listes de saison + 2 listes du club + 8 journées.
-    expect(fetch).toHaveBeenCalledTimes(14);
+    const calls = (host: string) => fetch.mock.calls.filter(([url]) => String(url).includes(host)).length;
+    expect(calls("thesportsdb.com")).toBe(14);
+    // Six compétitions du PSG, une année civile par appel, partagées avec les derniers et prochains matchs.
+    expect(calls("espn.com")).toBe(12);
   });
 });
 

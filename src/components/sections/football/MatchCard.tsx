@@ -40,13 +40,14 @@ export function MatchCard({ match, result, index, note, inset, tone = "psg" }: {
         </span>
       </div>
       <div className="space-y-2">
-        <TeamLine team={match.home} score={s?.home} strong={s ? s.home > s.away : false} />
-        <TeamLine team={match.away} score={s?.away} strong={s ? s.away > s.home : false} />
+        <TeamLine team={match.home} score={s?.home} strong={s ? s.home > s.away || (match.penalties?.home ?? 0) > (match.penalties?.away ?? 0) : false} />
+        <TeamLine team={match.away} score={s?.away} strong={s ? s.away > s.home || (match.penalties?.away ?? 0) > (match.penalties?.home ?? 0) : false} />
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2.5 text-[12.5px] text-fg2">
-        <span className="min-w-0 truncate first-letter:uppercase">{parisShortDay(match.kickoff)} · <span className="num">{parisTime(match.kickoff)}</span>{match.venue ? ` · ${match.venue}` : ""}</span>
+        <span className="min-w-0 truncate first-letter:uppercase">{parisShortDay(match.kickoff)} · {match.timeUnknown ? "heure à confirmer" : <span className="num">{parisTime(match.kickoff)}</span>}{match.venue ? ` · ${match.venue}` : ""}</span>
         {linked ? <ChevronRight size={15} className="flex-none text-fg3 transition-transform group-hover:translate-x-0.5" aria-hidden /> : null}
       </div>
+      {match.penalties ? <p className="num -mt-1.5 text-[12.5px] text-fg2">Tirs au but : {match.penalties.home} à {match.penalties.away}</p> : null}
       {note ? <p className="-mt-1.5 truncate text-[11.5px] text-fg3">{note}</p> : null}
     </>
   );

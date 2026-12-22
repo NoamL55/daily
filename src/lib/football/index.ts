@@ -1,8 +1,10 @@
 import "server-only";
 import { cached, peekCache, providerHealth, warmPersistentCache, type Cached } from "./cache";
+import { addMissing, ESPN_MATCH_ID, espnMatch, espnSeason, psgEspnMatches } from "./espn";
+import { competitionById } from "./leagues";
 import { fetchTable, hasFullTable, linkTeams } from "./tables";
 import { THESPORTSDB_FREE, theSportsDb } from "./thesportsdb";
-import { briefingToMatch, FREE_SEASON_LIMIT, mergeSeason, providerSeason, psgSideOf, seasonOfDate, type SeasonMatch } from "./season";
+import { briefingToMatch, FREE_SEASON_LIMIT, mergeSeason, providerSeason, psgSideOf, sameFixture, seasonOfDate, type SeasonMatch } from "./season";
 import type { FootballDataProvider, Match, MatchDetail, SquadPlayer, Standing } from "./types";
 import type { Match as BriefingMatch } from "@/lib/schema/briefing";
 
@@ -19,6 +21,8 @@ export const COMPETITIONS: Array<{ key: string; id: string; name: string; season
   { key: "ucl", id: "4480", name: "Ligue des champions", seasonFormat: "split" },
   { key: "cdf", id: "4484", name: "Coupe de France", seasonFormat: "split" },
   { key: "tdc", id: "4901", name: "Trophée des champions", seasonFormat: "year" },
+  { key: "usc", id: "espn-uefa.super_cup", name: "Supercoupe d'Europe", seasonFormat: "year" },
+  { key: "ic", id: "espn-fifa.intercontinental_cup", name: "Coupe intercontinentale", seasonFormat: "year" },
 ];
 
 export function currentSeason(now = new Date(), format: "split" | "year" = "split"): string {
@@ -63,21 +67,28 @@ async function safe<T>(key: string, ttl: number, load: () => Promise<T>, empty: 
 export async function psgOverview() {
   const p = provider();
   const team = p.teamId("psg");
-  const [next, last] = await Promise.all([safe(`next:${team}`, 10 * MIN, () => p.nextMatches(team), [] as Match[]), safe(`last:${team}`, 10 * MIN, () => p.lastMatches(team), [] as Match[])]);
-  const ttl = ttlFor([...next.value, ...last.value]);
+  const [next, last, espn] = await Promise.all([safe(`next:${team}`, 10 * MIN, () => p.nextMatches(team), [] as Match[]), safe(`last:${team}`, 10 * MIN, () => p.lastMatches(team), [] as Match[]), psgEspnMatches(currentSeason())]);
+  // ESPN connaît toute la saison ; TheSportsDB complète (matchs amicaux). Un match sans heure fixée attend de l'avoir.
+  const now = Date.now();
+  const coming = espn.filter((m) => !m.timeUnknown && m.status !== "finished" && m.status !== "cancelled" && Date.parse(m.kickoff) > now - 5 * 3600_000).slice(0, 10);
+  const played = espn.filter((m) => m.status === "finished").slice(-10);
+  const ttl = ttlFor([...next.value, ...last.value, ...espn]);
   // Pendant un match, on raccourcit la durée de vie en relisant la liste avec le TTL adapté.
   const fresh = ttl < 10 * MIN ? await safe(`next-live:${team}`, ttl, () => p.nextMatches(team), next.value) : next;
-  return { next: fresh, last, ttl };
+  return { next: { ...fresh, value: addMissing(coming, fresh.value) }, last: { ...last, value: addMissing(played, last.value) }, ttl };
 }
 
+/** Match de TheSportsDB (nombre) ou match de coupe d'ESPN (« espn-coupe-de-france-401… »). */
+export const MATCH_ID = new RegExp(`^\\d{1,12}$|${ESPN_MATCH_ID.source}`);
+
 export async function matchDetail(id: string, hint?: Match): Promise<Cached<MatchDetail | null>> {
-  if (!/^\d{1,12}$/.test(id)) return { value: null, fetchedAt: new Date().toISOString(), stale: false };
+  if (!MATCH_ID.test(id)) return { value: null, fetchedAt: new Date().toISOString(), stale: false };
   const ttl = hint ? ttlFor([hint]) : hint === undefined ? 5 * MIN : 60 * MIN;
-  const p = provider();
-  const first = await safe(`match:${id}`, ttl, () => p.match(id), null);
+  const load = () => (id.startsWith("espn-") ? espnMatch(id) : provider().match(id));
+  const first = await safe(`match:${id}`, ttl, load, null);
   // Un match terminé ne change plus : on le garde longtemps.
-  if (first.value?.status === "finished") return safe(`match:${id}`, 24 * 60 * MIN, () => p.match(id), first.value);
-  if (first.value && ttlFor([first.value]) < ttl) return safe(`match:${id}`, ttlFor([first.value]), () => p.match(id), first.value);
+  if (first.value?.status === "finished") return safe(`match:${id}`, 24 * 60 * MIN, load, first.value);
+  if (first.value && ttlFor([first.value]) < ttl) return safe(`match:${id}`, ttlFor([first.value]), load, first.value);
   return first;
 }
 
@@ -178,19 +189,28 @@ export type PsgSeason = {
   freshness: { fetchedAt: string; stale: boolean; error?: string };
 };
 
+/** Saison complète d'ESPN ; TheSportsDB (15 matchs au plus) reste en secours et donne les numéros de journée déjà lus. */
+async function competitionSeason(id: string, season: string): Promise<Cached<Match[]>> {
+  const competition = competitionById(id);
+  if (!competition) return seasonMatches(id, season);
+  const r = await espnSeason(competition, season);
+  if (r.stale && !r.value.length && /^\d+$/.test(id)) return seasonMatches(id, season);
+  const known = cachedMatches(id, season).filter((m) => psgSideOf(m) && m.competition.round);
+  return { ...r, value: r.value.map((m) => (m.competition.round || !psgSideOf(m) ? m : { ...m, competition: { ...m.competition, round: known.find((k) => sameFixture(k, m))?.competition.round } })) };
+}
+
 /**
- * Tous les matchs du PSG sur une saison : Ligue 1, Ligue des champions, Coupe de France et
- * Trophée des champions, complétés (saison en cours) par les derniers et prochains matchs du
+ * Tous les matchs du PSG sur une saison : championnat, Ligue des champions, coupes et trophées, complétés (saison en cours) par les derniers et prochains matchs du
  * fournisseur, puis par les matchs publiés dans le briefing. Aucun match n'est ajouté par déduction.
  */
 export async function psgSeasonMatches(season: string, briefingMatches: BriefingMatch[] = []): Promise<PsgSeason> {
   await warmPersistentCache();
   const current = season === currentSeason();
   const free = provider().id === "thesportsdb" && THESPORTSDB_FREE();
-  const [lists, overview] = await Promise.all([Promise.all(COMPETITIONS.map(async (c) => ({ c, r: await seasonMatches(c.id, season) }))), current ? psgOverview() : Promise.resolve(null)]);
+  const [lists, overview] = await Promise.all([Promise.all(COMPETITIONS.map(async (c) => ({ c, r: await competitionSeason(c.id, season) }))), current ? psgOverview() : Promise.resolve(null)]);
   const league = lists.find(({ c }) => c.key === "ligue1");
   // La liste de saison est coupée : le championnat est complété journée par journée.
-  const rounds = league && free && league.r.value.length >= FREE_SEASON_LIMIT ? await leagueRounds(league.c.id, season, roundCount(league.r.value), !current) : null;
+  const rounds = league && free && league.r.value[0]?.provider !== "espn" && league.r.value.length >= FREE_SEASON_LIMIT ? await leagueRounds(league.c.id, season, roundCount(league.r.value), !current) : null;
   const sources: SeasonSource[] = lists.map(({ c, r }) => {
     const extra = c.key === "ligue1" && rounds ? rounds.matches : [];
     const merged = [...new Map([...r.value, ...extra].map((m) => [m.id, m])).values()];
@@ -199,7 +219,7 @@ export async function psgSeasonMatches(season: string, briefingMatches: Briefing
       name: c.name,
       returned: merged.length,
       psg: merged.filter((m) => psgSideOf(m)).length,
-      truncated: c.key === "ligue1" && rounds ? rounds.loaded < rounds.total : free && r.value.length >= FREE_SEASON_LIMIT,
+      truncated: c.key === "ligue1" && rounds ? rounds.loaded < rounds.total : free && r.value[0]?.provider !== "espn" && r.value.length >= FREE_SEASON_LIMIT,
       fetchedAt: r.fetchedAt,
       stale: r.stale,
       error: r.error,
