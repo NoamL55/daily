@@ -531,7 +531,7 @@ async function StandingsView({ psg, info }: { psg: Psg | null; info: Info }) {
       <Link href="/football" className="pressable glass-clear inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-fg2">
         <Trophy size={15} aria-hidden />Voir tous les championnats<ChevronRight size={15} aria-hidden />
       </Link>
-      <div className="grid gap-4 2xl:grid-cols-2">
+      <div className="grid gap-4 min-[1800px]:grid-cols-2">
         {tables.map(({ c, t }, i) => (
           <Card key={c.key} tone="psg" className="overflow-hidden" index={i} label={`Classement, ${c.name}`}>
             <CardHeader icon={<Trophy size={17} />} title={c.name} meta={t.value ? <span className="num">Saison {t.value.season}</span> : null} />
