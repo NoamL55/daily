@@ -61,7 +61,7 @@ export function StandingTable({ standing, limit, full, linkTeams, injured }: { s
   const md = full ? "" : "hidden md:table-cell";
   const lg = full ? "" : "hidden lg:table-cell";
   // Colonnes fixes opaques : le verre de la carte est imité pour que les chiffres défilent dessous sans se superposer.
-  const stickyBg = full ? { background: "rgb(var(--glass-rgb) / 0.96)" } : undefined;
+  const stickyBg = full ? { "--sticky-bg": "rgb(var(--glass-rgb) / 0.96)" } as React.CSSProperties : undefined;
 
   return (
     <div>
@@ -70,8 +70,8 @@ export function StandingTable({ standing, limit, full, linkTeams, injured }: { s
           <caption className="sr-only">Classement, {standing.competition.name}, saison {standing.season}</caption>
           <thead>
             <tr className="text-[12px] text-fg3">
-              <th scope="col" className={`w-10 py-2 pl-4 pr-1 font-medium ${full ? "sticky left-0 z-[2]" : ""}`} style={stickyBg}><span className="sr-only">Rang</span><span aria-hidden>#</span></th>
-              <th scope="col" className={`px-2 py-2 font-medium ${full ? "sticky left-10 z-[2]" : ""}`} style={stickyBg}>Équipe</th>
+              <th scope="col" className={`w-10 py-2 pl-4 pr-1 font-medium ${full ? "phone-sticky left-0 z-[2]" : ""}`} style={stickyBg}><span className="sr-only">Rang</span><span aria-hidden>#</span></th>
+              <th scope="col" className={`px-2 py-2 font-medium ${full ? "phone-sticky left-10 z-[2]" : ""}`} style={stickyBg}>Équipe</th>
               <th scope="col" className="px-1.5 py-2 text-right font-medium"><abbr title="Matchs joués" className="no-underline">J</abbr></th>
               <th scope="col" className={`${sm} px-1.5 py-2 text-right font-medium`}><abbr title={full ? "Gagnés" : "Victoires"} className="no-underline">{full ? "G" : "V"}</abbr></th>
               <th scope="col" className={`${sm} px-1.5 py-2 text-right font-medium`}><abbr title="Nuls" className="no-underline">N</abbr></th>
@@ -95,15 +95,15 @@ export function StandingTable({ standing, limit, full, linkTeams, injured }: { s
               const q = r.description ? qualificationColor(r.description) : null;
               const diff = r.goalDiff ?? (r.goalsFor !== undefined && r.goalsAgainst !== undefined ? r.goalsFor - r.goalsAgainst : undefined);
               const rowBg = on ? { background: "color-mix(in srgb, var(--tone) 14%, transparent)" } : undefined;
-              const cellBg = full && on ? { background: "color-mix(in srgb, var(--tone) 14%, rgb(var(--glass-rgb)))" } : stickyBg;
+              const cellBg = full && on ? { "--sticky-bg": "color-mix(in srgb, var(--tone) 14%, rgb(var(--glass-rgb)))" } as React.CSSProperties : stickyBg;
               return (
                 <tr key={`${r.rank}-${r.team.id}`} className="border-t border-line" aria-current={on ? "true" : undefined} style={rowBg}>
-                  <td className={`num relative py-2 pl-4 pr-1 text-fg3 ${full ? "sticky left-0 z-[1]" : ""}`} style={cellBg}>
+                  <td className={`num relative py-2 pl-4 pr-1 text-fg3 ${full ? "phone-sticky left-0 z-[1]" : ""}`} style={cellBg}>
                     {q ? <span aria-hidden className="absolute inset-y-1 left-1 w-[3px] rounded-full" style={{ background: q }} /> : null}
                     {r.rank}
                     {r.description ? <span className="sr-only"> ({qualificationLabel(r.description)})</span> : null}
                   </td>
-                  <th scope="row" className={`px-2 py-2 font-normal ${full ? "sticky left-10 z-[1]" : ""}`} style={cellBg}>
+                  <th scope="row" className={`px-2 py-2 font-normal ${full ? "phone-sticky left-10 z-[1]" : ""}`} style={cellBg}>
                     <TeamCell r={r} link={Boolean(linkTeams)} injured={injured?.[r.team.id]} strong={on} />
                   </th>
                   <td className="num px-1.5 py-2 text-right text-fg2">{r.played}</td>

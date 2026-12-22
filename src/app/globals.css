@@ -354,8 +354,15 @@ input[type="range"].slider::-moz-range-thumb { width: 26px; height: 26px; border
 .recharts-wrapper:focus, .recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
 
 /* Relevé de notes : la colonne des matières reste visible quand le tableau défile. */
-.grades-sticky { position: sticky; left: 0; z-index: 1; min-width: 150px; max-width: 46vw; background: color-mix(in srgb, var(--tone) 8%, var(--base)); }
+.grades-sticky { left: 0; z-index: 1; min-width: 150px; }
 @media (min-width: 768px) { .grades-sticky { min-width: 240px; } }
+@media (max-width: 767px) {
+  .grades-sticky { position: sticky; max-width: 46vw; }
+  .phone-sticky, .grades-sticky { background: var(--sticky-bg, rgb(var(--glass-rgb) / 0.96)); }
+}
+/* Repère de rang placé dans la première cellule. */
+.phone-sticky { position: relative; }
+@media (max-width: 767px) { .phone-sticky { position: sticky; } }
 
 /* Groupes repliables du menu latéral : hauteur animée sans mesure JavaScript. */
 .nav-collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 240ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease; }

@@ -1,6 +1,7 @@
 import "server-only";
 import { recordRun } from "@/lib/service-runs";
 import { configureLimiter, limitedFetch } from "./cache";
+import { LEAGUES } from "./leagues";
 import { teamKey } from "./season";
 import type { Match, Standing, StandingRow, TeamRef } from "./types";
 
@@ -37,7 +38,7 @@ export function parseTable(json: unknown, leagueId: string, season: string): Sta
       description: e.note?.description,
     });
   }
-  return { competition: { id: leagueId, name: CODES[leagueId] ?? "Classement" }, season, rows: rows.sort((a, b) => a.rank - b.rank) };
+  return { competition: { id: leagueId, name: LEAGUES.find((l) => l.id === leagueId)?.name ?? "Classement" }, season, rows: rows.sort((a, b) => a.rank - b.rank) };
 }
 
 export async function fetchTable(leagueId: string, season: string): Promise<Standing | null> {
