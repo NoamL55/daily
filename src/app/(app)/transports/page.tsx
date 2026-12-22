@@ -1,13 +1,18 @@
-import { CircleCheck, CircleHelp, ExternalLink, House, Map as MapIcon, OctagonAlert, Route, Shuffle, TrainFront, TriangleAlert } from "lucide-react";
+import { AlarmClock, CircleCheck, CircleHelp, ExternalLink, House, Map as MapIcon, Navigation, OctagonAlert, Route, Shuffle, TrainFront, TriangleAlert } from "lucide-react";
 import { CommuteBoard } from "@/components/sections/Commute";
+import { DayPlanBlock } from "@/components/sections/trips/DayPlan";
+import { TripNow } from "@/components/sections/trips/TripNow";
 import { Line8Map, TRANSPORT_STATUS, effectiveStatus } from "@/components/sections/Line8";
 import { Card, CardHeader, Chip, Empty, PageTitle } from "@/components/ui/Card";
 import { FreshnessChip, SourceList } from "@/components/ui/Meta";
+import { parisMoment, tripOf } from "@/lib/commute";
 import { loadCommute } from "@/lib/commute-load";
-import { LINE8_COLOR, tripConfig } from "@/lib/line8";
+import { LINE8_COLOR } from "@/lib/line8";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import type { Transport } from "@/lib/schema/briefing";
-import { formatDateTime, formatLongDate } from "@/lib/time";
+import { addDays, formatDateTime, formatLongDate, todayParis } from "@/lib/time";
+import { loadPlan, loadTripSettings } from "@/lib/trips/load";
+import { routes } from "@/lib/trips/plan";
 
 export const metadata = { title: "Transports" };
 
@@ -43,8 +48,14 @@ function OfficialLinks() {
 }
 
 export default async function Page({ searchParams }: { searchParams: PageSearch }) {
-  const TRIP = tripConfig();
-  const [{ briefing, archiveDate }, commute] = await Promise.all([pageEdition(searchParams), loadCommute()]);
+  const today = todayParis();
+  const [{ briefing, archiveDate }, commute, settings, todayPlan, tomorrow] = await Promise.all([
+    pageEdition(searchParams), loadCommute(), loadTripSettings(),
+    loadPlan(today).catch(() => null), loadPlan(addDays(today, 1)).catch(() => null),
+  ]);
+  const TRIP = tripOf(commute.legs);
+  const going = (parisMoment(new Date())?.minutes ?? 0) < 14 * 60;
+  const suggested = todayPlan?.destination === "school" ? (going ? "domicile-ecole" : "ecole-domicile") : going ? "domicile-travail" : "travail-domicile";
   const transport = briefing?.transport ?? null;
   const statusKey = effectiveStatus(transport);
   const status = TRANSPORT_STATUS[statusKey];
@@ -71,7 +82,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
 
   return (
     <div data-tone="transport">
-      <PageTitle title="Transports" subtitle={TRIP ? `Métro ligne 8, de ${TRIP?.from ?? "non configuré"} à ${TRIP?.to ?? "non configuré"}` : "Métro ligne 8 (trajet habituel à configurer : DAILY_TRIP_FROM et DAILY_TRIP_TO)"} tone="transport">
+      <PageTitle title="Transports" subtitle={TRIP ? `Métro ligne 8, de ${TRIP?.from ?? "non configuré"} à ${TRIP?.to ?? "non configuré"}` : "Métro ligne 8"} tone="transport">
         {archiveDate ? <Chip color="var(--warn)">Édition archivée</Chip> : null}
         <FreshnessChip checkedAt={transport?.checkedAt} freshMinutes={60} staleMinutes={240} />
       </PageTitle>
@@ -83,6 +94,18 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
             {/* Le briefing ne précise pas le sens d'une perturbation : son impact vaut pour l'aller comme pour le retour. */}
             <CommuteBoard initial={commute} impacts={{ aller: { label: impact.title, color: impact.color }, retour: { label: impact.title, color: impact.color } }} />
           </div>
+        </Card>
+        <Card tone="transport" className="xl:col-span-7" index={0} label="Réveil et départ">
+          <CardHeader icon={<AlarmClock size={17} />} title="Réveil et départ" />
+          <div className="grid gap-2.5 p-5 pt-3">
+            {todayPlan ? <DayPlanBlock title="Aujourd'hui" plan={todayPlan} /> : null}
+            {tomorrow ? <DayPlanBlock title="Demain" plan={tomorrow} /> : null}
+            {!todayPlan && !tomorrow ? <p className="text-[14px] text-fg2">Planning indisponible pour le moment.</p> : null}
+          </div>
+        </Card>
+        <Card tone="transport" className="xl:col-span-5" index={0} label="Je pars maintenant">
+          <CardHeader icon={<Navigation size={17} />} title="Je pars maintenant" />
+          <div className="p-5 pt-3"><TripNow routes={routes(settings).map(({ id, label }) => ({ id, label }))} initial={suggested} /></div>
         </Card>
         <Card tone="transport" tinted className="xl:col-span-7" index={0} label="État de la ligne 8">
           <div className="p-5 md:p-6">
@@ -109,7 +132,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
                 <OfficialLinks />
               </div>
             ) : null}
-            <div className="well mt-5 px-3 pb-3 pt-5"><Line8Map transport={confirmed ? transport : null} compact /></div>
+            <div className="well mt-5 px-3 pb-3 pt-5"><Line8Map transport={confirmed ? transport : null} trip={TRIP} compact /></div>
           </div>
         </Card>
 
@@ -186,7 +209,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
         <Card tone="transport" className="xl:col-span-12" index={4} label="Plan de la ligne 8">
           <CardHeader icon={<MapIcon size={17} />} title="Plan de la ligne 8" meta={<span>de Balard à Pointe du Lac</span>} />
           <div className="p-5 pt-3">
-            <Line8Map transport={confirmed ? transport : null} />
+            <Line8Map transport={confirmed ? transport : null} trip={TRIP} />
             {!confirmed && disruptions.length ? <p className="mt-3 text-[12.5px] text-fg3">Les perturbations d&apos;un relevé ancien ne sont pas reportées sur le plan.</p> : null}
           </div>
         </Card>

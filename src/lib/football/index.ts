@@ -1,5 +1,6 @@
 import "server-only";
 import { cached, peekCache, providerHealth, warmPersistentCache, type Cached } from "./cache";
+import { fetchTable, hasFullTable, linkTeams } from "./tables";
 import { THESPORTSDB_FREE, theSportsDb } from "./thesportsdb";
 import { briefingToMatch, FREE_SEASON_LIMIT, mergeSeason, providerSeason, psgSideOf, seasonOfDate, type SeasonMatch } from "./season";
 import type { FootballDataProvider, Match, MatchDetail, SquadPlayer, Standing } from "./types";
@@ -80,8 +81,30 @@ export async function matchDetail(id: string, hint?: Match): Promise<Cached<Matc
   return first;
 }
 
-export async function standings(competitionId: string, season = currentSeason()): Promise<Cached<Standing | null>> {
+/** Classement publié par TheSportsDB : 5 premières places seulement avec la clé gratuite. */
+export async function providerStandings(competitionId: string, season = currentSeason()): Promise<Cached<Standing | null>> {
   return safe(`table:${competitionId}:${season}`, 60 * MIN, () => provider().standings(competitionId, season), null);
+}
+
+/** Journées déjà en cache d'une compétition, sans aucun appel. */
+export function cachedMatches(competitionId: string, season: string): Match[] {
+  const out: Match[] = [];
+  for (const r of [...Array.from({ length: 40 }, (_, i) => i + 1), 125, 150, 170, 180, 200]) out.push(...(peekCache<Match[]>(`round:${competitionId}:${season}:${r}`)?.value ?? []));
+  out.push(...(peekCache<Match[]>(`season:${competitionId}:${season}`)?.value ?? []));
+  return out;
+}
+
+/** Classement complet (toutes les équipes) ; à défaut, ce que publie TheSportsDB. */
+export async function standings(competitionId: string, season = currentSeason()): Promise<Cached<Standing | null> & { full?: boolean }> {
+  if (season === currentSeason() && hasFullTable(competitionId)) {
+    const full = await safe(`table:full:${competitionId}:${season}`, 30 * MIN, () => fetchTable(competitionId, season), null);
+    if (full.value) {
+      const matches = cachedMatches(competitionId, season);
+      const known = [...matches.flatMap((m) => [m.home, m.away]), ...(peekCache<Standing | null>(`table:${competitionId}:${season}`)?.value?.rows.map((r) => r.team) ?? [])];
+      return { ...full, value: linkTeams(full.value, known, matches), full: true };
+    }
+  }
+  return providerStandings(competitionId, season);
 }
 
 /**

@@ -195,6 +195,22 @@ export function NotificationSettings({ initialPrefs, shabbat }: { initialPrefs: 
   const [loadError, setLoadError] = useState<string | null>(null);
   const [repo, setRepo] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<Prefs | null>(null);
+
+  // Page quittée avant la fin du délai : le dernier réglage part quand même.
+  useEffect(() => {
+    const flush = () => {
+      if (!pending.current) return;
+      if (timer.current) clearTimeout(timer.current);
+      void fetch("/api/v1/notifications/prefs", { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(pending.current) }).catch(() => {});
+      pending.current = null;
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
 
   useEffect(() => {
     api<{ publicKey: string; devices: DeviceView[] }>("/devices").then((r) => { setPublicKey(r.publicKey); setDevices(r.devices); }).catch((e) => setLoadError(message(e)));
@@ -203,8 +219,10 @@ export function NotificationSettings({ initialPrefs, shabbat }: { initialPrefs: 
   function update(next: Prefs) {
     setPrefs(next);
     setSaved("saving");
+    pending.current = next;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
+      pending.current = null;
       api<Prefs>("/prefs", "PUT", next).then(() => { setSaved("saved"); setError(null); }).catch((e) => { setSaved("error"); setError(message(e)); });
     }, 500);
   }

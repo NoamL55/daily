@@ -1,28 +1,36 @@
 # DAILY — problèmes connus et limites
 
-Mis à jour le 22 décembre 2026 (version 0.5.0).
+Mis à jour le 22 décembre 2026 (version 0.7.0).
 
 ## Dépendent d'une action de l'utilisateur
 
-- **Prochains passages de la ligne 8** : nécessitent une clé gratuite Île-de-France Mobilités PRIM (`DAILY_PRIM_API_KEY`) et les identifiants des deux arrêts (`DAILY_TRIP_FROM_REF`, `DAILY_TRIP_TO_REF`). Sans eux, la page l'indique et n'affiche aucun horaire. Le format exact de la réponse PRIM n'a pas pu être confirmé sans clé : la lecture est défensive.
-- **Heure de départ de la maison** : nécessite les temps de marche (`DAILY_HOME_WALK_MINUTES`, `DAILY_WORK_WALK_MINUTES`). La durée en métro est une estimation (1,6 min par inter-station).
+- **Prochains passages de la ligne 8** : nécessitent une clé gratuite Île-de-France Mobilités PRIM à coller dans Réglages → Trajets. Les arrêts sont préremplis depuis les données ouvertes. Sans clé, la page l'indique et n'affiche aucun horaire. Le format exact de la réponse PRIM n'a pas pu être confirmé sans clé : la lecture est défensive.
+- **Heure de départ de la maison** : nécessite les temps de marche (Réglages → Trajets). La durée en métro est une estimation (1,6 min par inter-station).
 - **Banques d'images Pexels et Unsplash** : désactivées tant qu'aucune clé n'est définie ; testées seulement avec des réponses simulées.
 - **Actions GitHub du dépôt privé** : quota de minutes épuisé jusqu'au 1er janvier ; la validation tourne aussi à la lecture par le site.
 
 ## Limites des sources gratuites
 
-- **TheSportsDB (clé gratuite)** : classements limités aux 5 premiers (DAILY recalcule le classement complet à partir des journées), un seul match passé et à venir par équipe, pas de compositions, notes ni statistiques détaillées fiables. Les blessés des autres équipes ne viennent que du briefing (`football.teamInjuries`).
+- **TheSportsDB (clé gratuite)** : un seul match passé et à venir par équipe, pas de compositions, notes ni statistiques détaillées fiables. Les blessés des autres équipes ne viennent que du briefing (`football.teamInjuries`).
+- **ESPN (classements complets)** : source publique et gratuite, mais non documentée. Elle peut changer sans prévenir ; DAILY revient alors au classement partiel de TheSportsDB et le signale.
 - **Wikimedia** : limite de requêtes stricte (HTTP 429 au-delà de ~4 requêtes parallèles) ; les appels sont groupés et séquentiels. Les entreprises sont parfois illustrées par leur siège : ChatGPT peut préciser `subjects`.
 - **MyGES** : les salles ne sont pas toujours publiées ; jeton valable ~6,5 jours sans renouvellement automatique.
 
 ## Pas encore fait
 
 - Personnalisation de l'accueil (déplacer, masquer, redimensionner les cartes).
-- Ligue 2, Ligue Conférence, Coupe de France ; audit comparatif des fournisseurs de football.
+- Coupe de France ; audit comparatif des fournisseurs de football.
 - Espace DARS (commits, branches, audits, idées) et rubriques techniques du Dernier Soleil.
 - Comparaison d'éditions dans les archives.
 - Le cache des fichiers statiques du service worker n'est purgé qu'en changeant son nom de version.
 - Rubriques sans vue dédiée dans le menu : « Devoirs » (les devoirs sont dans Tâches).
+
+## Réveil et trajets (0.7.0)
+
+- Une notification web n'est pas un réveil : garder l'alarme du téléphone (`docs/SMART-WAKEUP.md`).
+- Les alertes du matin suivent les heures silencieuses. Si le silence dure après le réveil, elles arrivent trop tard.
+- Une perturbation n'est prise en compte que si le briefing l'a vérifiée depuis moins de 4 h.
+- L'apparence est propre à chaque appareil, elle n'est pas synchronisée.
 
 ## Notifications (0.6.0)
 

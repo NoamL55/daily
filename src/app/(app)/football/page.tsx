@@ -82,7 +82,9 @@ function StandingView({ data, briefing }: { data: LeagueData; briefing: Briefing
             : `Le fournisseur n'a renvoyé aucune ligne pour ${def.name}.`}
         </Empty>
       )}
-      {table.kind === "computed" ? (
+      {table.kind === "provider" && table.source ? (
+        <Note>Classement complet publié par <a href={table.source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{table.source.name}</a>. La forme vient des journées déjà chargées.</Note>
+      ) : table.kind === "computed" ? (
         <>
           <Note>
             Classement calculé à partir des {table.computed.rounds} journées chargées ({table.computed.matches} matchs terminés). Départage simplifié : points, différence de buts, puis buts marqués. Une éventuelle pénalité de points décidée hors du terrain n&apos;y figure pas.

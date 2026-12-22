@@ -1,6 +1,7 @@
 import "server-only";
 import { cached, peekCache, warmPersistentCache, type Cached } from "./cache";
-import { currentSeason, provider, providerInfo, standings, ttlFor } from "./index";
+import { cachedMatches, currentSeason, provider, providerInfo, standings, ttlFor } from "./index";
+import { linkTeams, TABLE_SOURCE } from "./tables";
 import { KNOCKOUT_ROUNDS, LEAGUES, compareStandings, computeStandings, currentRoundOf, leagueById, roundNumber, roundsToLoad, teamMatchesByCompetition, withDescriptions, type CompetitionGroup, type ComputedStanding, type LeagueDef, type StandingCheck } from "./leagues";
 import type { Match, Standing, TeamInfo } from "./types";
 
@@ -89,7 +90,7 @@ export async function loadRounds(def: LeagueDef, season: string, currentRound: n
 }
 
 export type TableSource =
-  | { kind: "provider"; standing: Standing }
+  | { kind: "provider"; standing: Standing; source?: { name: string; url: string } }
   | { kind: "computed"; standing: Standing; computed: ComputedStanding; check: StandingCheck }
   | { kind: "partial"; standing: Standing | null; loaded: number; needed: number };
 
@@ -114,19 +115,21 @@ export async function leagueData(def: LeagueDef, budget = PAGE_ROUND_BUDGET, sea
   await warmPersistentCache();
   const p = provider();
   const info = providerInfo();
-  const table = def.kind === "league" ? await standings(def.id, season) : null;
+  const table = await standings(def.id, season);
   const last = p.leagueLast ? await safe(`league-last:${def.id}`, 10 * MIN, () => p.leagueLast!(def.id), [] as Match[]) : null;
   const next = p.leagueNext ? await safe(`league-next:${def.id}`, 10 * MIN, () => p.leagueNext!(def.id), [] as Match[]) : null;
   const hints = [...(last?.value ?? []), ...(next?.value ?? [])];
-  const currentRound = Math.min(currentRoundOf(hints, table?.value ?? null), def.rounds);
+  const currentRound = Math.min(currentRoundOf(hints, table.value), def.rounds);
   // Tours à élimination directe d'une coupe d'Europe : lus seulement quand la phase de ligue est finie.
   const knockout = def.kind === "cup" && hints.some((m) => roundNumber(m) === null && m.competition.round) ? [...KNOCKOUT_ROUNDS] : [];
   const rounds = await loadRounds(def, season, currentRound, budget, knockout);
   const matches = [...new Map([...[...rounds.rounds.values()].flat(), ...hints].map((m) => [m.id, m])).values()].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
 
   let source: TableSource;
-  const providerTable = table?.value ?? null;
-  if (providerTable && providerTable.rows.length >= def.teams) source = { kind: "provider", standing: providerTable };
+  let providerTable = table.value;
+  // Une journée vient peut-être d'être lue : les clubs encore inconnus sont rattachés maintenant.
+  if (providerTable && table.full) providerTable = linkTeams(providerTable, matches.flatMap((m) => [m.home, m.away]).concat(providerTable.rows.map((r) => r.team).filter((t) => !t.id.startsWith("espn-"))), matches);
+  if (providerTable && providerTable.rows.length >= def.teams) source = { kind: "provider", standing: providerTable, ...(table.full ? { source: { ...TABLE_SOURCE } } : {}) };
   else if (rounds.needed > 0 && rounds.loadedNeeded === rounds.needed) {
     // Coupe d'Europe : seule la phase de ligue (journées numérotées) entre dans le classement.
     const counted = def.kind === "cup" ? matches.filter((m) => (roundNumber(m) ?? 99) <= def.rounds) : matches;
@@ -134,7 +137,7 @@ export async function leagueData(def: LeagueDef, budget = PAGE_ROUND_BUDGET, sea
     source = { kind: "computed", standing: withDescriptions(full.standing, providerTable), computed: full, check: compareStandings(providerTable, full.standing) };
   } else source = { kind: "partial", standing: providerTable, loaded: rounds.loadedNeeded, needed: rounds.needed };
 
-  const all: Fetch[] = [...(table ? [table] : []), ...(last ? [last] : []), ...(next ? [next] : []), ...rounds.fetches];
+  const all: Fetch[] = [table, ...(last ? [last] : []), ...(next ? [next] : []), ...rounds.fetches];
   const oldest = all.reduce((min, r) => (r.fetchedAt < min ? r.fetchedAt : min), new Date().toISOString());
   const failed = all.find((r) => r.stale);
   return {
@@ -147,18 +150,6 @@ export async function leagueData(def: LeagueDef, budget = PAGE_ROUND_BUDGET, sea
     freshness: { fetchedAt: oldest, stale: Boolean(failed), error: failed?.error },
     partial: info.partial,
   };
-}
-
-/** Journées d'une compétition déjà en cache, sans aucun appel au fournisseur. */
-function cachedRounds(leagueId: string, season: string): Match[] {
-  const out: Match[] = [];
-  for (const r of [...Array.from({ length: 40 }, (_, i) => i + 1), ...KNOCKOUT_ROUNDS]) {
-    const hit = peekCache<Match[]>(`round:${leagueId}:${season}:${r}`);
-    if (hit) out.push(...hit.value);
-  }
-  const season15 = peekCache<Match[]>(`season:${leagueId}:${season}`);
-  if (season15) out.push(...season15.value);
-  return out;
 }
 
 export type TeamData = {
@@ -192,7 +183,7 @@ export async function teamData(id: string): Promise<TeamData | null> {
   const mainDef = team.value.leagues.map((l) => leagueById(l.id)).find((d) => d?.kind === "league") ?? null;
   const league = mainDef ? await leagueData(mainDef, TEAM_ROUND_BUDGET, season) : null;
   // Coupes d'Europe suivies : seulement ce qui est déjà en cache, plus les derniers/prochains matchs.
-  const others = team.value.leagues.filter((l) => l.id !== mainDef?.id).flatMap((l) => cachedRounds(l.id, season));
+  const others = team.value.leagues.filter((l) => l.id !== mainDef?.id).flatMap((l) => cachedMatches(l.id, season));
   const lists = [last.value, next.value, league?.matches ?? [], others];
   const groups = teamMatchesByCompetition(id, lists);
   const known = groups.reduce((n, g) => n + g.results.length + g.upcoming.length, 0);

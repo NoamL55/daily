@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { BookOpen, Download, FileText, Search } from "lucide-react";
+import { BookOpen, ChevronDown, Download, FileText, Search } from "lucide-react";
 import { Card, CardHeader, Chip, Empty } from "@/components/ui/Card";
 import type { MygesFile, MygesYearCourse } from "@/lib/myges/client";
 import type { CourseFilesEntry } from "@/lib/myges/sync";
@@ -38,11 +38,19 @@ function useSequentialDownload() {
 
 export function CoursesView({ courses, files, fetchedAt }: { courses: MygesYearCourse[]; files: Record<string, CourseFilesEntry>; fetchedAt: string | null }) {
   const [query, setQuery] = useState("");
+  // Tous les cours sont repliés à l'arrivée : la page reste une liste courte.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const dl = useSequentialDownload();
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q ? courses.filter((c) => `${c.name} ${c.teacher ?? ""}`.toLowerCase().includes(q)) : courses;
   }, [courses, query]);
+  const allOpen = visible.length > 0 && visible.every((c) => opened.has(c.rcId));
+  const toggle = (id: string) => setOpened((prev) => {
+    const next = new Set(prev);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
   const all: Item[] = visible.flatMap((course) => (files[course.rcId]?.files ?? []).map((file) => ({ course, file })));
 
   if (!courses.length) {
@@ -75,19 +83,29 @@ export function CoursesView({ courses, files, fetchedAt }: { courses: MygesYearC
       <p role="status" aria-live="polite" className="px-5 pt-2 text-[12.5px] text-fg3">
         {dl.state ? `Téléchargement ${dl.state.done} sur ${dl.state.total}… Autorise les téléchargements multiples si le navigateur le demande.` : "Les fichiers sont relayés depuis MyGES au moment du clic : DAILY n'en garde aucune copie."}
       </p>
-      <ul className="mt-2 space-y-2 px-4">
+      <div className="flex justify-end px-4 pt-1">
+        <button type="button" disabled={!visible.length} onClick={() => setOpened(allOpen ? new Set() : new Set(visible.map((c) => c.rcId)))} className="pressable rounded-full px-3 py-1.5 text-[13px] font-semibold text-fg2">{allOpen ? "Tout replier" : "Tout déplier"}</button>
+      </div>
+      <ul className="mt-1 space-y-2 px-4">
         {visible.map((c) => {
           const entry = files[c.rcId];
           const list = entry?.files ?? [];
+          const open = opened.has(c.rcId);
           return (
-            <li key={c.rcId} className="well px-3.5 py-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="font-semibold">{c.name}</div>
-                  <div className="text-[12.5px] text-fg2">
-                    {c.teacher ?? "Intervenant non communiqué"} · coefficient {c.coef ?? "non communiqué"}{c.ects !== null ? ` · ${c.ects} ECTS` : ""}{c.trimester ? ` · ${c.trimester}` : ""}
-                  </div>
-                </div>
+            <li key={c.rcId} className="well overflow-hidden">
+              <button type="button" aria-expanded={open} aria-controls={`cours-${c.rcId}`} onClick={() => toggle(c.rcId)} className="pressable flex w-full items-center gap-3 px-3.5 py-3 text-left">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{c.name}</span>
+                  <span className="block text-[12.5px] text-fg2">{c.teacher ?? "Intervenant non communiqué"}</span>
+                </span>
+                {entry?.error ? <span className="dot flex-none" style={{ color: "var(--warn)" }} title="Dernière lecture en échec" /> : null}
+                <span className="num flex-none text-[12.5px] text-fg3">{list.length ? `${list.length} support${list.length > 1 ? "s" : ""}` : "aucun support"}</span>
+                <ChevronDown size={16} className={`flex-none text-fg3 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+              </button>
+              {open ? (
+              <div id={`cours-${c.rcId}`} className="border-t border-line px-3.5 pb-3 pt-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[12.5px] text-fg2">Coefficient {c.coef ?? "non communiqué"}{c.ects !== null ? ` · ${c.ects} ECTS` : ""}{c.trimester ? ` · ${c.trimester}` : ""}</p>
                 {list.length > 1 && !dl.state ? (
                   <button type="button" onClick={() => dl.run(list.map((file) => ({ course: c, file })), c.name)} className="pressable inline-flex flex-none items-center gap-1.5 rounded-full bg-fill2 px-3 py-1.5 text-[12.5px] font-semibold">
                     <Download size={13} aria-hidden />Tout ({list.length})
@@ -113,6 +131,8 @@ export function CoursesView({ courses, files, fetchedAt }: { courses: MygesYearC
                 </p>
               )}
               {entry?.error ? <div className="mt-1"><Chip color="var(--warn)">Dernière lecture en échec : {entry.error}</Chip></div> : null}
+              </div>
+              ) : null}
             </li>
           );
         })}

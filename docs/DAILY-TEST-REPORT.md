@@ -1,14 +1,14 @@
-# DAILY — rapport de tests (version 0.6.0, 22 décembre 2026)
+# DAILY — rapport de tests (version 0.7.0, 22 décembre 2026)
 
 | Vérification | Résultat |
 | --- | --- |
 | Types (`tsc --noEmit`) | aucune erreur |
 | Lint (`eslint src`) | 0 erreur, 1 avertissement connu (page de connexion) |
-| Tests unitaires et d'intégration (`vitest run`) | 663 réussis, 1 ignoré |
+| Tests unitaires et d'intégration (`vitest run`) | 695 réussis, 1 ignoré |
 | Build de production (`next build`) | réussi |
-| Application, ordinateur et iPhone émulé (`app.spec.ts`) | 40 réussis (3 relancés après correction du dossier de test) |
-| 8 largeurs, 375 à 2560 px, et bords d'écran | 12 réussis |
-| Notifications de bout en bout, vraie boucle et vrai Chrome | 3 réussis |
+| Application, ordinateur et iPhone émulé (`app.spec.ts`) | 40 scénarios réussis, dont 3 rejoués après correction des tests ; 1 connexion trop lente avec 4 groupes en parallèle, réussie au second passage |
+| 8 largeurs, 375 à 2560 px, et bords d'écran | 8 largeurs, bords et réglages d'apparence : 16 réussis |
+| Notifications de bout en bout, vraie boucle et vrai Chrome, trajets réglés à l'écran | 4 réussis |
 
 ## Notifications : preuves
 

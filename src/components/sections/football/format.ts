@@ -151,10 +151,11 @@ export function statLabel(key: string, label: string): { label: string; unit?: s
 export function qualificationLabel(description: string): string {
   const d = description.toLowerCase();
   if (/relegation/.test(d) && /play/.test(d)) return "Barrage de relégation";
-  if (/relegation/.test(d)) return "Relégation";
+  if (/relegat/.test(d)) return "Relégation";
+  if (/eliminated/.test(d)) return "Éliminé";
   if (/champions league/.test(d) && /qualif/.test(d)) return "Qualifications de la Ligue des champions";
   if (/champions league/.test(d)) return "Ligue des champions";
-  if (/conference league/.test(d)) return "Ligue Europa Conférence";
+  if (/conference league/.test(d)) return "Ligue Conférence";
   if (/europa league/.test(d)) return "Ligue Europa";
   if (/round of 16|1\/8/.test(d)) return "Huitièmes de finale";
   if (/knockout|play-?off/.test(d)) return "Barrages";
@@ -164,7 +165,7 @@ export function qualificationLabel(description: string): string {
 
 export function qualificationColor(description: string): string {
   const d = description.toLowerCase();
-  if (/relegation/.test(d)) return "var(--bad)";
+  if (/relegat|eliminated/.test(d)) return "var(--bad)";
   if (/champions league|round of 16/.test(d)) return "var(--info)";
   if (/conference/.test(d)) return "var(--ok)";
   if (/europa/.test(d)) return "var(--warn)";

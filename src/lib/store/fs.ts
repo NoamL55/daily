@@ -75,6 +75,14 @@ export class FsStore implements BriefingStore {
     await fs.writeFile(file, json, "utf8");
   }
 
+  readProfile() {
+    return fs.readFile(path.join(this.root, "PROFIL.md"), "utf8").catch(() => null);
+  }
+  async writeContext(json: string) {
+    await fs.mkdir(this.root, { recursive: true });
+    await fs.writeFile(path.join(this.root, "contexte.json"), json, "utf8");
+  }
+
   async history(date: string): Promise<VersionInfo[]> {
     if (!DATE_RE.test(date)) return [];
     const dir = this.historyDir(date);

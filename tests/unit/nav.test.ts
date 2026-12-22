@@ -74,7 +74,7 @@ describe("menu de navigation", () => {
     expect(at("/psg/match/123")).toBe("/psg");
     expect(at("/psg?vue=direct")).toBe("/psg?vue=direct");
     expect(at("/football")).toBe("/football");
-    expect(at("/football?vue=classement")).toBe("/football?vue=classement");
+    expect(at("/football?vue=classement")).toBe("/football");
     expect(at("/article/2026-12-01/a1")).toBeNull();
     expect(activeNavItem("/actus", new URLSearchParams("c=monde"))?.group).toBe("actus");
   });

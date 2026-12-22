@@ -7,6 +7,18 @@ export const LINE8 = [
   "Maisons-Alfort - Les Juilliottes", "Créteil - L'Échat", "Créteil - Université", "Créteil - Préfecture", "Pointe du Lac",
 ] as const;
 
+/** Zones d'arrêt officielles de chaque station (Île-de-France Mobilités, jeu ouvert « arrets »), dans le même ordre. */
+const AREAS = [
+  463354, 45363, 42370, 42984, 42734, 43566, 42885, 43409, 43407, 45676,
+  43898, 42237, 44642, 43310, 45100, 44909, 44617, 58727,
+  45208, 45097, 42288, 43674, 42980, 44637, 44160, 45229,
+  44140, 44532, 44512, 43811, 42545, 42889, 44066,
+  44067, 45712, 42779, 42778, 44453,
+];
+
+/** Identifiant à interroger pour les prochains passages d'une station. */
+export const stationRef = (index: number): string | null => (AREAS[index] ? `STIF:StopArea:SP:${AREAS[index]}:` : null);
+
 export const LINE8_COLOR = "#CEADD2";
 
 function normalize(name: string): string {

@@ -2,6 +2,17 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.7.0 — 2026-12-22
+
+- Notifications : la cloche ouvre une fenêtre par-dessus la page. L'ancienne page redirige vers elle.
+- École : cours repliés au départ, relevé de notes en tableau (contrôles continus, examen, moyenne, coefficient, ECTS).
+- Football : classements complets, ajout de la Ligue 2 et de la Ligue Conférence, entrée « Classements » retirée du menu car déjà dans Football.
+- Trajets : réglages modifiables dans l'application, trajets personnalisés, clé Île-de-France Mobilités chiffrée, « Je pars maintenant », trois prochains métros.
+- Réveil et départ conseillés, point du soir, nouveau calcul du matin.
+- Contexte personnel en lecture seule pour ChatGPT, avec un jeton séparé, et lecture de `PROFIL.md`.
+- Contrôles éditoriaux : une salutation ou un conseil qui parle du site est signalé, et cette salutation n'est pas affichée.
+- Corrections : vignette de la photo importée, réglages du verre bloqués par « Réduire la transparence », réglage de notification perdu en quittant vite la page.
+
 ## 0.6.0 — 2026-12-22
 
 - Centre de notifications : cloche, historique, filtres par catégorie, lu / non lu synchronisé entre appareils, suppression, lien direct.

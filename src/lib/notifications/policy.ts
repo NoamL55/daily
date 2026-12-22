@@ -66,6 +66,7 @@ const GENERIC: Partial<Record<Category, string>> = {
   taches: "Un rappel t'attend dans DAILY.",
   agenda: "Un rendez-vous approche.",
   devoirs: "Une échéance approche.",
+  trajet: "Ton prochain départ est prêt.",
   myges: "Du nouveau côté école.",
   github: "Du nouveau sur un projet suivi.",
 };

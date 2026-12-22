@@ -33,6 +33,7 @@ Consommation estimée : 50 à 100 passages par jour, environ 6 événements chac
 | PSG | toutes les 3 min pendant le match, 15 min dans l'heure qui précède |
 | GitHub (dépôts suivis) | toutes les 3 h |
 | Transports | à chaque nouvelle édition ou actualisation du briefing |
+| Réveil et départ | à l'heure du point du soir, puis 90, 60, 30 et 15 min avant le départ (`docs/SMART-WAKEUP.md`) |
 
 Aucune précision à la minute n'est promise : le service push, le réseau et l'économie d'énergie du téléphone ajoutent un délai. Le retard réellement mesuré est affiché dans Réglages → Notifications.
 

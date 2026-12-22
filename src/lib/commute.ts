@@ -1,4 +1,4 @@
-import { LINE8, stationIndex, tripConfig } from "./line8";
+import { LINE8, stationIndex, stationRef, tripConfig, type Trip } from "./line8";
 import type { DayKind } from "./planner/daytype";
 import { TZ } from "./time";
 
@@ -31,6 +31,12 @@ export function directionTerminus(from: number, to: number): string {
 }
 
 /** Aller (matin, DAILY_TRIP_FROM → DAILY_TRIP_TO) et retour (soir, sens inverse). Null si le trajet n'est pas configuré. */
+/** Trajet affiché sur le plan de la ligne, d'après les sens calculés. */
+export function tripOf(legs: Array<{ from: string; to: string; fromIndex: number; toIndex: number }> | null | undefined): Trip | null {
+  const l = legs?.[0];
+  return l ? { from: l.from, to: l.to, range: [Math.min(l.fromIndex, l.toIndex), Math.max(l.fromIndex, l.toIndex)] } : null;
+}
+
 export function commuteLegs(env: Env = process.env): [CommuteLeg, CommuteLeg] | null {
   const trip = tripConfig(env);
   if (!trip) return null;
@@ -101,7 +107,7 @@ export function commuteSettings(env: Env = process.env, habitualWorkStart?: stri
     const v = env[name]?.trim();
     return v && MONITORING_REF.test(v) ? v : null;
   };
-  const refs = { from: ref("DAILY_TRIP_FROM_REF"), to: ref("DAILY_TRIP_TO_REF") };
+  const refs = { from: ref("DAILY_TRIP_FROM_REF") ?? (legs ? stationRef(legs[0].fromIndex) : null), to: ref("DAILY_TRIP_TO_REF") ?? (legs ? stationRef(legs[0].toIndex) : null) };
   const missing: string[] = [];
   if (!legs) missing.push("DAILY_TRIP_FROM", "DAILY_TRIP_TO");
   if (!workStart) missing.push("DAILY_WORK_START");

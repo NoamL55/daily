@@ -113,7 +113,7 @@ test.describe("application", () => {
   });
 
   test("accueil : briefing du jour, photographie, graphique interactif dans un article", async ({ page }) => {
-    await expect(page.locator("main h1").first()).toContainText("Bonjour, édition de test");
+    await expect(page.locator("main h1").first()).toContainText("Bonjour, matinée de test");
     await expect(page.getByText("Données de démonstration fictives")).toBeVisible();
     const hero = page.locator("main article").first();
     await expect(hero).toBeVisible();
@@ -153,10 +153,10 @@ test.describe("application", () => {
   test("ancienne édition consultable et retour à aujourd'hui", async ({ page }) => {
     const yesterday = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(Date.now() - 86400000));
     await page.goto(`/?d=${yesterday}`);
-    await expect(page.locator("main h1").first()).toContainText("Édition de la veille");
+    await expect(page.locator("main h1").first()).toContainText("Matinée de la veille");
     await expect(page.locator("header").getByText("Édition du")).toBeVisible();
     await page.locator("header").getByRole("link", { name: "Aujourd'hui", exact: true }).click();
-    await expect(page.locator("main h1").first()).toContainText("Bonjour, édition de test");
+    await expect(page.locator("main h1").first()).toContainText("Bonjour, matinée de test");
   });
 
   test("favoris : enregistrer un article puis le retrouver", async ({ page }) => {
@@ -177,16 +177,16 @@ test.describe("application", () => {
     const date = today();
     const auth = { Authorization: `Bearer ${process.env.E2E_PUBLISH_TOKEN}` };
     const before = await (await request.get(`/api/v1/briefings/${date}`, { headers: auth })).json();
-    const res = await request.patch(`/api/v1/briefings/${date}`, { headers: auth, data: { greeting: "Bonjour, édition de test, briefing actualisé", _note: "test e2e" } });
+    const res = await request.patch(`/api/v1/briefings/${date}`, { headers: auth, data: { greeting: "Bonjour, matinée de test, suite", _note: "test e2e" } });
     expect([200, 201]).toContain(res.status());
-    const again = await request.patch(`/api/v1/briefings/${date}`, { headers: auth, data: { greeting: "Bonjour, édition de test, briefing actualisé", _note: "test e2e" } });
+    const again = await request.patch(`/api/v1/briefings/${date}`, { headers: auth, data: { greeting: "Bonjour, matinée de test, suite", _note: "test e2e" } });
     expect((await again.json()).status).toBe("unchanged");
     const after = await (await request.get(`/api/v1/briefings/${date}`, { headers: auth })).json();
-    expect(after.briefing.greeting).toBe("Bonjour, édition de test, briefing actualisé");
+    expect(after.briefing.greeting).toBe("Bonjour, matinée de test, suite");
     expect(after.briefing.psg).toEqual(before.briefing.psg);
     expect(after.briefing.news).toEqual(before.briefing.news);
     await page.goto("/");
-    await expect(page.locator("main h1").first()).toContainText("briefing actualisé");
+    await expect(page.locator("main h1").first()).toContainText("matinée de test, suite");
     await fs.rm(path.join(DATA, "updates"), { recursive: true, force: true });
   });
 
@@ -196,7 +196,7 @@ test.describe("application", () => {
     try {
       await fs.writeFile(file, "{ \"schemaVersion\": \"1.0\", \"date\": \"pas-une-date\" }", "utf8");
       await page.goto("/");
-      await expect(page.locator("main h1").first()).toContainText("Édition de la veille");
+      await expect(page.locator("main h1").first()).toContainText("Matinée de la veille");
       await expect(page.getByRole("alert").filter({ hasText: "Une publication a échoué" })).toBeVisible();
       await expect(page.getByText(/Briefing du jour pas encore publié : édition du/).first()).toBeVisible();
     } finally {

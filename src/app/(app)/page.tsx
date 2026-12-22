@@ -20,16 +20,19 @@ import { isPsg, psgOverview } from "@/lib/football";
 import { reconcileLastResult } from "@/lib/football/reconcile";
 import { emailsCheck } from "@/lib/data-state";
 import { CommuteSummary } from "@/components/sections/Commute";
+import { tripOf } from "@/lib/commute";
 import { loadCommute } from "@/lib/commute-load";
+import { loadPlan } from "@/lib/trips/load";
 import { PRIORITY_META, PROJECT_META, STATUS_META } from "@/lib/innovation-meta";
 import { loadInnovations } from "@/lib/innovations";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import { loadDay } from "@/lib/planner/day";
 import { sortEvents } from "@/lib/schedule";
+import { isTechnicalText } from "@/lib/quality";
 import { getLiveShabbat } from "@/lib/services/hebcal";
 import { getWeather } from "@/lib/services/weather";
-import { formatDateTime, formatLongDate, formatTime, parisParts, weekdayOf } from "@/lib/time";
+import { addDays, formatDateTime, formatLongDate, formatTime, parisParts, weekdayOf } from "@/lib/time";
 
 export const metadata = { title: "Aujourd'hui" };
 
@@ -60,6 +63,8 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
     const theirs = psgHome ? providerLast.score.away : providerLast.score.home;
     return mine > theirs ? ("W" as const) : mine < theirs ? ("L" as const) : ("D" as const);
   })() : null;
+  // Une salutation qui parle du site (« édition publiée ») n'est jamais affichée.
+  const greeting = briefing?.greeting && !isTechnicalText(briefing.greeting) ? briefing.greeting : null;
   const link = (href: string) => withEdition(href, archiveDate);
 
   const articles = briefing ? allArticles(briefing) : [];
@@ -69,7 +74,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
   const tech = articles.filter((a) => a !== headline && a.section === "tech").slice(0, 3);
 
   // Planning : même source que les pages Planning et Agenda (cours MyGES, planificateur, briefing, journée par défaut).
-  const plan = archiveDate ? null : await loadDay(edition.today).catch(() => null);
+  const [plan, tomorrowPlan] = archiveDate ? [null, null] : await Promise.all([loadDay(edition.today).catch(() => null), loadPlan(addDays(edition.today, 1)).catch(() => null)]);
   const planEvents = plan ? sortEvents(entriesToSchedule(plan.entries, edition.today)) : [];
   const fromAgenda = plan?.origin === "agenda";
   const agendaSync = plan?.myges?.lastSyncAt ?? null;
@@ -125,8 +130,8 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
           <div className="min-w-0">
             <p className="text-[13.5px] capitalize text-fg2 md:text-[15px]">{formatLongDate(date)}</p>
             {/* Une salutation courte devient le titre ; une phrase plus longue (note de l'éditeur) passe en sous-titre. */}
-            <h1 className="display mt-0.5 text-[29px] md:mt-1 md:text-[56px]">{briefing?.greeting && briefing.greeting.length <= 48 ? briefing.greeting : (process.env.DAILY_OWNER_NAME ? `${defaultGreeting()} ${process.env.DAILY_OWNER_NAME}` : defaultGreeting())}</h1>
-            {briefing?.greeting && briefing.greeting.length > 48 ? <p className="mt-1.5 max-w-2xl text-[14.5px] leading-snug text-fg2 md:mt-2 md:text-[15.5px] md:leading-normal">{briefing.greeting}</p> : null}
+            <h1 className="display mt-0.5 text-[29px] md:mt-1 md:text-[56px]">{greeting && greeting.length <= 48 ? greeting : (process.env.DAILY_OWNER_NAME ? `${defaultGreeting()} ${process.env.DAILY_OWNER_NAME}` : defaultGreeting())}</h1>
+            {greeting && greeting.length > 48 ? <p className="mt-1.5 max-w-2xl text-[14.5px] leading-snug text-fg2 md:mt-2 md:text-[15.5px] md:leading-normal">{greeting}</p> : null}
           </div>
           {/* Sur téléphone, l'heure est déjà dans la barre d'état : la place sert au contenu. */}
           <BigClock className="display hidden text-[64px] text-fg2 md:inline" />
@@ -244,7 +249,8 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
             </div>
           </div>
           {commute ? <div className="mt-4"><CommuteSummary initial={commute} /></div> : null}
-          <div className="mt-5"><Line8Map transport={transport} compact /></div>
+          {tomorrowPlan ? <p className="mt-4 border-t border-line pt-3 text-[13.5px] text-fg2"><span className="font-semibold text-fg">Demain.</span> {tomorrowPlan.message}</p> : null}
+          <div className="mt-5"><Line8Map transport={transport} trip={tripOf(commute?.legs)} compact /></div>
         </div>
       </Card>
 

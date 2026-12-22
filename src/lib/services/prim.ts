@@ -28,8 +28,8 @@ export type StopMonitoring = { ok: true; departures: Departure[]; fetchedAt: str
 
 const MESSAGES: Record<MonitoringFailure, string> = {
   disabled: "Prochains passages désactivés (DAILY_DISABLE_LIVE).",
-  "no-key": "Prochains passages indisponibles : clé PRIM non configurée (DAILY_PRIM_API_KEY).",
-  "no-ref": "Prochains passages indisponibles : identifiant d'arrêt PRIM non configuré.",
+  "no-key": "Prochains passages indisponibles : ajoute ta clé gratuite Île-de-France Mobilités dans les réglages.",
+  "no-ref": "Prochains passages indisponibles : station non réglée.",
   quota: "Prochains passages indisponibles : quota quotidien PRIM atteint.",
   auth: "Prochains passages indisponibles : clé PRIM refusée par Île-de-France Mobilités.",
   error: "Prochains passages indisponibles : le service d'Île-de-France Mobilités n'a pas répondu.",

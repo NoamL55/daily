@@ -78,6 +78,8 @@ L'ordre des étapes 1 à 13 suit celui de la page d'accueil : salutation, planni
    `GET <SITE>/api/v1/schedule?from=<aujourd'hui>T00:00:00+01:00&to=<aujourd'hui + 7 j>T00:00:00+01:00`
    avec `Authorization: Bearer <jeton>`. Garde la réponse pour l'étape 2. Sans jeton, ou en cas d'erreur (`401`, `429`, `503`), passe sans le planning synchronisé : ce n'est pas bloquant.
 
+7. **Contexte et profil** : lis `PROFIL.md` à la racine de `daily-data` s'il existe et contient « Validé le ». Lis aussi `data/contexte.json` si `genereLe` a moins de 24 h, ou `GET /api/v1/daily-context` si un jeton de contexte t'a été fourni (`docs/DAILY-CONTEXT-API.md`). Sans eux, n'invente ni goût, ni horaire, ni habitude.
+
 Le jeton ne doit jamais apparaître dans un fichier, un commit ou un briefing.
 
 ---
@@ -85,7 +87,9 @@ Le jeton ne doit jamais apparaître dans un fichier, un commit ou un briefing.
 ## Étape 1 — Salutation (`greeting`), rédigée en dernier
 
 - **Source** : le contenu du briefing que tu viens de vérifier.
-- **Règle** : une phrase, 300 caractères au plus. Jusqu'à 48 caractères, elle remplace le titre de l'accueil ; au-delà, le site affiche son propre titre et ta phrase en dessous. Ne mentionne que des faits présents dans le briefing (un cours, une échéance, un match, le Chabbat). Pas de prénom ni de détail personnel : le site ajoute lui-même le prénom à son propre titre.
+- **Règle** : une phrase de 48 caractères au plus, pour remplacer le titre de l'accueil (300 au maximum ; au-delà de 48, elle passe sous le titre). Ne mentionne que des faits présents dans le briefing.
+- **Ton** : un assistant attentif, à la JARVIS. Tutoiement, phrases courtes, humour léger, « maître » de temps en temps, jamais tous les jours. Parle de la journée du lecteur, jamais du site : « édition publiée », « briefing synchronisé » ou « DAILY est à jour » sont signalés par le contrôle qualité et ne sont pas affichés. Même règle pour `motivation.tip`.
+- **Pas de prénom** ni de détail personnel : le site ajoute lui-même le prénom à son propre titre.
 - **Champ** : `greeting`.
 
 ## Étape 2 — Planning (`schedule`)

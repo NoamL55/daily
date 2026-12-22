@@ -353,6 +353,10 @@ input[type="range"].slider::-moz-range-thumb { width: 26px; height: 26px; border
 
 .recharts-wrapper:focus, .recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
 
+/* Relevé de notes : la colonne des matières reste visible quand le tableau défile. */
+.grades-sticky { position: sticky; left: 0; z-index: 1; min-width: 150px; max-width: 46vw; background: color-mix(in srgb, var(--tone) 8%, var(--base)); }
+@media (min-width: 768px) { .grades-sticky { min-width: 240px; } }
+
 /* Groupes repliables du menu latéral : hauteur animée sans mesure JavaScript. */
 .nav-collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 240ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease; }
 .nav-collapse.is-open { grid-template-rows: 1fr; opacity: 1; }
@@ -365,11 +369,8 @@ input[type="range"].slider::-moz-range-thumb { width: 26px; height: 26px; border
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
   .lift:hover, .pressable:active { transform: none; }
 }
-@media (prefers-reduced-transparency: reduce) {
-  :root { --glass-alpha: 0.92 !important; --glass-blur: 0px !important; --wall-dim: 0.6 !important; }
-}
+/* « Réduire la transparence » donne les valeurs de départ (voir AppearanceProvider), jamais un blocage des réglages. */
 @media (prefers-contrast: more) {
-  :root { --glass-alpha: 0.9 !important; --wall-dim: 0.55 !important; }
   [data-mode="dark"] { --fg-2: rgb(255 255 255 / 0.9); --fg-3: rgb(255 255 255 / 0.78); --line: rgb(255 255 255 / 0.4); }
   [data-mode="light"] { --fg-2: rgb(12 16 32 / 0.9); --fg-3: rgb(12 16 32 / 0.78); --line: rgb(12 16 32 / 0.4); }
 }

@@ -4,7 +4,7 @@ import { BellOff, CheckCheck, CircleAlert, Mail, MailOpen, Settings2, Trash2 } f
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Card, Empty } from "@/components/ui/Card";
+import { Empty } from "@/components/ui/Card";
 import { announceUnread, api } from "@/lib/notifications/client";
 import { CATEGORIES, CATEGORY_META, type Category, type NotificationView } from "@/lib/notifications/types";
 import { formatTime, relativeTime, todayParis } from "@/lib/time";
@@ -32,12 +32,14 @@ function deliveryText(n: NotificationView): { text: string; bad?: boolean } {
   return { text: n.status === "new" ? "En attente d'envoi" : "Dans le centre seulement : aucun appareil activé" };
 }
 
-export function NotificationCenter({ initial }: { initial: Reply }) {
+/** Contenu du pop-up des notifications : historique, filtres, lu / non lu, suppression. */
+export function NotificationCenter({ onNavigate }: { onNavigate: () => void }) {
   const router = useRouter();
-  const [list, setList] = useState(initial.notifications);
-  const [unread, setUnread] = useState(initial.unread);
+  const [list, setList] = useState<NotificationView[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [unread, setUnread] = useState(0);
   const [filter, setFilter] = useState<Category | null>(null);
-  const [more, setMore] = useState(initial.notifications.length >= PAGE);
+  const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const apply = useCallback((n: number) => {
@@ -55,8 +57,15 @@ export function NotificationCenter({ initial }: { initial: Reply }) {
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Chargement impossible");
+    } finally {
+      setLoaded(true);
     }
   }, [apply]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du serveur à l'ouverture
+    void load(null);
+  }, [load]);
 
   // Retour dans l'app ou nouvelle alerte : l'état lu/non lu vient du serveur, donc des autres appareils aussi.
   useEffect(() => {
@@ -85,23 +94,25 @@ export function NotificationCenter({ initial }: { initial: Reply }) {
   const remove = (id: string) => change(list.filter((n) => n.id !== id), "DELETE", { ids: [id] });
 
   async function open(n: NotificationView) {
-    if (!n.readAt) await mark([n.id], true);
-    router.push(n.href);
+    if (!n.readAt) void mark([n.id], true);
+    onNavigate();
+    // « /notifications » désigne ce pop-up : rien d'autre à ouvrir.
+    if (n.href !== "/notifications") router.push(n.href);
   }
 
   const days = [...new Set(list.map((n) => dayName(n.createdAt)))];
   const chip = "pressable h-9 flex-none rounded-full px-3.5 text-[13.5px] font-semibold";
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-        <p className="text-[14px] text-fg2" role="status">{unread ? `${unread} non lue${unread > 1 ? "s" : ""}` : "Tout est lu"}</p>
+        <p className="text-[14px] text-fg2" role="status">{!loaded ? "Chargement…" : unread ? `${unread} non lue${unread > 1 ? "s" : ""}` : "Tout est lu"}</p>
         <div className="flex gap-2">
           {unread ? <button type="button" onClick={() => mark(null, true)} className={`${chip} inline-flex items-center gap-1.5 bg-fill2`}><CheckCheck size={15} aria-hidden />Tout marquer lu</button> : null}
-          <Link href="/reglages/notifications" className={`${chip} inline-flex items-center gap-1.5 bg-fill2`}><Settings2 size={15} aria-hidden />Régler</Link>
+          <Link href="/reglages/notifications" onClick={onNavigate} className={`${chip} inline-flex items-center gap-1.5 bg-fill2`}><Settings2 size={15} aria-hidden />Régler</Link>
         </div>
       </div>
-      <div className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-1" role="group" aria-label="Filtrer par catégorie">
+      <div className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Filtrer par catégorie">
         {[null, ...CATEGORIES].map((c) => (
           <button key={c ?? "toutes"} type="button" aria-pressed={filter === c} onClick={() => { setFilter(c); void load(c); }} className={chip} style={filter === c ? { background: "var(--accent)", color: "#fff" } : { background: "var(--fill-2)" }}>
             {c ? CATEGORY_META[c].label : "Toutes"}
@@ -110,10 +121,10 @@ export function NotificationCenter({ initial }: { initial: Reply }) {
       </div>
       {error ? <p role="alert" className="well mb-3 px-4 py-3 text-[13.5px] text-bad">{error}</p> : null}
 
-      {list.length ? days.map((day, i) => (
+      {list.length ? days.map((day) => (
         <section key={day} className="mb-4" aria-label={day}>
-          <h2 className="title mb-2 px-1 text-[14px] text-fg2 first-letter:uppercase">{day}</h2>
-          <Card index={i}>
+          <h3 className="title mb-2 px-1 text-[14px] text-fg2 first-letter:uppercase">{day}</h3>
+          <div className="well overflow-hidden">
             <ul className="divide-y divide-line">
               {list.filter((n) => dayName(n.createdAt) === day).map((n) => {
                 const d = deliveryText(n);
@@ -136,10 +147,10 @@ export function NotificationCenter({ initial }: { initial: Reply }) {
                 );
               })}
             </ul>
-          </Card>
+          </div>
         </section>
-      )) : (
-        <Card><Empty icon={<BellOff size={26} />} title={filter ? "Rien dans cette catégorie" : "Aucune notification"}>Les alertes arrivent ici, même quand elles ne sont pas envoyées sur tes appareils.</Empty></Card>
+      )) : !loaded || error ? null : (
+        <Empty icon={<BellOff size={26} />} title={filter ? "Rien dans cette catégorie" : "Aucune notification"}>Les alertes arrivent ici, même quand elles ne sont pas envoyées sur tes appareils.</Empty>
       )}
       {more && list.length ? <button type="button" onClick={() => void load(filter, list[list.length - 1].createdAt)} className="pressable well h-11 w-full text-[14px] font-semibold">Voir les plus anciennes</button> : null}
     </div>

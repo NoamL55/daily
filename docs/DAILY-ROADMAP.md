@@ -3,7 +3,7 @@
 Checklist exhaustive du cahier des charges « 18 phases » (décembre 2026).
 Ce fichier sert aussi de point de reprise : si une session s'interrompt, repartir d'ici.
 
-Légende : `[ ]` à faire · `[~]` en cours · `[x]` terminé et vérifié · `[!]` bloqué · `[-]` non applicable (avec justification).
+Légende : `[ ]` non commencé · `[~]` partiel, ou codé mais pas encore vérifié en réel · `[x]` terminé et vérifié · `[!]` bloqué · `[-]` reporté ou non applicable (avec justification).
 Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si seule son interface existe.
 
 ## Ordre de priorité
@@ -12,6 +12,30 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 - P1 : accueil, navigation, mobile, MyGES, agenda, tâches, notifications.
 - P2 : PSG, football, transports, graphiques, DARS, Le Dernier Soleil.
 - P3 : personnalisation avancée, animations, hors connexion, finitions.
+
+## Assistant personnel — état au 22 décembre 2026 (0.7.0)
+
+P0
+- [x] Audit, fenêtre de notifications, réglages d'apparence réparés
+- [~] Contexte en lecture seule pour ChatGPT : testé en local, attend la création du jeton ou l'activation du partage
+- [!] `PROFIL.md` : lu par DAILY, attend les réponses du propriétaire
+- [~] Ton éditorial : guide et contrôles prêts, à juger sur les prochaines éditions
+
+P1
+- [x] Trajets réglables dans l'application, trajets personnalisés
+- [~] Réveil, départ, retour, « Je pars maintenant » : testés avec des données fictives, attendent les temps de marche
+- [!] Trois prochains métros réels par sens : attend la clé gratuite Île-de-France Mobilités
+- [~] Point du soir et recalcul du matin : testés en base locale, à confirmer sur une vraie journée
+- [ ] Page d'historique des changements MyGES
+
+P2
+- [ ] DAILY Vocal : comparer les voix françaises gratuites, puis lecteur audio
+
+P3
+- [~] Match Center · [ ] espaces DARS et Le Dernier Soleil · [ ] accueil personnalisable · [ ] graphiques · [ ] recherche avancée
+
+P4
+- [~] Essais sur un vrai iPhone · [ ] hors connexion complet · [ ] optimisation
 
 ## Phase 1 — Audit et corrections
 
@@ -63,7 +87,8 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 ## Phase 6 — PSG et football
 
 - [x] Ligue 1, Premier League, Bundesliga, Liga, Serie A, Ligue des champions, Ligue Europa
-- [ ] Ligue 2, Ligue Conférence, Coupe de France
+- [x] Classements complets : 9 compétitions, dont Ligue 2 et Ligue Conférence
+- [ ] Coupe de France
 - [~] Match Center (selon couverture du fournisseur gratuit : voir DAILY-INTEGRATIONS.md)
 - [~] Notifications de match : codées et testées en simulation, à vérifier sur un vrai match
 - [x] Historique par saison, conservation en base
@@ -89,7 +114,7 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 
 - [x] Météo horaire, 7 jours, ressenti, pluie, vent, lever/coucher
 - [x] Ligne 8 dans les deux sens
-- [!] Prochains passages en temps réel (Île-de-France Mobilités PRIM, clé gratuite à créer) — codé, bloqué tant que la clé et les identifiants d'arrêt manquent
+- [!] Prochains passages en temps réel (Île-de-France Mobilités PRIM, clé gratuite à créer) — codé, arrêts préremplis, bloqué tant que la clé manque
 - [!] Heure de départ de la maison selon l'heure d'arrivée au travail — codé, bloqué tant que les temps de marche ne sont pas renseignés
 
 ## Phase 10 — DARS

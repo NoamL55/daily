@@ -60,6 +60,24 @@ export async function authorizeApi(request: Request, mode: "read" | "write"): Pr
   return { ok: true, actor: "session" };
 }
 
+/**
+ * Lecture du contexte personnel : session du propriétaire ou jeton dédié (DAILY_CONTEXT_TOKEN_SHA256).
+ * Ce jeton n'ouvre aucune autre route : ni publication, ni écriture. Le révoquer = changer ou vider la variable.
+ */
+export async function authorizeContext(request: Request): Promise<NextResponse | null> {
+  const ip = clientIp(request.headers);
+  const limit = rateLimit(`api:context:${ip}`, 30, 10 * 60_000);
+  if (!limit.allowed) return jsonError(429, "Trop de requêtes", undefined, { "Retry-After": String(limit.retryAfter) });
+  const authorization = request.headers.get("authorization");
+  if (authorization) {
+    if (bearerMatches(authorization, process.env.DAILY_CONTEXT_TOKEN_SHA256)) return null;
+    const bad = rateLimit(`api:bad-token:${ip}`, 10, 10 * 60_000);
+    return bad.allowed ? jsonError(401, "Jeton invalide ou révoqué") : jsonError(429, "Trop de tentatives avec un jeton invalide", undefined, { "Retry-After": String(bad.retryAfter) });
+  }
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return (await verifySessionToken(token)) ? null : jsonError(401, "Authentification requise");
+}
+
 const MAX_BODY = 2_000_000;
 
 export async function readJsonBody(request: Request): Promise<{ ok: true; data: unknown } | { ok: false; response: NextResponse }> {

@@ -125,7 +125,7 @@ export default async function IntegrationsPage() {
   rows.push({
     key: "thesportsdb",
     name: "TheSportsDB",
-    role: "Matchs, scores, classements et effectifs (PSG, football).",
+    role: "Matchs, scores et effectifs (PSG, football). Classements de secours.",
     ...fromRuns(run("thesportsdb"), 6 * 60),
     quota: [
       free ? "Clé gratuite : listes tronquées" : "Clé complète",
@@ -136,6 +136,8 @@ export default async function IntegrationsPage() {
     next: "Entre 1 min (match en cours) et 1 h selon le calendrier",
     action: <FootballReloadButton />,
   });
+
+  rows.push({ key: "espn", name: "Classements (ESPN)", role: "Tableaux complets des championnats et coupes, sans clé. Source publique non documentée : si elle change, le classement partiel de TheSportsDB prend le relais.", ...fromRuns(run("espn"), 24 * 60), next: "À l'ouverture d'un classement" });
 
   rows.push({ key: "weather", name: "Météo (Open-Meteo)", role: "Prévisions en direct, sans clé.", ...fromRuns(run("weather"), 2 * 60), next: "Toutes les 10 min au plus, à l'affichage" });
   rows.push({ key: "wikimedia", name: "Wikimedia Commons", role: "Illustrations sous licence libre des articles.", ...fromRuns(run("wikimedia"), 7 * 24 * 60), next: "Résultats gardés 24 h" });

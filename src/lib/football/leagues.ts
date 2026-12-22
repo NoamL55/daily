@@ -24,19 +24,22 @@ export type LeagueDef = {
 
 export const LEAGUES: LeagueDef[] = [
   { key: "ligue-1", id: "4334", name: "Ligue 1", country: "France", kind: "league", teams: 18, rounds: 34 },
+  { key: "ligue-2", id: "4401", name: "Ligue 2", country: "France", kind: "league", teams: 18, rounds: 34 },
   { key: "premier-league", id: "4328", name: "Premier League", country: "Angleterre", kind: "league", teams: 20, rounds: 38 },
   { key: "bundesliga", id: "4331", name: "Bundesliga", country: "Allemagne", kind: "league", teams: 18, rounds: 34 },
   { key: "liga", id: "4335", name: "Liga", country: "Espagne", kind: "league", teams: 20, rounds: 38 },
   { key: "serie-a", id: "4332", name: "Serie A", country: "Italie", kind: "league", teams: 20, rounds: 38 },
   { key: "ligue-des-champions", id: "4480", name: "Ligue des champions", country: "Europe", kind: "cup", teams: 36, rounds: 8 },
   { key: "ligue-europa", id: "4481", name: "Ligue Europa", country: "Europe", kind: "cup", teams: 36, rounds: 8 },
+  { key: "ligue-conference", id: "5071", name: "Ligue Conférence", country: "Europe", kind: "cup", teams: 36, rounds: 6 },
 ];
 
 /** Codes TheSportsDB des tours à élimination directe, dans l'ordre de la compétition. */
 export const KNOCKOUT_ROUNDS = [170, 180, 125, 150, 200] as const;
 
 export function leagueByKey(key: string | undefined | null): LeagueDef {
-  return LEAGUES.find((l) => l.key === key) ?? LEAGUES[0];
+  const norm = (v: string) => v.replace(/-/g, "");
+  return LEAGUES.find((l) => l.key === key) ?? LEAGUES.find((l) => norm(l.key) === norm(key ?? "")) ?? LEAGUES[0];
 }
 
 export function leagueById(id: string | undefined | null): LeagueDef | undefined {
@@ -46,12 +49,13 @@ export function leagueById(id: string | undefined | null): LeagueDef | undefined
 /** Noms français des compétitions courantes ; les autres gardent le nom du fournisseur. */
 const NAMES: Array<[RegExp, string]> = [
   [/^french ligue 1$|^ligue 1$/i, "Ligue 1"],
+  [/^french ligue 2$|^ligue 2$/i, "Ligue 2"],
   [/premier league/i, "Premier League"],
   [/bundesliga/i, "Bundesliga"],
   [/la ?liga/i, "Liga"],
   [/serie a/i, "Serie A"],
   [/champions league/i, "Ligue des champions"],
-  [/conference league/i, "Ligue Europa Conférence"],
+  [/conference league/i, "Ligue Conférence"],
   [/europa league/i, "Ligue Europa"],
   [/coupe de france/i, "Coupe de France"],
   [/troph[ée]e des champions/i, "Trophée des champions"],

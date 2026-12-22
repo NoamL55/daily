@@ -8,10 +8,13 @@ import { accountStatus, storedData, syncMyges, type CourseFilesPayload } from "@
 import { listItems } from "@/lib/planner/repo";
 import { getStore } from "@/lib/store";
 import { sanitizeRunText } from "@/lib/service-runs";
-import { parisParts, todayParis } from "@/lib/time";
+import { buildContext } from "@/lib/context";
+import { addDays, formatTime, parisParts, todayParis } from "@/lib/time";
+import { loadPlan, loadTripSettings } from "@/lib/trips/load";
+import { eveningText, morningChange } from "@/lib/trips/plan";
 import { matchEvents, mygesEvents, repoEvents, type MatchState, type MygesCourse, type MygesState } from "./detect";
 import { deliver, nextRetryAt, route } from "./dispatch";
-import { quietWindow, suppression } from "./policy";
+import { parisInstant, quietWindow, suppression } from "./policy";
 import type { Sender } from "./push";
 import { planBriefingReminders, planReminders } from "./reminders";
 import { readShabbat, refreshShabbat } from "./shabbat";
@@ -90,6 +93,62 @@ async function checkReminders(prefs: Prefs, now: Date): Promise<Date | null> {
     if (Date.parse(r.expiresAt) > now.getTime()) await emit(r, prefs, now);
   }
   return next === null ? null : new Date(next);
+}
+
+type TripState = { evening: string | null; plan: { date: string; leaveAt: string | null } | null };
+
+/**
+ * Le soir : réveil et départ du lendemain, une seule fois. Le matin : nouveau calcul à l'approche du départ,
+ * annoncé seulement s'il avance ou si le trajet est bloqué. Ne dépend pas de la publication du briefing.
+ */
+export async function checkTrips(prefs: Prefs, now: Date): Promise<Date | null> {
+  if (!prefs.categories.trajet) return null;
+  const s = await loadTripSettings();
+  const today = todayParis(now);
+  const tomorrow = addDays(today, 1);
+  const state: TripState = (await getState<TripState>("trips-plan")) ?? { evening: null, plan: null };
+  const next: number[] = [];
+  const evening = parisInstant(today, s.evening.time);
+  const wantsMorning = s.morning.enabled || s.leaveAlert.enabled;
+
+  if (s.evening.enabled || wantsMorning || s.shareSnapshot) {
+    next.push((now < evening ? evening : parisInstant(tomorrow, s.evening.time)).getTime());
+    if (now >= evening && state.evening !== today) {
+      const plan = await loadPlan(tomorrow, now, s);
+      if (s.evening.enabled) await emit({ dedupeKey: `soir:${tomorrow}`, category: "trajet", title: "Demain", body: eveningText(plan), href: "/transports", expiresAt: parisInstant(tomorrow, "02:00").toISOString() }, prefs, now);
+      state.evening = today;
+      state.plan = { date: tomorrow, leaveAt: plan.leaveAt };
+      await setState("trips-plan", state);
+      if (s.shareSnapshot) await getStore().writeContext(JSON.stringify(await buildContext(now, { profile: false }), null, 2), `Contexte du ${today}`);
+    }
+  }
+
+  if (wantsMorning && now < evening) {
+    if (state.plan?.date !== today) {
+      state.plan = { date: today, leaveAt: (await loadPlan(today, now, s)).leaveAt };
+      await setState("trips-plan", state);
+    }
+    const planned = state.plan.leaveAt ? Date.parse(state.plan.leaveAt) : null;
+    if (planned && now.getTime() < planned) {
+      const checks = [90, 60, 30, 15, ...(s.leaveAlert.enabled ? [s.leaveAlert.before] : [])].map((m) => planned - m * MIN);
+      next.push(...checks.filter((t) => t > now.getTime()));
+      if (now.getTime() >= planned - 95 * MIN) {
+        const plan = await loadPlan(today, now, s);
+        const until = new Date(planned).toISOString();
+        const earlier = morningChange(state.plan, plan, s.morning.threshold);
+        if (s.morning.enabled && plan.impact.kind === "blocking") await emit({ dedupeKey: `matin:${today}:bloque`, category: "trajet", title: "Trajet bloqué", body: plan.message, href: "/transports", expiresAt: until }, prefs, now);
+        else if (s.morning.enabled && earlier) {
+          await emit({ dedupeKey: `matin:${today}:${plan.leaveAt}`, category: "trajet", title: `Pars à ${formatTime(plan.leaveAt)}`, body: `${earlier} min plus tôt que prévu hier soir${plan.impact.text ? ` : ${plan.impact.text}` : ""}.`, href: "/transports", expiresAt: until }, prefs, now);
+          state.plan = { date: today, leaveAt: plan.leaveAt };
+          await setState("trips-plan", state);
+        }
+        const leave = plan.leaveAt ? Date.parse(plan.leaveAt) : null;
+        if (s.leaveAlert.enabled && leave && now.getTime() >= leave - s.leaveAlert.before * MIN && now.getTime() < leave) await emit({ dedupeKey: `depart:${today}`, category: "trajet", title: `Départ à ${formatTime(plan.leaveAt)}`, body: plan.trainAt ? `Métro au plus tard à ${formatTime(plan.trainAt)}.` : "C'est bientôt l'heure de partir.", href: "/transports", expiresAt: plan.leaveAt }, prefs, now);
+      }
+    }
+  }
+  const future = next.filter((t) => t > now.getTime());
+  return future.length ? new Date(Math.min(...future)) : null;
 }
 
 async function checkMyges(prefs: Prefs, now: Date): Promise<string> {
@@ -192,7 +251,7 @@ export function nextBriefingPoll(signature: string | null, now: Date): Date {
   return new Date(now.getTime() + Math.max(30, minutes) * MIN);
 }
 
-export type RunOptions = { send?: Sender; only?: Array<"briefing" | "reminders" | "myges" | "psg" | "github" | "daily"> };
+export type RunOptions = { send?: Sender; only?: Array<"briefing" | "reminders" | "myges" | "psg" | "github" | "daily" | "trips"> };
 
 /** Passage complet avec la base. Une source en panne n'empêche jamais les autres. */
 export async function runAll(now = new Date(), options: RunOptions = {}): Promise<{ next: Date; signature: string | null; errors: string[] }> {
@@ -217,10 +276,13 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
   const shabbat = (await readShabbat()).windows;
   let signature: string | null = null;
   let nextReminder: Date | null = null;
+  let nextTrip: Date | null = null;
   if (prefs.enabled) {
     if (wants("briefing")) signature = await attempt("briefing", () => checkBriefing(prefs, now), null);
     if (wants("reminders")) nextReminder = await attempt("rappels", () => checkReminders(prefs, now), new Date(now.getTime() + 5 * MIN));
     if (wants("myges") && prefs.categories.myges && isDue(due.myges, now)) due.myges = await attempt("MyGES", () => checkMyges(prefs, now), soon);
+    // Après MyGES : le plan du lendemain part ainsi des cours les plus récents.
+    if (wants("trips")) nextTrip = await attempt("trajets", () => checkTrips(prefs, now), new Date(now.getTime() + 15 * MIN));
     if (wants("psg") && prefs.categories.psg && isDue(due.psg, now)) due.psg = await attempt("PSG", () => checkPsg(prefs, now), soon);
     if (wants("github") && prefs.categories.github && prefs.repos.length && isDue(due.github, now)) due.github = await attempt("GitHub", () => checkGithub(prefs, now), soon);
   }
@@ -231,6 +293,7 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
   const candidates: number[] = [now.getTime() + 6 * HOUR];
   if (due.daily) candidates.push(Date.parse(due.daily));
   if (prefs.enabled) {
+    if (nextTrip) candidates.push(nextTrip.getTime());
     if (nextReminder) candidates.push(nextReminder.getTime());
     if (prefs.categories.myges && due.myges) candidates.push(Date.parse(due.myges));
     if (prefs.categories.psg && due.psg) candidates.push(Date.parse(due.psg));

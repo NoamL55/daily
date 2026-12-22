@@ -78,7 +78,7 @@ export class GithubStore implements BriefingStore {
     const body = (await res.json()) as { tree: TreeEntry[] };
     const entries = new Map<string, string>();
     for (const entry of body.tree) {
-      if (entry.type === "blob" && entry.path.startsWith(`${this.dataDir}/`)) entries.set(entry.path, entry.sha);
+      if (entry.type === "blob" && (entry.path === "PROFIL.md" || entry.path.startsWith(`${this.dataDir}/`))) entries.set(entry.path, entry.sha);
     }
     this.tree = { entries, etag: res.headers.get("etag"), fetchedAt: now };
     return this.tree;
@@ -154,6 +154,13 @@ export class GithubStore implements BriefingStore {
   writeInnovations(project: string, json: string, message: string) {
     if (!PROJECT_RE.test(project)) throw new StoreError("Projet invalide", "invalid");
     return this.writePath(`${this.dataDir}/innovations/${project}.json`, json, message);
+  }
+
+  readProfile() {
+    return this.readPath("PROFIL.md");
+  }
+  writeContext(json: string, message: string) {
+    return this.writePath(`${this.dataDir}/contexte.json`, json, message);
   }
 
   async history(date: string): Promise<VersionInfo[]> {

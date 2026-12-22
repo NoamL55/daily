@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Clock, Footprints, House, RefreshCw, TrainFront } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chip } from "@/components/ui/Card";
 import { awayLabel, parisMoment, toClock, type CommuteSnapshot, type LegSnapshot } from "@/lib/commute";
@@ -73,20 +74,20 @@ function Departures({ leg, now, compact }: { leg: LegSnapshot; now: Date; compac
   const upcoming = leg.departures.filter((d) => Date.parse(d.at) >= now.getTime() - 30_000);
   if (!leg.live.ok) return <p className="text-[13px] text-fg3">{leg.live.message}</p>;
   if (!upcoming.length) return <p className="text-[13px] text-fg3">Aucun passage annoncé dans ce sens pour le moment.</p>;
-  const [next, after] = upcoming;
+  const [next, ...after] = upcoming.slice(0, 3);
   return (
     <div className={`flex flex-wrap items-baseline ${compact ? "gap-x-3" : "gap-x-5"} gap-y-1`}>
       <span className="flex items-baseline gap-2">
         <span className={`num font-semibold tracking-tight ${compact ? "text-[18px]" : "text-[26px]"}`}>{awayLabel(next.at, now)}</span>
         <span className="num text-[13px] text-fg2">{formatTime(next.at)}{next.realtime ? "" : " (théorique)"}</span>
       </span>
-      {after ? (
-        <span className="flex items-baseline gap-1.5 text-fg2">
-          <span className="text-[12.5px] text-fg3">puis</span>
-          <span className={`num font-medium ${compact ? "text-[14px]" : "text-[16px]"}`}>{awayLabel(after.at, now)}</span>
-          <span className="num text-[12.5px] text-fg3">{formatTime(after.at)}</span>
+      {after.map((d, i) => (
+        <span key={d.at} className="flex items-baseline gap-1.5 text-fg2">
+          <span className="text-[12.5px] text-fg3">{i ? "et" : "puis"}</span>
+          <span className={`num font-medium ${compact ? "text-[14px]" : "text-[16px]"}`}>{awayLabel(d.at, now)}</span>
+          <span className="num text-[12.5px] text-fg3">{formatTime(d.at)}</span>
         </span>
-      ) : null}
+      ))}
     </div>
   );
 }
@@ -123,7 +124,7 @@ function Advice({ snap, now }: { snap: CommuteSnapshot; now: Date }) {
   if (!advice) {
     return (
       <p className="text-[14px] text-fg2">
-        Heure de départ non calculée : à définir côté serveur <span className="font-mono text-[12.5px]">{settings.missing.join(", ")}</span>.
+        Heure de départ non calculée : il manque des temps de trajet. <Link href="/reglages#trajets" className="underline underline-offset-2">Les compléter</Link>
       </p>
     );
   }
@@ -170,7 +171,7 @@ function Advice({ snap, now }: { snap: CommuteSnapshot; now: Date }) {
 export function CommuteBoard({ initial, impacts }: { initial: CommuteSnapshot; impacts?: Partial<Record<LegSnapshot["id"], LegImpact>> }) {
   const { snap, now, loading, refresh } = useCommute(initial);
   if (!snap.configured) {
-    return <p className="text-[14px] text-fg2">Trajet non configuré : définir DAILY_TRIP_FROM et DAILY_TRIP_TO côté serveur (voir Réglages, section Trajet).</p>;
+    return <p className="text-[14px] text-fg2">Trajet non réglé. <Link href="/reglages#trajets" className="underline underline-offset-2">Choisir mes stations</Link></p>;
   }
   return (
     <div className="flex flex-col gap-4">

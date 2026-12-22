@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ImagePlus, Monitor, Moon, RotateCcw, Sun, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ACCENTS, THEMES, WALLPAPERS, type Appearance, type Mode } from "@/lib/appearance";
 import { useAppearance } from "./AppearanceProvider";
 
@@ -24,7 +24,7 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
 }
 
 function Slider({ label, value, min, max, unit, onChange }: { label: string; value: number; min: number; max: number; unit?: string; onChange: (v: number) => void }) {
-  const id = `sl-${label.replace(/\W+/g, "-")}`;
+  const id = useId();
   return (
     <div>
       <div className="flex items-baseline justify-between">
@@ -64,7 +64,7 @@ function ColorRow({ label, value, onChange }: { label: string; value: string; on
 }
 
 export function AppearancePanel() {
-  const { appearance: a, resolvedMode, update, applyTheme, reset, importWallpaper, removeWallpaper, hasCustomWallpaper, canRefract } = useAppearance();
+  const { appearance: a, resolvedMode, update, applyTheme, reset, importWallpaper, removeWallpaper, hasCustomWallpaper, customWallpaper, canRefract } = useAppearance();
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -119,7 +119,7 @@ export function AppearancePanel() {
             <span className="flex flex-col items-center gap-1 text-[12.5px]"><ImagePlus size={20} />{busy ? "Import…" : "Importer"}</span>
           </button>
           {hasCustomWallpaper ? (
-            <button type="button" onClick={() => update({ wall: "custom" })} aria-pressed={a.wall === "custom"} aria-label="Ma photo" className="pressable relative h-20 w-28 flex-none overflow-hidden rounded-[16px]" style={{ backgroundImage: "var(--wall-image)", backgroundSize: "cover", backgroundPosition: "center", boxShadow: a.wall === "custom" ? "0 0 0 2px var(--base), 0 0 0 4px var(--accent)" : "inset 0 0 0 1px var(--line)" }}>
+            <button type="button" onClick={() => update({ wall: "custom" })} aria-pressed={a.wall === "custom"} aria-label="Ma photo" className="pressable relative h-20 w-28 flex-none overflow-hidden rounded-[16px]" style={{ backgroundImage: customWallpaper ? `url(${customWallpaper})` : undefined, backgroundSize: "cover", backgroundPosition: "center", boxShadow: a.wall === "custom" ? "0 0 0 2px var(--base), 0 0 0 4px var(--accent)" : "inset 0 0 0 1px var(--line)" }}>
               <span className="absolute bottom-1 left-1.5 rounded-full bg-black/50 px-1.5 text-[11px] text-white">Ma photo</span>
             </button>
           ) : null}

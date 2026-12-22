@@ -25,6 +25,8 @@ export type AgendaEntry = {
   due: string | null;
   location?: string;
   campus?: string;
+  /** Mode du cours transmis par MyGES (présentiel, distanciel). */
+  modality?: string;
   teacher?: string;
   subject?: string;
   status?: string;
@@ -133,6 +135,7 @@ export function buildAgenda(courses: CourseLike[], items: PlannerItem[], from: D
     due: null,
     location: c.room,
     campus: c.campus,
+    modality: c.modality,
     teacher: c.teacher,
     subject: c.name,
     status: c.status,

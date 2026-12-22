@@ -7,6 +7,7 @@ import { Card, CardHeader, Chip, Empty, Stat } from "@/components/ui/Card";
 import { DEFAULT_WEIGHTING, ENTRY_KINDS, KIND_LABELS, WEIGHTING_PRESETS, buildGradeBook, datedEntries, describeWeighting, neededGrade, type BlockView, type EntryKind, type GradeBlock, type GradeEntry, type GradeSubject, type SubjectResult, type Weighting } from "@/lib/grades/compute";
 import type { Chart } from "@/lib/schema/briefing";
 import { formatDateTime } from "@/lib/time";
+import { GradesTable } from "./GradesTable";
 import { avgColor, fmtAvg } from "./shared";
 
 export type GradeStateDto = { blocks: GradeBlock[]; subjects: GradeSubject[]; entries: GradeEntry[]; weighting: Weighting };
@@ -315,6 +316,7 @@ export function GradesBoard({ initial, mygesFetchedAt, mygesSubjects }: { initia
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [filter, setFilter] = useState<string>("tout");
+  const [view, setView] = useState<"releve" | "outils">("releve");
   const [blockName, setBlockName] = useState("");
   const [blockTrimester, setBlockTrimester] = useState("");
   const [blockEcts, setBlockEcts] = useState("");
@@ -383,6 +385,12 @@ export function GradesBoard({ initial, mygesFetchedAt, mygesSubjects }: { initia
 
   return (
     <div className="space-y-3">
+      <nav aria-label="Affichage des notes" className="flex gap-1.5">
+        {([["releve", "Relevé"], ["outils", "Calculs et réglages"]] as const).map(([v, label]) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={`pressable rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold ${view === v ? "bg-fill2" : "text-fg2"}`}>{label}</button>
+        ))}
+      </nav>
+      {view === "releve" && state.subjects.length ? <GradesTable subjects={state.subjects} entries={state.entries} book={book} fetchedAt={mygesFetchedAt} /> : null}
       <Card tone="planning" tinted className="pb-4" index={0}>
         <CardHeader icon={<BarChart3 size={17} />} title="Moyennes" meta={<span>{describeWeighting(state.weighting)}</span>} />
         <div className="grid grid-cols-2 gap-2 px-4 pt-3 md:grid-cols-5">
@@ -399,6 +407,7 @@ export function GradesBoard({ initial, mygesFetchedAt, mygesSubjects }: { initia
         {feedback?.details?.length ? <ul className="mt-1 list-disc pl-5 text-[12.5px]">{feedback.details.map((d) => <li key={d}>{d}</li>)}</ul> : null}
       </div>
 
+      {view === "outils" || !state.subjects.length ? (
       <div className="grid gap-3 xl:grid-cols-12">
         <div className="space-y-3 xl:col-span-8">
           <nav aria-label="Filtrer par trimestre" className="scroll-x no-scrollbar -mx-1 flex gap-1.5 px-1">
@@ -496,6 +505,7 @@ export function GradesBoard({ initial, mygesFetchedAt, mygesSubjects }: { initia
           </Card>
         </div>
       </div>
+      ) : null}
     </div>
   );
 }

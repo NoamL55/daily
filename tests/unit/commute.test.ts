@@ -183,7 +183,7 @@ describe("PRIM : appel du service", () => {
     const fetchImpl = vi.fn();
     const r = await stopMonitoring("STIF:StopArea:SP:1:", {}, fetchImpl as unknown as typeof fetch);
     expect(r).toMatchObject({ ok: false, reason: "no-key" });
-    if (!r.ok) expect(r.message).toContain("clé PRIM non configurée");
+    if (!r.ok) expect(r.message).toContain("ajoute ta clé gratuite");
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
@@ -213,7 +213,7 @@ describe("PRIM : appel du service", () => {
     expect(await stopMonitoring("STIF:StopArea:SP:4:", env, (async () => { throw new Error("réseau"); }) as typeof fetch)).toMatchObject({ ok: false, reason: "error" });
   });
 
-  it("refuse un identifiant d'arrêt mal formé", () => {
-    expect(commuteSettings({ ...ENV, DAILY_TRIP_FROM_REF: "12345", DAILY_TRIP_TO_REF: "STIF:StopPoint:Q:463158:" }).refs).toEqual({ from: null, to: "STIF:StopPoint:Q:463158:" });
+  it("un identifiant d'arrêt mal formé est remplacé par l'arrêt officiel de la station", () => {
+    expect(commuteSettings({ ...ENV, DAILY_TRIP_FROM_REF: "12345", DAILY_TRIP_TO_REF: "STIF:StopPoint:Q:463158:" }).refs).toEqual({ from: "STIF:StopArea:SP:42734:", to: "STIF:StopPoint:Q:463158:" });
   });
 });

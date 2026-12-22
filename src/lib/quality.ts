@@ -15,6 +15,11 @@ import { validateBriefing } from "./schema/validate";
  * et le script scripts/validate-data.ts.
  */
 
+/** Texte qui décrit l'état du site ou de la publication au lieu de s'adresser au lecteur. */
+export function isTechnicalText(text: string): boolean {
+  return /(?<![\p{L}\p{N}])(daily|briefing|édition|publication|synchronis\p{L}*|json|github|api|jeton|schéma|dépôt|valid(ée?|ation)|généré\p{L}*|mise à jour|actualisation)(?![\p{L}\p{N}])/iu.test(text.normalize("NFC"));
+}
+
 export type IssueLevel = "error" | "warning" | "info";
 export type CheckIssue = { level: IssueLevel; code: string; section: string; path?: string; message: string };
 
@@ -309,6 +314,11 @@ export function checkBriefingContent(b: Briefing, options: CheckOptions = {}): C
       if (home > m.score.home || away > m.score.away) add("error", "match-status", "PSG", `${label} : plus de buteurs que de buts`, path);
     }
   });
+
+  /* Ton : DAILY parle de la journée, jamais de sa propre fabrication. */
+  if (b.greeting && isTechnicalText(b.greeting)) add("warning", "technical-greeting", "Salutation", `La salutation parle du site et non de la journée : « ${b.greeting} ». Le site affichera la sienne`, "greeting");
+  if (b.greeting && b.greeting.length > 48) add("info", "long-greeting", "Salutation", `Salutation de ${b.greeting.length} caractères : au-delà de 48, elle passe sous le titre`, "greeting");
+  if (b.motivation?.tip && isTechnicalText(b.motivation.tip)) add("warning", "technical-tip", "Motivation", "Le conseil du jour parle de DAILY : il doit concerner la journée du lecteur", "motivation.tip");
 
   /* Mercato */
   b.psg.transfers.forEach((t, i) => {

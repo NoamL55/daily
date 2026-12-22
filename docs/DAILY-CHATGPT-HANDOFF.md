@@ -49,6 +49,7 @@ Le tableau de bord quotidien du propriétaire (ordinateur et iPhone) : briefing 
 | 5 | `docs/CHATGPT-IMAGE-GUIDE.md` | Photos, illustrations, licences |
 | 6 | `docs/FEUILLE-DU-JOUR.md` | Feuille préparatoire, un modèle par rubrique |
 | Au besoin | `docs/BRIEFING-SCHEMA.md`, `docs/CHATGPT-BRIEFING-SCHEMA.json` | Référence champ par champ, JSON Schema |
+| Au besoin | `docs/DAILY-CONTEXT-API.md` | Planning, tâches et profil du propriétaire |
 | Au besoin | `openapi.yaml` | Description de l'API |
 
 En cas de doute : laisse vide, signale-le au propriétaire, ou écris dans `coordination/CHATGPT-VERS-DEV.md` du dépôt `daily-data`.

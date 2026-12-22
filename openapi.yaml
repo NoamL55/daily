@@ -126,6 +126,23 @@ paths:
         "200": { description: Notifications et nombre de non lues }
         "401": { description: Authentification requise }
         "403": { description: Réservé à l'interface }
+  /api/v1/daily-context:
+    get:
+      summary: Contexte personnel en lecture seule (jeton de contexte dédié, voir docs/DAILY-CONTEXT-API.md)
+      security:
+        - bearerAuth: []
+      responses:
+        "200": { description: Agenda des 7 jours, tâches, réveil et départ conseillés, profil, fraîcheur de chaque source }
+        "401": { description: Jeton absent, invalide ou révoqué }
+        "429": { description: Trop de requêtes }
+  /api/v1/wake:
+    get:
+      summary: Réveil conseillé du lendemain (jeton de contexte dédié)
+      security:
+        - bearerAuth: []
+      responses:
+        "200": { description: "Champ heure (HH:MM), vide si aucun réveil n'est conseillé" }
+        "401": { description: Jeton absent, invalide ou révoqué }
   /api/v1/briefings:
     get:
       tags: [Briefings]

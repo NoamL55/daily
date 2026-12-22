@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** Modèle commun des notifications (utilisable côté serveur et côté navigateur : aucune donnée sensible ici). */
 
-export const CATEGORIES = ["briefing", "taches", "agenda", "devoirs", "myges", "psg", "transports", "github", "systeme"] as const;
+export const CATEGORIES = ["briefing", "taches", "agenda", "devoirs", "myges", "psg", "transports", "trajet", "github", "systeme"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_META: Record<Category, { label: string; help: string; sensitive: boolean; color: string }> = {
@@ -13,6 +13,7 @@ export const CATEGORY_META: Record<Category, { label: string; help: string; sens
   myges: { label: "École (MyGES)", help: "Salle, campus, horaire, annulation, nouveau cours, note ou support.", sensitive: true, color: "#c084fc" },
   psg: { label: "PSG", help: "Composition, coup d'envoi, buts, fin du match.", sensitive: false, color: "#e5324b" },
   transports: { label: "Transports", help: "Perturbation confirmée sur ton trajet.", sensitive: false, color: "#d8b4e2" },
+  trajet: { label: "Réveil et départ", help: "Le soir : réveil et départ du lendemain. Le matin : seulement si le départ avance.", sensitive: true, color: "#b06bff" },
   github: { label: "Projets GitHub", help: "Version publiée, fusion ou nouveauté importante.", sensitive: true, color: "#94a3b8" },
   systeme: { label: "DAILY", help: "Test, résumé après une période silencieuse, reconnexion nécessaire.", sensitive: false, color: "#3b82ff" },
 };
@@ -24,7 +25,7 @@ const on = z.boolean().default(true);
 export const PrefsSchema = z.object({
   /** Interrupteur général : à false, plus rien n'est créé ni envoyé. */
   enabled: on,
-  categories: z.object({ briefing: on, taches: on, agenda: on, devoirs: on, myges: on, psg: on, transports: on, github: on, systeme: on }).prefault({}),
+  categories: z.object({ briefing: on, taches: on, agenda: on, devoirs: on, myges: on, psg: on, transports: on, trajet: on, github: on, systeme: on }).prefault({}),
   quiet: z.object({ enabled: on, start: hhmm.default("23:00"), end: hhmm.default("07:00") }).prefault({}),
   shabbat: z.object({ enabled: on }).prefault({}),
   /** Écran verrouillé : « generic » masque le contenu des catégories sensibles. */

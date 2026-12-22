@@ -18,6 +18,7 @@ import { Card, CardHeader, Empty, PageTitle, Stat } from "@/components/ui/Card";
 import { ConfirmationBadge } from "@/components/ui/Meta";
 import { DataStateBadge } from "@/components/ui/DataStateBadge";
 import { briefingSectionState } from "@/lib/data-state";
+import { TABLE_SOURCE } from "@/lib/football/tables";
 import { COMPETITIONS, competitionKey, currentSeason, filterSeason, isPsg, matchDetail, ORIGIN_LABEL, providerInfo, psgOverview, psgSeasonMatches, recentSeasons, seasonMatches, squad, standings, summarize, type Match, type PsgSeason, type SeasonFilters, type SeasonMatch, type SquadPlayer } from "@/lib/football";
 import { loadMercato } from "@/lib/football/mercato";
 import { reconcileLastResult } from "@/lib/football/reconcile";
@@ -535,15 +536,15 @@ async function StandingsView({ psg, info }: { psg: Psg | null; info: Info }) {
           <Card key={c.key} tone="psg" className="overflow-hidden" index={i} label={`Classement, ${c.name}`}>
             <CardHeader icon={<Trophy size={17} />} title={c.name} meta={t.value ? <span className="num">Saison {t.value.season}</span> : null} />
             {t.value ? (
-              <div className="pt-2"><StandingTable standing={t.value} linkTeams /></div>
+              <div className="pt-2"><StandingTable standing={t.value} full linkTeams /></div>
             ) : (
               <Empty icon={<ListOrdered size={26} />} title="Classement non disponible">{t.stale ? "Le fournisseur ne répond pas et aucune copie en cache n'existe." : `Le fournisseur ne publie pas de classement pour ${c.name} sur la saison ${currentSeason()}.`}</Empty>
             )}
-            <Sync data={t} info={info} className="border-t border-line px-4 py-3" />
+            <Sync data={t} info={t.full ? { ...info, attribution: { ...TABLE_SOURCE }, partial: false } : info} className="border-t border-line px-4 py-3" />
           </Card>
         ))}
       </div>
-      {psg?.standings.length ? (
+      {psg?.standings.length && tables.some(({ t }) => !t.value) ? (
         <section aria-label="Classements publiés dans le briefing">
           <SectionTitle icon={<Newspaper size={18} />}>Classements publiés dans le briefing</SectionTitle>
           <div className={`grid gap-4 ${psg.standings.length > 1 ? "2xl:grid-cols-2" : ""}`}>

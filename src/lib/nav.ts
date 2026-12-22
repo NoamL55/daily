@@ -70,7 +70,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/psg", label: "PSG", icon: "psg" },
       { href: "/football", label: "Football", icon: "football" },
       { href: "/psg?vue=direct", label: "Matchs en direct", icon: "live", short: "En direct" },
-      { href: "/football?vue=classement", label: "Classements", icon: "standings" },
     ],
   },
   {
@@ -90,7 +89,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/favoris", label: "Favoris", icon: "favorites" },
       { href: "/archives", label: "Archives", icon: "archives" },
       { href: "/recherche", label: "Recherche", icon: "search" },
-      { href: "/notifications", label: "Notifications", icon: "notifications" },
       { href: "/reglages", label: "Réglages", icon: "settings" },
     ],
   },

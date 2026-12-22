@@ -50,8 +50,15 @@ test("cloche, centre et réglages : lisibles sur iPhone et ordinateur", async ()
       expect(await findOverlaps(page), `${p} en ${w}`).toEqual([]);
     }
   }
+  // La cloche ouvre une fenêtre par-dessus la page en cours, sans changer de page.
+  await page.goto("/meteo");
+  await page.getByRole("button", { name: /Notifications, 1 non lue/ }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe("/meteo");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.goto("/notifications");
-  await expect(page.getByRole("link", { name: /Notifications, 1 non lue/ })).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Tout marquer lu" }).click();
   await expect(page.getByText("Tout est lu")).toBeVisible();
   await page.getByRole("button", { name: /Supprimer « Rappel fictif »/ }).click();
@@ -68,7 +75,7 @@ test("vraie notification reçue par Chrome, DAILY fermé", async () => {
   await expect(page.getByText(/Prévue/)).toBeVisible();
   await page.goto("about:blank");
   await page.waitForTimeout(80_000);
-  await page.goto("/notifications");
+  await page.goto("/meteo");
   const list = (await call("/notifications", "GET")).data.notifications as Array<{ title: string; delivery: { sent: number; received: number } }>;
   expect(list.map((n) => n.delivery)).toEqual([expect.objectContaining({ sent: 1, received: 1 }), expect.objectContaining({ sent: 1, received: 1 })]);
   await page.goto("/reglages/notifications");

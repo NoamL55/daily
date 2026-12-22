@@ -17,6 +17,10 @@ export interface BriefingStore {
   /** Base cumulative des innovations : un fichier par projet, data/innovations/<projet>.json. */
   readInnovations(project: string): Promise<string | null>;
   writeInnovations(project: string, json: string, message: string): Promise<void>;
+  /** PROFIL.md du propriétaire (lecture seule). */
+  readProfile(): Promise<string | null>;
+  /** Contexte quotidien déposé pour ChatGPT : data/contexte.json, remplacé à chaque fois. */
+  writeContext(json: string, message: string): Promise<void>;
   history(date: string): Promise<VersionInfo[]>;
   readVersion(date: string, version: string): Promise<string | null>;
 }

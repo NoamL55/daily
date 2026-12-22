@@ -1,5 +1,5 @@
 import type { Transport } from "@/lib/schema/briefing";
-import { LINE8, LINE8_COLOR, segmentRange, tripConfig } from "@/lib/line8";
+import { LINE8, LINE8_COLOR, segmentRange, type Trip } from "@/lib/line8";
 
 const SEVERITY_COLOR = { info: "var(--info)", minor: "var(--warn)", major: "#ff7a3d", blocking: "var(--bad)" } as const;
 const SEVERITY_RANK = { info: 0, minor: 1, major: 2, blocking: 3 } as const;
@@ -8,7 +8,7 @@ const SEVERITY_RANK = { info: 0, minor: 1, major: 2, blocking: 3 } as const;
  * Plan simplifié de la ligne 8. Mon trajet est mis en avant ; chaque perturbation
  * colore la portion de ligne qu'elle touche.
  */
-export function Line8Map({ transport, compact }: { transport: Transport | null; compact?: boolean }) {
+export function Line8Map({ transport, compact, trip }: { transport: Transport | null; compact?: boolean; trip: Trip | null }) {
   const severityAt: Array<keyof typeof SEVERITY_COLOR | null> = LINE8.map(() => null);
   for (const d of transport?.disruptions ?? []) {
     const range = segmentRange(d.from, d.to);
@@ -18,7 +18,6 @@ export function Line8Map({ transport, compact }: { transport: Transport | null; 
       if (!current || SEVERITY_RANK[d.severity] > SEVERITY_RANK[current]) severityAt[i] = d.severity;
     }
   }
-  const trip = tripConfig();
   // Sans trajet configuré : aucune station mise en avant, la vue compacte montre le centre de la ligne.
   const TRIP_RANGE: [number, number] = trip?.range ?? [-1, -1];
   const focus: [number, number] = trip?.range ?? [18, 24];
