@@ -47,7 +47,9 @@ const weekdayShort = (date: string) => weekdayFmt.format(new Date(`${date}T12:00
 
 export default async function Page({ searchParams }: { searchParams: PageSearch }) {
   const { edition, briefing, archiveDate } = await pageEdition(searchParams);
-  const date = briefing?.date ?? archiveDate ?? edition.today;
+  // Sans date demandée, toujours aujourd'hui : avant 8 h, la dernière édition est celle de la veille.
+  const date = archiveDate ?? edition.today;
+  const dayBriefing = briefing?.date === date ? briefing : null;
   const isToday = date === edition.today;
 
   const monday = addDays(date, -((weekdayOf(date) + 6) % 7));
@@ -73,8 +75,8 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
   return (
     <div data-tone="planning">
       <PageTitle title="Planning" subtitle={`Journée du ${formatLongDate(date)}`} tone="planning">
-        {!isToday ? <Chip color="var(--warn)">{archiveDate ? "Édition archivée" : "Dernière édition disponible"}</Chip> : null}
-        {fromAgenda ? <Chip color="var(--ok)">{mygesSync ? `MyGES, synchronisé à ${formatTime(mygesSync)}` : "Agenda DAILY"}</Chip> : <DataStateBadge {...briefingSectionState(briefing, "schedule", { present: Boolean(briefing?.schedule.length) })} />}
+        {!isToday ? <Chip color="var(--warn)">Édition archivée</Chip> : null}
+        {fromAgenda ? <Chip color="var(--ok)">{mygesSync ? `MyGES, synchronisé à ${formatTime(mygesSync)}` : "Agenda DAILY"}</Chip> : <DataStateBadge {...briefingSectionState(dayBriefing, "schedule", { present: Boolean(dayBriefing?.schedule.length) })} />}
         <Link href="/agenda" className="pressable inline-flex items-center gap-1.5 rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold"><CalendarRange size={14} aria-hidden />Agenda</Link>
         <Link href="/taches" className="pressable inline-flex items-center gap-1.5 rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold"><ListChecks size={14} aria-hidden />Tâches</Link>
       </PageTitle>

@@ -284,3 +284,12 @@ test.describe("archives, jeux vidéo et innovations", () => {
     expect(await md.text()).toContain(first.id);
   });
 });
+
+test("planning : s'ouvre toujours sur aujourd'hui, l'archive reste sur sa date", async ({ page }) => {
+  const long = (d: string) => new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeZone: "Europe/Paris" }).format(new Date(`${d}T12:00:00Z`));
+  await login(page);
+  await page.goto("/planning");
+  await expect(page.locator("main p:visible", { hasText: `Journée du ${long(process.env.E2E_TODAY!)}` })).toHaveCount(1);
+  await page.goto(`/planning?d=${process.env.E2E_YESTERDAY}`);
+  await expect(page.locator("main p:visible", { hasText: `Journée du ${long(process.env.E2E_YESTERDAY!)}` })).toHaveCount(1);
+});
