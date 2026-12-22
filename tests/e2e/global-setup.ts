@@ -3,7 +3,7 @@ import path from "node:path";
 
 /** Prépare un dossier de données de test : l'exemple de démonstration daté d'aujourd'hui et d'hier. */
 export default async function globalSetup() {
-  const root = path.join(__dirname, ".data");
+  const root = process.env.E2E_DATA_DIR || path.join(__dirname, ".data");
   await fs.rm(root, { recursive: true, force: true });
   await fs.mkdir(path.join(root, "briefings"), { recursive: true });
   const example = JSON.parse(await fs.readFile(path.join(__dirname, "..", "..", "examples", "briefing.example.json"), "utf8"));

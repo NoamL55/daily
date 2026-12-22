@@ -2,6 +2,15 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.6.0 — 2026-12-22
+
+- Centre de notifications : cloche, historique, filtres par catégorie, lu / non lu synchronisé entre appareils, suppression, lien direct.
+- Vraies notifications (Web Push) sur ordinateur et iPhone installé, même DAILY fermé : briefing publié, tâches, rendez-vous, devoirs, MyGES, PSG, transports, dépôts GitHub suivis.
+- Réglages : catégories, heures silencieuses, mode Chabbat, délais de rappel, appareils, contenu sur l'écran verrouillé, coupure totale.
+- Activation guidée avec test réel et confirmation de réception par l'appareil.
+- Correction : un élément récurrent garde son heure de Paris après un changement d'heure.
+- Mobile : bandes noires supprimées, barre du haut sur une ligne, textes coupés corrigés.
+
 ## 0.5.0 — 2026-12-22
 
 Schéma des briefings : ajouts facultatifs et rétrocompatibles (galerie, sujets, entités, liens, actions, fiabilité, graphiques en points, tableaux, vidéos détaillées).

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withWorkflow } from "workflow/next";
 
 const dev = process.env.NODE_ENV !== "production";
 
@@ -47,4 +48,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Boucle durable des notifications (src/workflows).
+export default withWorkflow(nextConfig);

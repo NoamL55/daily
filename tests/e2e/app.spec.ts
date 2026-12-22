@@ -4,7 +4,7 @@ import path from "node:path";
 import { PAGES, findOverlaps, login } from "./helpers";
 
 const SHOTS = path.join(__dirname, ".screenshots");
-const DATA = path.join(__dirname, ".data");
+const DATA = process.env.E2E_DATA_DIR || path.join(__dirname, ".data");
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
 
 test.describe("accès et confidentialité", () => {

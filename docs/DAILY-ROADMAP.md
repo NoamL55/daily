@@ -21,7 +21,7 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 - [~] 4. Articles sans photographie — sujets introuvables sous licence libre : présentation sans photo
 - [ ] 5. Statistiques et événements sportifs incomplets (dépend du fournisseur, voir phase 6)
 - [x] 6. Actualités MyGES anciennes, entités HTML mal affichées
-- [~] 7. Rappels enregistrés sans notification réelle — l'interface le dit honnêtement, l'envoi reste à faire
+- [x] 7. Rappels envoyés pour de vrai (0.6.0, `docs/DAILY-NOTIFICATIONS.md`)
 - [x] 8. Menu latéral trop long
 - [ ] 9. Cartes trop grandes pour peu d'informations
 - [x] 10. Sources et dates de vérification non systématiques
@@ -65,7 +65,7 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 - [x] Ligue 1, Premier League, Bundesliga, Liga, Serie A, Ligue des champions, Ligue Europa
 - [ ] Ligue 2, Ligue Conférence, Coupe de France
 - [~] Match Center (selon couverture du fournisseur gratuit : voir DAILY-INTEGRATIONS.md)
-- [ ] Notifications de match
+- [~] Notifications de match : codées et testées en simulation, à vérifier sur un vrai match
 - [x] Historique par saison, conservation en base
 - [x] Rumeurs et niveaux de confirmation des transferts
 - [ ] Audit comparatif des fournisseurs (TheSportsDB, API-Football, football-data.org…)
@@ -73,7 +73,7 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 ## Phase 7 — MyGES
 
 - [x] Connexion, emploi du temps, notes, supports, projets (vérifié en production)
-- [ ] Notifications de changement de salle, campus, nouveau cours, note, support
+- [~] Notifications de changement de salle, campus, nouveau cours, note, support : codées et testées en simulation, à vérifier sur un vrai changement
 - [ ] Historique des modifications
 - [x] Ajouter un devoir depuis un cours
 - [x] Résumé de chaque cours
@@ -105,7 +105,8 @@ Une fonctionnalité n'est cochée `[x]` que si elle marche réellement, pas si s
 
 ## Phase 12 — Notifications
 
-- [ ] Centre de notifications, préférences, horaires silencieux, mode Chabbat, Web Push
+- [x] Centre de notifications, préférences, horaires silencieux, mode Chabbat, Web Push
+- [ ] Réception vérifiée sur un vrai iPhone, application fermée et écran verrouillé (procédure dans `docs/DAILY-NOTIFICATIONS.md`)
 
 ## Phase 13 — Archives et recherche
 

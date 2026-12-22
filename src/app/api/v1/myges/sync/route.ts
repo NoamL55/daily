@@ -3,6 +3,7 @@ import { dbFailure } from "@/lib/api-db";
 import { authorizeApi, jsonError } from "@/lib/auth/guard";
 import { rateLimit } from "@/lib/auth/ratelimit";
 import { syncMyges } from "@/lib/myges/sync";
+import { pokeSoon } from "@/lib/notifications/loop";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export async function POST(request: Request) {
   if (!limit.allowed) return jsonError(429, `Actualisation déjà faite récemment, réessayer dans ${limit.retryAfter} s`, undefined, { "Retry-After": String(limit.retryAfter) });
   try {
     const result = await syncMyges();
+    if (result.ok) pokeSoon();
     return NextResponse.json(result, { status: result.ok ? 200 : 502, headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return dbFailure(error);

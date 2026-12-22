@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 
-const PUBLIC_PATHS = new Set(["/login", "/api/auth/login", "/api/auth/logout", "/api/v1/health", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icon.svg", "/apple-icon", "/favicon.ico"]);
+const PUBLIC_PATHS = new Set(["/login", "/api/auth/login", "/api/auth/logout", "/api/v1/health", "/api/cron/notifications", "/manifest.webmanifest", "/sw.js", "/offline.html", "/icon.svg", "/apple-icon", "/favicon.ico"]);
 
 /**
  * Première barrière : rien de privé n'est servi sans session valide.
@@ -30,5 +30,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image).*)"],
+  // Les appels internes de Vercel Workflow (.well-known/workflow) sont authentifiés par la plateforme.
+  matcher: ["/((?!_next/static|_next/image|\\.well-known/workflow/).*)"],
 };

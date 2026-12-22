@@ -3,6 +3,7 @@ import { dbFailure, parseRange } from "@/lib/api-db";
 import { authorizeApi, jsonError, readJsonBody } from "@/lib/auth/guard";
 import { loadAgenda } from "@/lib/planner/load";
 import { createItem, listOpenTasks } from "@/lib/planner/repo";
+import { pokeSoon } from "@/lib/notifications/loop";
 
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
   try {
     const r = await createItem(body.data);
     if (!r.ok) return jsonError(422, "Élément refusé", r.errors);
+    pokeSoon();
     return NextResponse.json(r.item, { status: 201, headers: noStore });
   } catch (error) {
     return dbFailure(error);

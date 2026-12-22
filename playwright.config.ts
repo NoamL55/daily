@@ -19,7 +19,8 @@ function hash(pw: string): string {
 
 import { createHash } from "node:crypto";
 
-export const DATA_DIR = path.join(__dirname, "tests", "e2e", ".data");
+// E2E_DATA_DIR et E2E_PORT permettent de lancer deux groupes de tests en même temps sans partager de données.
+export const DATA_DIR = process.env.E2E_DATA_DIR || path.join(__dirname, "tests", "e2e", ".data");
 
 export default defineConfig({
   testDir: "tests/e2e",

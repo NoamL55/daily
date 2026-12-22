@@ -56,3 +56,8 @@ next-env.d.ts
 /data/
 /coordination/
 /docs/NOUVEAUTES-*.md
+
+# Boucle durable en local
+/.workflow-data/
+/.swc/
+/src/app/.well-known/workflow/

@@ -1,13 +1,24 @@
-# DAILY — rapport de tests (version 0.5.0, 22 décembre 2026)
+# DAILY — rapport de tests (version 0.6.0, 22 décembre 2026)
 
 | Vérification | Résultat |
 | --- | --- |
 | Types (`tsc --noEmit`) | aucune erreur |
-| Lint (`eslint .`) | 0 erreur, 1 avertissement connu (page de connexion) |
-| Tests unitaires et d'intégration (`vitest run`) | 625 réussis, 1 ignoré |
+| Lint (`eslint src`) | 0 erreur, 1 avertissement connu (page de connexion) |
+| Tests unitaires et d'intégration (`vitest run`) | 663 réussis, 1 ignoré |
 | Build de production (`next build`) | réussi |
-| Bout en bout, ordinateur et iPhone (`playwright test`) | 40 réussis |
-| 11 pages principales à 375, 390, 430, 768, 1366, 1440, 1920 et 2560 px | 8 largeurs sur 8 sans débordement ni chevauchement |
+| Application, ordinateur et iPhone émulé (`app.spec.ts`) | 40 réussis (3 relancés après correction du dossier de test) |
+| 8 largeurs, 375 à 2560 px, et bords d'écran | 12 réussis |
+| Notifications de bout en bout, vraie boucle et vrai Chrome | 3 réussis |
+
+## Notifications : preuves
+
+| Essai réel | Résultat |
+| --- | --- |
+| Rappel déplacé puis déclenché par la boucle locale | créé 0,2 s après l'heure prévue, une seule fois |
+| Notification envoyée par le service push de Google | reçue et confirmée par Chrome |
+| Même essai différé d'une minute, sans page DAILY ouverte | reçue et confirmée |
+| Vrai iPhone, application fermée, écran verrouillé | **non vérifié** : procédure dans `DAILY-NOTIFICATIONS.md` |
+| Vrai changement MyGES, vrai match, vraie perturbation | **non vérifié** : testés avec des données simulées |
 
 Lancer tout : `npx tsc --noEmit`, `npx eslint .`, `npx vitest run`, `npx next build`, puis `npx playwright test`.
 Playwright sert le dernier build : toujours reconstruire avant de le lancer.

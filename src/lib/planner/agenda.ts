@@ -52,6 +52,15 @@ export const CATEGORY_STYLE: Record<AgendaEntry["category"], { label: string; co
 
 const DAY = 86400_000;
 
+const parisWall = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+/** Décalage de Paris avec UTC, en minutes, à cet instant (60 en hiver, 120 en été). */
+export function parisOffsetMinutes(at: Date): number {
+  const p = Object.fromEntries(parisWall.formatToParts(at).map((x) => [x.type, x.value]));
+  const wall = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute));
+  return Math.round((wall - Math.floor(at.getTime() / 60_000) * 60_000) / 60_000);
+}
+
 /** Déplie les occurrences d'un élément récurrent dans [from, to[ (au plus 400). */
 export function expandRecurrence(item: PlannerItem, from: Date, to: Date): Array<{ start: Date; end: Date | null }> {
   if (!item.startAt) return [];
@@ -61,8 +70,10 @@ export function expandRecurrence(item: PlannerItem, from: Date, to: Date): Array
   if (!r) return [{ start, end: duration !== null ? new Date(start.getTime() + duration) : null }];
   const until = r.until ? Math.min(Date.parse(r.until), to.getTime()) : to.getTime();
   const out: Array<{ start: Date; end: Date | null }> = [];
+  // Un rendez-vous de 9 h reste à 9 h à Paris après un changement d'heure (été/hiver).
+  const baseOffset = parisOffsetMinutes(start);
   const push = (d: Date) => {
-    const t = d.getTime();
+    const t = d.getTime() + (baseOffset - parisOffsetMinutes(d)) * 60_000;
     const endT = duration !== null ? t + duration : t;
     if (t <= until && endT >= from.getTime() && t < to.getTime()) out.push({ start: new Date(t), end: duration !== null ? new Date(endT) : null });
   };

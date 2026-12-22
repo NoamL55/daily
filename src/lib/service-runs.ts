@@ -11,7 +11,7 @@ import { databaseConfigured, db } from "@/lib/db/client";
  * - Écritures limitées : une réussite n'est notée qu'une fois par minute et par service sur une instance.
  */
 
-export const SERVICES = ["github", "neon", "myges", "thesportsdb", "weather", "wikimedia", "hebcal", "youtube"] as const;
+export const SERVICES = ["github", "neon", "myges", "thesportsdb", "weather", "wikimedia", "hebcal", "youtube", "push"] as const;
 export type ServiceId = (typeof SERVICES)[number];
 
 const MAX_TEXT = 300;

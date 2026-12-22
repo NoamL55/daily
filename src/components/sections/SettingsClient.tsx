@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, CircleCheck, Database, GraduationCap, Info, LogOut, Monitor, Palette, Plug, Smartphone, UploadCloud } from "lucide-react";
+import { Bell, ChevronRight, CircleCheck, Database, GraduationCap, Info, LogOut, Monitor, Palette, Plug, Smartphone, UploadCloud } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { AppearancePanel } from "@/components/glass/AppearancePanel";
 import { Card, CardHeader, Chip } from "@/components/ui/Card";
@@ -110,6 +110,17 @@ export function SettingsClient({ info }: { info: SettingsInfo }) {
                 ]}
               />
             </section>
+          </div>
+        </Card>
+
+        <Card className="pb-4" index={2} label="Notifications">
+          <CardHeader icon={<Bell size={17} />} title="Notifications" />
+          <p className="px-5 pt-1 text-[13px] text-fg3">Appareils, catégories, heures silencieuses, Chabbat et rappels.</p>
+          <div className="mt-3 px-4">
+            <Link href="/reglages/notifications" className="pressable hover-fill well flex items-center justify-between gap-3 px-4 py-3.5 text-[15px] font-medium">
+              <span>Régler les notifications</span>
+              <ChevronRight size={17} className="flex-none text-fg3" aria-hidden />
+            </Link>
           </div>
         </Card>
 

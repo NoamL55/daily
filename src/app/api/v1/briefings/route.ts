@@ -3,6 +3,7 @@ import { authorizeApi, jsonError, readJsonBody } from "@/lib/auth/guard";
 import { listEditions } from "@/lib/briefings";
 import { publishBriefing } from "@/lib/publish";
 import { storeFailure } from "@/lib/api";
+import { pokeSoon } from "@/lib/notifications/loop";
 
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
   try {
     const result = await publishBriefing(body.data, auth.actor);
     if (!result.ok) return jsonError(422, "Briefing refusé : il ne respecte pas le schéma", result.errors);
+    pokeSoon();
     return NextResponse.json(result, { status: result.status === "created" ? 201 : 200, headers: noStore });
   } catch (error) {
     return storeFailure(error);

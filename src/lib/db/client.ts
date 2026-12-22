@@ -219,6 +219,50 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (edition, section, article_id)
   )`,
   `CREATE INDEX IF NOT EXISTS media_usage_edition_key ON media_usage (edition, media_key)`,
+  // Notifications (docs/DAILY-NOTIFICATIONS.md). `dedupe_key` unique : un événement n'est annoncé qu'une fois.
+  `CREATE TABLE IF NOT EXISTS notif_state (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS app_secrets (name TEXT PRIMARY KEY, value_enc TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS push_devices (
+    id TEXT PRIMARY KEY,
+    endpoint_hash TEXT NOT NULL UNIQUE,
+    subscription_enc TEXT NOT NULL,
+    service TEXT NOT NULL,
+    label TEXT NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_sent_at TIMESTAMPTZ,
+    last_received_at TIMESTAMPTZ,
+    last_error TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY,
+    dedupe_key TEXT NOT NULL UNIQUE,
+    category TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    href TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'new',
+    due_at TIMESTAMPTZ,
+    expires_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    read_at TIMESTAMPTZ,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
+  )`,
+  `CREATE INDEX IF NOT EXISTS notifications_recent ON notifications (created_at DESC) WHERE deleted = FALSE`,
+  `CREATE TABLE IF NOT EXISTS push_deliveries (
+    id BIGSERIAL PRIMARY KEY,
+    notification_id TEXT NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
+    device_id TEXT NOT NULL REFERENCES push_devices(id) ON DELETE CASCADE,
+    state TEXT NOT NULL DEFAULT 'pending',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    claimed_at TIMESTAMPTZ,
+    sent_at TIMESTAMPTZ,
+    received_at TIMESTAMPTZ,
+    last_error TEXT,
+    UNIQUE (notification_id, device_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS push_deliveries_due ON push_deliveries (next_attempt_at) WHERE state IN ('pending', 'sending')`,
 ];
 
 async function migrate(d: Db) {

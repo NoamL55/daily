@@ -364,11 +364,8 @@ function SheetBody({ item, defaults, onClose, onSave, onDelete }: { item: Planne
                 ))}
                 <button type="button" onClick={() => set("reminders", [...d.reminders, 30])} className={smallBtn}><Plus size={14} aria-hidden />Rappel</button>
               </div>
-              {/* Aucun mécanisme ne délivre encore les rappels (ni Web Push, ni tâche planifiée) : on le dit clairement. */}
               <p className="mt-1 text-[12px] text-fg3" role="note">
-                {d.reminders.length
-                  ? `Rappel${d.reminders.length > 1 ? "s" : ""} enregistré${d.reminders.length > 1 ? "s" : ""}, notification non active : aucune alerte ne sera envoyée pour l'instant.`
-                  : "Notifications non actives : un rappel est enregistré mais ne déclenche encore aucune alerte."}
+                L&apos;alerte part sur les appareils activés dans <a href="/reglages/notifications" className="font-semibold text-fg2 underline underline-offset-2">Notifications</a>, sauf pendant tes heures silencieuses et Chabbat.
               </p>
             </fieldset>
           </div>

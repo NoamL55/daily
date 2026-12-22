@@ -11,6 +11,7 @@ import { DeepLinkFocus } from "@/components/ui/DeepLinkFocus";
 import { activeNavItem, MOBILE_TABS, QUICK_TASK_HREF, withEdition } from "@/lib/nav";
 import { NAV_ICONS } from "./icons";
 import { SheetNav, SidebarNav } from "./NavGroups";
+import { NotificationBell } from "./NotificationBell";
 
 export type ShellStatus = {
   today: string;
@@ -44,7 +45,7 @@ const STATE_COPY: Record<ShellStatus["state"], { color: string; text: string }> 
   error: { color: "var(--bad)", text: "Briefings indisponibles" },
 };
 
-export function Shell({ status, children }: { status: ShellStatus; children: React.ReactNode }) {
+export function Shell({ status, notifications = false, children }: { status: ShellStatus; notifications?: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
@@ -118,6 +119,7 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
           <div className="hidden min-w-0 flex-1 md:flex">{search(false)}</div>
           {/* iPhone : une seule ligne (logo, recherche, actions) ; date, état et apparence sont dans « Plus ». */}
           <div className="flex min-w-0 flex-1 md:hidden">{search(true)}</div>
+          {notifications ? <NotificationBell /> : null}
           <button type="button" onClick={refresh} aria-label="Actualiser" title="Actualiser" className="glass-clear glass-liquid pressable grid size-11 flex-none place-items-center">
             <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} aria-hidden />
           </button>

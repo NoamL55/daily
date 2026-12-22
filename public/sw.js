@@ -98,3 +98,52 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") event.respondWith(networkFirstPage(request));
 });
+
+/* ---------- Notifications ----------
+ * Chaque message affiche toujours une notification (exigé par iOS) et confirme sa réception au serveur :
+ * c'est la seule preuve qu'elle est vraiment arrivée. */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    /* Message illisible : on affiche un texte neutre. */
+  }
+  const work = [
+    self.registration.showNotification(data.title || "DAILY", {
+      body: data.body || "Nouvelle notification.",
+      icon: "/icons/192.png",
+      badge: "/icons/192.png",
+      tag: data.id || "daily",
+      lang: "fr",
+      data: { href: data.href || "/notifications", id: data.id },
+    }),
+  ];
+  if (typeof data.badge === "number" && self.navigator.setAppBadge) work.push(self.navigator.setAppBadge(data.badge).catch(() => {}));
+  if (data.id && data.device) {
+    work.push(
+      fetch("/api/v1/notifications/received", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: data.id, device: data.device }) }).catch(() => {}),
+      self.clients.matchAll({ type: "window" }).then((list) => list.forEach((c) => c.postMessage({ type: "daily:notification", id: data.id }))),
+    );
+  }
+  event.waitUntil(Promise.all(work));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const { href = "/notifications", id } = event.notification.data || {};
+  const target = new URL(href, self.location.origin);
+  // Une alerte n'ouvre jamais un autre site que DAILY.
+  const url = target.origin === self.location.origin ? target.href : `${self.location.origin}/notifications`;
+  event.waitUntil(
+    Promise.all([
+      id ? fetch("/api/v1/notifications", { method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [id], read: true }) }).catch(() => {}) : null,
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (list) => {
+        const open = list.find((c) => new URL(c.url).origin === self.location.origin);
+        if (!open) return self.clients.openWindow(url);
+        await open.focus().catch(() => {});
+        return open.navigate(url).catch(() => self.clients.openWindow(url));
+      }),
+    ]),
+  );
+});

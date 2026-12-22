@@ -17,12 +17,18 @@ Mis à jour le 22 décembre 2026 (version 0.5.0).
 
 ## Pas encore fait
 
-- Notifications réelles (Web Push) : les rappels sont enregistrés mais aucune alerte n'est envoyée, et l'interface le dit.
-- Centre de notifications, mode Chabbat pour les notifications.
 - Personnalisation de l'accueil (déplacer, masquer, redimensionner les cartes).
-- Notifications MyGES (changement de salle, nouvelle note, nouveau support) et historique des modifications.
 - Ligue 2, Ligue Conférence, Coupe de France ; audit comparatif des fournisseurs de football.
 - Espace DARS (commits, branches, audits, idées) et rubriques techniques du Dernier Soleil.
 - Comparaison d'éditions dans les archives.
 - Le cache des fichiers statiques du service worker n'est purgé qu'en changeant son nom de version.
 - Rubriques sans vue dédiée dans le menu : « Devoirs » (les devoirs sont dans Tâches).
+
+## Notifications (0.6.0)
+
+- iPhone : réception non vérifiée sur un vrai appareil. iOS 16.4 ou plus et l'installation sur l'écran d'accueil sont obligatoires.
+- Buts du PSG : la source gratuite n'est pas en temps réel, une alerte peut tarder ou manquer.
+- Perturbations : lues dans le briefing, donc aussi récentes que lui (moins de 3 h). Pas de surveillance continue sans clé PRIM.
+- Si la boucle s'arrête, elle est relancée à l'ouverture de DAILY ou une fois par jour : une alerte peut manquer entre-temps.
+- Quota gratuit de Vercel Workflow : consommation réelle à relever après quelques jours.
+- Le journal des modifications MyGES n'a pas encore sa propre page : les changements sont dans le centre de notifications.
