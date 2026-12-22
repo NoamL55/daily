@@ -1246,6 +1246,8 @@ Sujets de veille pour Le Dernier Soleil (liste fournie par le propriétaire) :
 - **Musique et audio** : musique adaptative, audio spatial, FMOD, Wwise, orchestration, transitions musicales dynamiques, ambiances sonores, effets sonores, outils de création musicale, synchronisation de la musique avec les combats et les cinématiques.
 - **Production et création d'assets** : Blender, outils de modélisation 3D, textures procédurales, photogrammétrie, génération d'environnements, création de personnages, animation, retargeting, optimisation des assets, outils de production assistés par IA, bibliothèques d'assets, pipelines de développement indépendants.
 
+**Rubriques affichées par le site.** Pour qu'une fiche se range dans la bonne rubrique, `category` reprend l'un de ces libellés : `Moteurs`, `Rendu et éclairage`, `Gameplay et IA`, `Animation et personnages`, `Cinématiques et narration`, `Musique et audio`, `Création d'assets`. Les images libres des fiches (`images`, avec `credit`, `license` et `source`) alimentent la galerie d'inspirations.
+
 Le projet : un RPG narratif ambitieux, semi-ouvert mais relativement linéaire, avec des combats en temps réel exigeants, des cinématiques fortes, une direction artistique marquée et une musique émotionnelle (références : Cyberpunk 2077 et Clair Obscur: Expedition 33). Pour chaque technologie, explique dans `useCase` comment elle servirait concrètement ce jeu ; ne présente pas une nouveauté sans rapport avec lui. Le développement se fait avec des ressources limitées et une forte assistance des IA : privilégie ce qui donne une haute qualité visuelle sans équipe de plusieurs centaines de personnes.
 
 ### 18.9 Exemple de fiche DARS complète

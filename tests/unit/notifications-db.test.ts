@@ -41,7 +41,8 @@ const recorder = (outcome: Awaited<ReturnType<Sender>> = { outcome: "sent" }) =>
   const send: Sender = async (_, p, ttl) => { sent.push({ ...p, ttl }); return outcome; };
   return { sent, send };
 };
-const pass = async (now: Date, send: Sender, prefs: Prefs = DEFAULT_PREFS, shabbat: Array<{ start: string; end: string }> = []) => { await route(prefs, shabbat, now); return deliver(prefs, shabbat, now, send); };
+const pass = async (now: Date, send: Sender, prefs: Prefs = DEFAULT_PREFS, shabbat: Array<{ start: string; end: string }> = []) => { await route(prefs, shabbat, now); return deliver(prefs, shabbat, now, send, [0, 0]); };
+const ageDevices = () => pg.exec("UPDATE push_devices SET created_at = now() - interval '1 hour'");
 
 describe("file d'envoi", () => {
   it("un événement, deux planificateurs simultanés : un seul envoi par appareil", async () => {
@@ -75,6 +76,7 @@ describe("file d'envoi", () => {
     const b = await saveDevice(sub("b"), "B");
     await setDeviceEnabled(b, false);
     await emit(draft("x"), DEFAULT_PREFS, NOON);
+    await ageDevices();
     const gone = recorder({ outcome: "gone", error: "x" });
     await pass(NOON, gone.send);
     expect(gone.sent).toHaveLength(1);
@@ -85,6 +87,26 @@ describe("file d'envoi", () => {
     await pass(NOON, no.send);
     await pass(plus(NOON, 30), no.send);
     expect(no.sent).toHaveLength(1);
+  });
+
+  it("appareil activé à l'instant et pas encore reconnu : gardé, réessayé aussitôt, puis plus tard", async () => {
+    const a = await saveDevice(sub("a"), "A");
+    const id = (await createTest(a, NOON))!;
+    let calls = 0;
+    const second: Sender = async () => (++calls < 2 ? { outcome: "gone", error: "x" } : { outcome: "sent" });
+    await pass(NOON, second);
+    expect(calls).toBe(2);
+    expect(await deliveryOf(id)).toMatchObject({ state: "sent", error: null });
+
+    const other = (await createTest(a, NOON))!;
+    const never = recorder({ outcome: "gone", error: "x" });
+    await pass(NOON, never.send);
+    expect(never.sent).toHaveLength(3);
+    expect(await deliveryOf(other)).toMatchObject({ state: "pending", error: "Appareil pas encore reconnu par le service de notification" });
+    // Passé dix minutes, « inconnu » veut bien dire disparu.
+    await ageDevices();
+    await pass(plus(NOON, 1), never.send);
+    expect(await listDevices()).toEqual([]);
   });
 
   it("heures silencieuses : rien ne part, puis un seul résumé", async () => {

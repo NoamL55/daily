@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { RepoPanel } from "@/components/sections/github/RepoPanel";
 import { loadProjectRepos } from "@/lib/github";
-import { ChartColumn, Layers, Library, Newspaper, Table2 } from "lucide-react";
+import { ChartColumn, Images, Layers, Library, Newspaper, Table2, X } from "lucide-react";
 import { ChartEngine } from "@/components/charts/ChartEngine";
 import { ArticleCard, ArticleRow } from "@/components/sections/Articles";
 import { InnovationComparison, InnovationErrors, InnovationSectionHeading, InnovationStatGrid, sortByPriority } from "@/components/sections/InnovationComparison";
@@ -11,9 +11,11 @@ import { InnovationLibrary } from "@/components/sections/InnovationLibrary";
 import { InnovationProposalsSection } from "@/components/sections/InnovationProposalsSection";
 import { InnovationTabs } from "@/components/sections/InnovationTabs";
 import { Card, Empty, PageTitle } from "@/components/ui/Card";
+import { Gallery } from "@/components/ui/Gallery";
 import { FreshnessChip } from "@/components/ui/Meta";
-import { PROJECT_META, byCategory, innovationStats } from "@/lib/innovation-meta";
+import { PROJECT_META, innovationStats } from "@/lib/innovation-meta";
 import { loadInnovations } from "@/lib/innovations";
+import { byRubric, inspirations, isRubric } from "@/lib/last-sun-rubrics";
 import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
 import { formatLongDate, todayParis } from "@/lib/time";
@@ -34,10 +36,16 @@ export default async function LastSunPage({ searchParams }: { searchParams: Page
   const stats = innovationStats(items, today);
   const highlightIds = briefing && briefing.date === today && !archiveDate ? briefing.lastSunInnovations.map((ref) => ref.id) : [];
   const compared = sortByPriority(items).slice(0, COMPARED);
-  const families = byCategory(items);
+  const rubrics = byRubric(items);
+  // Rubrique choisie dans l'adresse ; une fiche ouverte d'une autre rubrique reste toujours trouvable.
+  const chosen = isRubric(params.rubrique) ? rubrics.find((r) => r.key === params.rubrique && r.items.length) : undefined;
+  const rubric = chosen && (typeof params.fiche !== "string" || chosen.items.some((i) => i.id === params.fiche)) ? chosen : undefined;
+  const shelf = rubric?.items ?? items;
+  const rubricHref = (key?: string) => `${withEdition(`/innovations/dernier-soleil${key ? `?rubrique=${key}` : ""}`, archiveDate)}#bibliotheque`;
 
   const articles = (briefing?.gameDevelopment.articles ?? []).filter((a) => a.title.trim().length > 0 && a.summary.trim().length > 0);
   const charts = briefing?.gameDevelopment.charts ?? [];
+  const gallery = inspirations(items, articles, 12);
   const lead = articles.slice(0, LEAD);
   const rest = articles.slice(LEAD);
 
@@ -101,26 +109,56 @@ export default async function LastSunPage({ searchParams }: { searchParams: Page
           </section>
         ) : null}
 
-        {families.length >= 2 ? (
-          <nav aria-labelledby="familles">
-            <InnovationSectionHeading id="familles" icon={<Layers size={17} />} title="Grandes familles" count={families.length} />
+        {items.length ? (
+          <nav aria-labelledby="rubriques">
+            <InnovationSectionHeading id="rubriques" icon={<Layers size={17} />} title="Rubriques par technologie" />
             <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-4">
-              {families.map((family) => (
-                <li key={family.label} className="min-w-0">
-                  <Link href={`${withEdition(`/innovations/dernier-soleil?cat=${encodeURIComponent(family.label)}`, archiveDate)}#bibliotheque`} className="glass pressable lift flex h-full items-center justify-between gap-3 !rounded-[var(--radius-sm)] px-4 py-3.5">
-                    <span className="min-w-0 text-[14.5px] font-semibold leading-snug [overflow-wrap:anywhere]">{family.label}</span>
-                    <span className="num flex-none rounded-full px-2 py-0.5 font-mono text-[12px]" style={{ background: "color-mix(in srgb, var(--tone) 22%, transparent)" }}>{family.value}</span>
-                  </Link>
-                </li>
-              ))}
+              {rubrics.map((r) => {
+                const active = r.key === rubric?.key;
+                const body = (
+                  <>
+                    <span className="min-w-0">
+                      <span className="block text-[14.5px] font-semibold leading-snug [overflow-wrap:anywhere]">{r.label}</span>
+                      <span className="mt-0.5 block text-[12.5px] leading-snug text-fg3">{r.items.length ? r.hint : "Pas encore de fiche"}</span>
+                    </span>
+                    {r.items.length ? <span className="num flex-none rounded-full px-2 py-0.5 font-mono text-[12px]" style={{ background: "color-mix(in srgb, var(--tone) 22%, transparent)" }}>{r.items.length}</span> : null}
+                  </>
+                );
+                const tile = "glass flex h-full items-start justify-between gap-2 !rounded-[var(--radius-sm)] px-3.5 py-3";
+                return (
+                  <li key={r.key} className="min-w-0">
+                    {r.items.length ? (
+                      <Link href={rubricHref(active ? undefined : r.key)} aria-current={active ? "true" : undefined} className={`${tile} pressable lift ${active ? "glass-tone" : ""}`}>{body}</Link>
+                    ) : (
+                      <div className={tile}>{body}</div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </nav>
         ) : null}
 
         <section aria-labelledby="bibliotheque">
-          <InnovationSectionHeading id="bibliotheque" icon={<Library size={17} />} title="Bibliothèque technologique" count={items.length} />
-          <InnovationLibrary items={items} project="le-dernier-soleil" highlightIds={highlightIds} />
+          <InnovationSectionHeading id="bibliotheque" icon={<Library size={17} />} title={rubric ? rubric.label : "Bibliothèque technologique"} count={shelf.length}>
+            {rubric ? (
+              <Link href={rubricHref()} className="pressable hover-fill inline-flex h-10 items-center gap-1.5 rounded-full bg-fill px-3.5 text-[13px] font-medium text-fg2">
+                <X size={14} aria-hidden />Toutes les rubriques
+              </Link>
+            ) : null}
+          </InnovationSectionHeading>
+          <InnovationLibrary items={shelf} project="le-dernier-soleil" highlightIds={highlightIds} />
         </section>
+
+        {gallery.length ? (
+          <section aria-labelledby="inspirations">
+            <InnovationSectionHeading id="inspirations" icon={<Images size={17} />} title="Galerie d'inspirations" count={gallery.length} />
+            <Card tone="lastsun" as="div" className="p-3 md:p-4">
+              <Gallery images={gallery} label="Galerie d'inspirations" />
+              <p className="mt-3 px-1 text-[12.5px] text-fg3">Images libres des fiches et de la veille. Touche une image pour l&apos;agrandir et voir son auteur et sa licence.</p>
+            </Card>
+          </section>
+        ) : null}
 
         {items.length >= 2 ? (
           <section aria-labelledby="comparatif">

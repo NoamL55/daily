@@ -72,12 +72,12 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 ### 4.7 Sport
 - ✅ PSG et grands championnats, classements complets, historique de la saison.
 - 🟡 Centre de match et alertes de but, dans la limite de la source gratuite, qui n'est pas en temps réel.
-- ⬜ Comparer les fournisseurs gratuits pour les compositions et les statistiques.
+- ✅ Fournisseurs gratuits comparés ; compositions et statistiques des matchs joués.
 
 ### 4.8 Projets
 - ✅ DARS et Le Dernier Soleil : propositions sourcées, à garder, tester ou archiver.
 - 🔒 Activité du dépôt : commits, branches, demandes ouvertes, documents. Attend l'accès en lecture.
-- ⬜ Le Dernier Soleil : rubriques par technologie et galerie d'inspirations.
+- ✅ Le Dernier Soleil : 7 rubriques par technologie et galerie d'inspirations.
 
 ### 4.9 Notifications
 - ✅ Fenêtre par-dessus la page, historique, lu et non lu synchronisés, appareils, heures silencieuses, mode Chabbat.
@@ -117,9 +117,9 @@ Accueil, agenda et école servis en moins de 0,5 s sur 10 mesures de suite. Le p
 ### Lot 4 — Accueil plus dense ✅ (0.9.0)
 **Terminé quand** : aucune carte vide n'occupe plus d'une ligne sur téléphone.
 
-### Lot 5 — Sport et Le Dernier Soleil
+### Lot 5 — Sport et Le Dernier Soleil ✅ (0.10.0)
 Fournisseur choisi : flux public d'ESPN, gratuit et sans clé, saisons complètes avec buts, compositions et statistiques. Écartés : football-data.org (offre gratuite sans compositions ni direct) et API-Football (100 appels par jour). Limite : flux sans documentation officielle, TheSportsDB reste en secours.
-Reste : rubriques par technologie, galerie.
+Le Dernier Soleil : 7 rubriques, reprises de la liste de sujets de veille, et une galerie d'images libres avec auteur et licence.
 **Terminé quand** : le comparatif est écrit avec ses limites gratuites, et chaque rubrique contient au moins une fiche sourcée.
 
 ## 7. Actions du propriétaire

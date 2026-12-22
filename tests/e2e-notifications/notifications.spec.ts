@@ -79,6 +79,8 @@ test("vraie notification reçue par Chrome, DAILY fermé", async () => {
   const list = (await call("/notifications", "GET")).data.notifications as Array<{ title: string; delivery: { sent: number; received: number } }>;
   expect(list.map((n) => n.delivery)).toEqual([expect.objectContaining({ sent: 1, received: 1 }), expect.objectContaining({ sent: 1, received: 1 })]);
   await page.goto("/reglages/notifications");
+  // Attendre la vraie page : pendant l'envoi, Next.js y garde un instant une copie masquée.
+  await expect(page.getByText(/médiane/)).toHaveCount(1);
   console.log(await page.getByText(/médiane/).innerText());
   // Déconnexion : l'appareil n'est plus enregistré.
   await call("/../auth/logout", "POST");

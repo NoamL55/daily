@@ -2,6 +2,13 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.10.0 — 2026-12-22
+
+- Le Dernier Soleil : 7 rubriques par technologie, qui filtrent la bibliothèque.
+- Le Dernier Soleil : galerie d'inspirations, avec l'auteur et la licence de chaque image.
+- Notifications : un appareil tout juste activé n'est plus retiré si le service de notification ne le reconnaît pas encore ; l'envoi est réessayé.
+- Notifications : si un test échoue pour cette raison, l'écran le dit au lieu de rester sur « Envoi en cours ».
+
 ## 0.9.1 — 2026-12-22
 
 - Football : plus de mention « fournisseur indisponible » quand la saison est complète et que seul le fournisseur de secours refuse un appel.

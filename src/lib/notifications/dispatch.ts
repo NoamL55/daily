@@ -15,6 +15,12 @@ import type { Category, Prefs } from "./types";
 export const RETRY_MINUTES = [1, 5, 15, 60];
 const STALE_CLAIM_MS = 3 * 60_000;
 const DAY_S = 86_400;
+/**
+ * Un abonnement tout neuf peut être annoncé « inconnu » par le service push pendant quelques secondes.
+ * L'appareil n'est donc jamais retiré dans ses dix premières minutes : on réessaie tout de suite, puis on retente plus tard.
+ */
+const FRESH_DEVICE = `created_at > now() - interval '10 minutes'`;
+export const FRESH_PAUSES_MS = [1500, 3000];
 
 export async function route(prefs: Prefs, shabbat: Window[], now = new Date()): Promise<void> {
   const d = await db();
@@ -43,7 +49,7 @@ export async function route(prefs: Prefs, shabbat: Window[], now = new Date()): 
 
 export type DeliverySummary = { sent: number; retry: number; failed: number; gone: number };
 
-export async function deliver(prefs: Prefs, shabbat: Window[], now = new Date(), send: Sender = sendPush): Promise<DeliverySummary> {
+export async function deliver(prefs: Prefs, shabbat: Window[], now = new Date(), send: Sender = sendPush, pauses: readonly number[] = FRESH_PAUSES_MS): Promise<DeliverySummary> {
   const d = await db();
   const out: DeliverySummary = { sent: 0, retry: 0, failed: 0, gone: 0 };
   if (suppression(prefs, shabbat, now)) return out;
@@ -71,7 +77,16 @@ export async function deliver(prefs: Prefs, shabbat: Window[], now = new Date(),
       const until = Math.min(n.expires_at ? new Date(n.expires_at as string).getTime() : Infinity, limit?.getTime() ?? Infinity);
       const ttl = Math.max(0, Math.min(DAY_S, Math.floor((until - now.getTime()) / 1000)));
       const content = lockScreenContent({ category: n.category as Category, title: String(n.title), body: String(n.body) }, prefs);
-      const r = await send(sub, { id: String(n.id), device: String(c.device_id), ...content, href: String(n.href), category: String(n.category), badge }, ttl);
+      const payload = { id: String(n.id), device: String(c.device_id), ...content, href: String(n.href), category: String(n.category), badge };
+      let r = await send(sub, payload, ttl);
+      if (r.outcome === "gone" && (await d.query(`SELECT id FROM push_devices WHERE id=$1 AND ${FRESH_DEVICE}`, [c.device_id])).length) {
+        for (const pause of pauses) {
+          await new Promise((resolve) => setTimeout(resolve, pause));
+          r = await send(sub, payload, ttl);
+          if (r.outcome !== "gone") break;
+        }
+        if (r.outcome === "gone") r = { outcome: "retry", error: "Appareil pas encore reconnu par le service de notification" };
+      }
       out[r.outcome]++;
       if (r.outcome === "sent") {
         await d.query(`UPDATE push_deliveries SET state='sent', sent_at=now(), last_error=NULL WHERE id=$1`, [c.id]);

@@ -281,6 +281,24 @@ test.describe("archives, jeux vidéo et innovations", () => {
     await expect(page.locator("main")).toContainText(/sorties/i);
   });
 
+  test("Le Dernier Soleil : une rubrique filtre la bibliothèque, les vides ne sont pas des liens", async ({ page }) => {
+    await page.goto("/innovations/dernier-soleil");
+    const rubrics = page.getByRole("navigation", { name: "Rubriques par technologie" });
+    await expect(rubrics.getByRole("listitem")).toHaveCount(7);
+    await expect(rubrics.getByRole("link")).toHaveCount(4);
+    await expect(page.getByRole("status").filter({ hasText: "fiche" })).toHaveText("8 fiches");
+    await rubrics.getByRole("link", { name: /Musique et audio/ }).click();
+    await expect(page).toHaveURL(/rubrique=audio/);
+    await expect(page.getByRole("heading", { level: 2, name: /Musique et audio/ })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "fiche" })).toHaveText("2 fiches");
+    expect(await findOverlaps(page)).toEqual([]);
+    await page.getByRole("link", { name: "Toutes les rubriques" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "fiche" })).toHaveText("8 fiches");
+    // Lien direct vers une fiche d'une autre rubrique : elle s'ouvre quand même.
+    await page.goto("/innovations/dernier-soleil?rubrique=audio&fiche=demo-lds-techno-a");
+    await expect(page.getByRole("dialog").getByRole("heading", { name: "Technologie Démo A (jeu)" })).toBeVisible();
+  });
+
   test("innovations : filtres, recherche et absence de doublon à l'ajout", async ({ page, request }) => {
     await page.goto("/innovations");
     await expect(page.locator("main")).toContainText(/Technologie Démo|Démo/);

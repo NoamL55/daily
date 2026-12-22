@@ -128,7 +128,7 @@ P4
 ## Phase 11 — Le Dernier Soleil
 
 - [x] Propositions du jour, garder ou archiver
-- [ ] Rubriques par technologie (Unreal Engine, éclairage, animation…), galerie d'inspirations
+- [x] Rubriques par technologie (moteurs, rendu, gameplay, animation, narration, audio, assets), galerie d'inspirations
 
 ## Phase 12 — Notifications
 

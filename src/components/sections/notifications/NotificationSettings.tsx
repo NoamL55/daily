@@ -72,7 +72,13 @@ function ThisDevice({ devices, setDevices, publicKey, loadError }: { devices: De
   const send = (delaySeconds: 0 | 60) => run(async () => {
     setStatus(null);
     setShown(null);
-    const r = await api<{ id: string; error?: string | null }>("/test", "POST", { delaySeconds });
+    setTest(null);
+    const r = await api<{ id: string; state: string; error?: string | null }>("/test", "POST", { delaySeconds });
+    if (r.state === "gone") {
+      // L'appareil a été retiré : le bouton d'activation revient, avec la raison.
+      await reload();
+      throw new Error(r.error ?? "Abonnement expiré : réactive les notifications");
+    }
     setTest({ id: r.id, delayed: delaySeconds > 0 });
   });
 
