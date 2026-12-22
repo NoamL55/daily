@@ -361,7 +361,7 @@ input[type="range"].slider::-moz-range-thumb { width: 26px; height: 26px; border
   .phone-sticky, .grades-sticky { background: var(--sticky-bg, rgb(var(--glass-rgb) / 0.96)); }
 }
 /* Repère de rang placé dans la première cellule. */
-.phone-sticky { position: relative; }
+@media (min-width: 768px) { .phone-sticky { position: relative; left: auto; } }
 @media (max-width: 767px) { .phone-sticky { position: sticky; } }
 
 /* Groupes repliables du menu latéral : hauteur animée sans mesure JavaScript. */
