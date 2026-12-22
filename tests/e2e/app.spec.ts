@@ -133,8 +133,10 @@ test.describe("application", () => {
     await expect(page.getByText("Photographie indisponible").filter({ visible: true }).first()).toBeVisible();
   });
 
-  test("apparence : thème, couleur et transparence modifiables et conservés", async ({ page }) => {
-    await page.getByRole("button", { name: /Apparence/ }).click();
+  test("apparence : thème, couleur et transparence modifiables et conservés", async ({ page }, info) => {
+    // Sur iPhone, l'apparence est dans la feuille « Plus ».
+    if (info.project.name === "iphone") await page.getByRole("button", { name: "Plus", exact: true }).click();
+    await page.getByRole("button", { name: /Apparence/ }).filter({ visible: true }).click();
     const dialog = page.getByRole("dialog", { name: "Apparence" });
     await dialog.getByRole("button", { name: "Océan", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-wall", "ocean");
@@ -196,7 +198,7 @@ test.describe("application", () => {
       await page.goto("/");
       await expect(page.locator("main h1").first()).toContainText("Édition de la veille");
       await expect(page.getByRole("alert").filter({ hasText: "Une publication a échoué" })).toBeVisible();
-      await expect(page.getByText("n'est pas encore publié").first()).toBeVisible();
+      await expect(page.getByText(/Briefing du jour pas encore publié : édition du/).first()).toBeVisible();
     } finally {
       await fs.writeFile(file, original, "utf8");
     }

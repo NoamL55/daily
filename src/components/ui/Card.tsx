@@ -30,7 +30,7 @@ export function CardHeader({ icon, title, href, meta, children }: { icon?: React
     </span>
   );
   return (
-    <header className="flex items-center justify-between gap-3 px-5 pt-4">
+    <header className="flex items-center justify-between gap-3 px-4 pt-3.5 md:px-5 md:pt-4">
       <h2 className="min-w-0">{href ? <Link href={href} className="pressable block rounded-lg">{heading}</Link> : heading}</h2>
       <div className="flex min-w-0 max-w-[62%] items-center justify-end gap-2 text-[12.5px] text-fg3">{meta}{children}</div>
     </header>
@@ -39,9 +39,9 @@ export function CardHeader({ icon, title, href, meta, children }: { icon?: React
 
 export function PageTitle({ title, subtitle, tone, children }: { title: string; subtitle?: string; tone?: Tone; children?: React.ReactNode }) {
   return (
-    <div data-tone={tone} className="mb-4 mt-2 flex flex-wrap items-end justify-between gap-3 px-1 md:mb-5">
+    <div data-tone={tone} className="mb-3 mt-1 flex flex-wrap items-end md:mt-2 justify-between gap-3 px-1 md:mb-5">
       <div className="min-w-0">
-        <h1 className="display text-[34px] md:text-[44px]">{title}</h1>
+        <h1 className="display text-[28px] md:text-[44px]">{title}</h1>
         {subtitle ? <p className="mt-1 max-w-2xl text-[15px] text-fg2">{subtitle}</p> : null}
       </div>
       {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
@@ -49,12 +49,13 @@ export function PageTitle({ title, subtitle, tone, children }: { title: string; 
   );
 }
 
+/** Pastille : sur une ligne tant que la place suffit, puis passe à la ligne (jamais coupée par le bord de l'écran). */
 export function Chip({ children, color, solid, className = "", title }: { children: React.ReactNode; color?: string; solid?: boolean; className?: string; title?: string }) {
   const c = color ?? "var(--tone)";
   return (
     <span
       title={title}
-      className={`inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-[3px] text-[12px] font-semibold ${className}`}
+      className={`inline-flex max-w-full flex-none items-center gap-1.5 rounded-[13px] px-2.5 py-[3px] text-[12px] font-semibold ${className}`}
       style={solid ? { background: c, color: "#fff" } : { background: `color-mix(in srgb, ${c} 18%, transparent)`, color: `color-mix(in srgb, ${c} 78%, var(--fg))`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${c} 32%, transparent)` }}
     >
       {children}

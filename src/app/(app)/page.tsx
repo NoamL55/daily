@@ -120,17 +120,18 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
     <div className="grid grid-cols-1 gap-3 xl:grid-cols-12 xl:gap-4">
     <div className="min-w-0 space-y-3 xl:col-span-8 xl:space-y-4">
       {/* 1-4. Salutation, date, heure, dernière publication */}
-      <Card index={0} className="overflow-hidden p-5 md:p-7" label="Briefing du jour">
+      <Card index={0} className="overflow-hidden p-4 md:p-7" label="Briefing du jour">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <p className="text-[15px] capitalize text-fg2">{formatLongDate(date)}</p>
+            <p className="text-[13.5px] capitalize text-fg2 md:text-[15px]">{formatLongDate(date)}</p>
             {/* Une salutation courte devient le titre ; une phrase plus longue (note de l'éditeur) passe en sous-titre. */}
-            <h1 className="display mt-1 text-[38px] md:text-[56px]">{briefing?.greeting && briefing.greeting.length <= 48 ? briefing.greeting : (process.env.DAILY_OWNER_NAME ? `${defaultGreeting()} ${process.env.DAILY_OWNER_NAME}` : defaultGreeting())}</h1>
-            {briefing?.greeting && briefing.greeting.length > 48 ? <p className="mt-2 max-w-2xl text-[15.5px] text-fg2">{briefing.greeting}</p> : null}
+            <h1 className="display mt-0.5 text-[29px] md:mt-1 md:text-[56px]">{briefing?.greeting && briefing.greeting.length <= 48 ? briefing.greeting : (process.env.DAILY_OWNER_NAME ? `${defaultGreeting()} ${process.env.DAILY_OWNER_NAME}` : defaultGreeting())}</h1>
+            {briefing?.greeting && briefing.greeting.length > 48 ? <p className="mt-1.5 max-w-2xl text-[14.5px] leading-snug text-fg2 md:mt-2 md:text-[15.5px] md:leading-normal">{briefing.greeting}</p> : null}
           </div>
-          <BigClock className="display text-[44px] text-fg2 md:text-[64px]" />
+          {/* Sur téléphone, l'heure est déjà dans la barre d'état : la place sert au contenu. */}
+          <BigClock className="display hidden text-[64px] text-fg2 md:inline" />
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-5">
           {edition.storeError ? (
             <Chip color="var(--bad)"><TriangleAlert size={12} aria-hidden />{edition.storeError}</Chip>
           ) : !briefing ? (
@@ -140,9 +141,9 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
           ) : edition.isToday ? (
             <Chip color="var(--ok)"><span className="dot pulse-dot !size-[6px]" />Briefing publié à {formatTime(briefing.publishedAt ?? briefing.generatedAt)}</Chip>
           ) : (
-            <Chip color="var(--warn)"><TriangleAlert size={12} aria-hidden />Le briefing du jour n'est pas encore publié : voici celui du {formatLongDate(briefing.date)}</Chip>
+            <Chip color="var(--warn)"><TriangleAlert size={12} aria-hidden />Briefing du jour pas encore publié : édition du {formatLongDate(briefing.date)}</Chip>
           )}
-          {briefing ? <span className="text-[13px] text-fg3">Généré {formatDateTime(briefing.generatedAt)}, modifié {formatDateTime(briefing.updatedAt)}</span> : null}
+          {briefing ? <span className="hidden text-[13px] text-fg3 md:inline">Généré {formatDateTime(briefing.generatedAt)}, modifié {formatDateTime(briefing.updatedAt)}</span> : null}
           {edition.loaded?.appliedUpdates.length ? <Chip color="var(--accent)">{edition.loaded.appliedUpdates.length} actualisation{edition.loaded.appliedUpdates.length > 1 ? "s" : ""} dans la journée</Chip> : null}
         </div>
         {edition.failures.length || edition.loaded?.rejectedUpdates.length ? (

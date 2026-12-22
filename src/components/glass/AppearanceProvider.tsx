@@ -101,7 +101,7 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     root.classList.toggle("refract", appearance.refraction && canRefract);
     if (appearance.wall === "custom" && wallUrl.current) root.style.setProperty("--wall-image", `url(${wallUrl.current})`);
     else if (appearance.wall !== "custom") root.style.removeProperty("--wall-image");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolvedMode === "dark" ? "#04060d" : "#e9eef8");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(root).backgroundColor);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appearance));
     } catch {}

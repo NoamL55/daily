@@ -104,27 +104,27 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
       </aside>
 
       {/* Barre supérieure */}
-      <header className="sticky top-0 z-20 px-3 pb-2 pt-[calc(10px+var(--safe-top))] md:px-5 md:pt-3">
-        <div className="flex items-center gap-2.5">
-          <Link href="/" className="md:hidden" aria-label="DAILY, briefing du jour"><LogoMark size={40} /></Link>
+      <header className="sticky top-0 z-20 px-3 pb-1.5 pt-[calc(6px+var(--safe-top))] md:px-5 md:pt-3">
+        <div className="flex items-center gap-2 md:gap-2.5">
+          <Link href="/" className="relative flex-none md:hidden" aria-label="DAILY, briefing du jour">
+            <LogoMark size={38} />
+            <span className="dot absolute -bottom-0.5 -right-0.5 !size-[10px] ring-2 ring-[var(--edge)]" style={{ color: stateCopy.color }} aria-hidden />
+          </Link>
           <div className="glass-clear glass-liquid hidden h-11 items-center gap-2.5 px-4 text-[14px] lg:flex">
             <span className="capitalize text-fg2">{status.todayLabel}</span>
             <span className="text-fg3" aria-hidden>|</span>
             <span className="font-semibold"><Clock /></span>
           </div>
           <div className="hidden min-w-0 flex-1 md:flex">{search(false)}</div>
-          <div className="min-w-0 flex-1 md:hidden">
-            <div className="truncate text-[13px] capitalize text-fg2">{status.todayLabel}</div>
-            <div className="flex items-center gap-1.5 truncate text-[12.5px] text-fg3"><span className="dot !size-[7px]" style={{ color: stateCopy.color }} />{status.updatedLabel ? `Actualisé ${status.updatedLabel}` : stateCopy.text}</div>
-          </div>
+          {/* iPhone : une seule ligne (logo, recherche, actions) ; date, état et apparence sont dans « Plus ». */}
+          <div className="flex min-w-0 flex-1 md:hidden">{search(true)}</div>
           <button type="button" onClick={refresh} aria-label="Actualiser" title="Actualiser" className="glass-clear glass-liquid pressable grid size-11 flex-none place-items-center">
             <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} aria-hidden />
           </button>
-          <button type="button" onClick={() => setAppearanceOpen(true)} aria-label="Apparence : thèmes, couleurs et fond d'écran" title="Apparence" className="glass-clear glass-liquid pressable grid size-11 flex-none place-items-center">
+          <button type="button" onClick={() => setAppearanceOpen(true)} aria-label="Apparence : thèmes, couleurs et fond d'écran" title="Apparence" className="glass-clear glass-liquid pressable hidden size-11 flex-none place-items-center md:grid">
             <Palette size={18} aria-hidden />
           </button>
         </div>
-        <div className="mt-2 flex md:hidden">{search(true)}</div>
         {edition ? (
           <div className="glass-clear mt-2 flex items-center gap-1.5 py-1.5 pl-1.5 pr-1.5 text-[13.5px]">
             {olderEdition ? (
@@ -145,30 +145,30 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
         ) : null}
       </header>
 
-      <main id="contenu" className="px-3 pb-[calc(108px+var(--safe-bottom))] md:px-5 md:pb-10">{children}</main>
+      <main id="contenu" className="px-3 pb-[calc(84px+var(--safe-bottom))] md:px-5 md:pb-10">{children}</main>
 
       {/* Barre d'onglets flottante — iPhone : quatre rubriques, « Plus », et l'ajout rapide de tâche à part. */}
-      <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(10px+var(--safe-bottom))] md:hidden">
+      <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(8px,calc(var(--safe-bottom)-8px))] md:hidden">
         <div className="mx-auto flex max-w-md items-center gap-2">
-          <div className="glass-thick glass-liquid flex min-w-0 flex-1 items-stretch justify-between !rounded-full p-1.5">
+          <div className="glass-thick glass-liquid flex min-w-0 flex-1 items-stretch justify-between !rounded-full p-1">
             {MOBILE_TABS.map((tab) => {
               const Icon = NAV_ICONS[tab.icon];
               const active = activeTab === tab.href && !moreOpen;
               return (
-                <Link key={tab.href} href={link(tab.href)} aria-current={active ? "page" : undefined} className="pressable relative flex min-h-11 min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-semibold">
+                <Link key={tab.href} href={link(tab.href)} aria-current={active ? "page" : undefined} className="pressable relative flex min-h-11 min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-full py-1 text-[10.5px] font-semibold">
                   {active ? <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-fill2 shadow-[inset_0_1px_0_var(--glass-shine)]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} /> : null}
                   <Icon size={21} strokeWidth={active ? 2.3 : 1.9} className="relative" style={{ color: active ? "var(--accent)" : "var(--fg-2)" }} aria-hidden />
                   <span className={`relative max-w-full truncate ${active ? "text-fg" : "text-fg2"}`}>{tab.label}</span>
                 </Link>
               );
             })}
-            <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} className="pressable relative flex min-h-11 min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[10.5px] font-semibold">
+            <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} className="pressable relative flex min-h-11 min-w-0 flex-1 select-none flex-col items-center justify-center gap-0.5 rounded-full py-1 text-[10.5px] font-semibold">
               {moreOpen || activeTab === null ? <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-fill2 shadow-[inset_0_1px_0_var(--glass-shine)]" transition={{ type: "spring", bounce: 0.15, duration: 0.45 }} /> : null}
               <Ellipsis size={21} className="relative" style={{ color: moreOpen || activeTab === null ? "var(--accent)" : "var(--fg-2)" }} aria-hidden />
               <span className={`relative ${moreOpen || activeTab === null ? "text-fg" : "text-fg2"}`}>Plus</span>
             </button>
           </div>
-          <Link href={QUICK_TASK_HREF} aria-label="Nouvelle tâche" title="Nouvelle tâche" className="glass-thick glass-liquid pressable grid size-[60px] flex-none select-none place-items-center !rounded-full">
+          <Link href={QUICK_TASK_HREF} aria-label="Nouvelle tâche" title="Nouvelle tâche" className="glass-thick glass-liquid pressable grid size-[52px] flex-none select-none place-items-center !rounded-full">
             <Plus size={24} strokeWidth={2.3} style={{ color: "var(--accent)" }} aria-hidden />
           </Link>
         </div>
@@ -207,6 +207,13 @@ export function Shell({ status, children }: { status: ShellStatus; children: Rea
                   </Link>
                   <button type="button" onClick={() => setMoreOpen(false)} aria-label="Fermer" className="pressable grid size-11 place-items-center rounded-full bg-fill2"><X size={18} aria-hidden /></button>
                 </div>
+              </div>
+              <div className="mb-3 flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13.5px] capitalize text-fg2">{status.todayLabel}</div>
+                  <div className="flex items-center gap-1.5 text-[12.5px] text-fg3"><span className="dot !size-[7px]" style={{ color: stateCopy.color }} />{stateCopy.text}{status.updatedLabel ? `, actualisé ${status.updatedLabel}` : ""}</div>
+                </div>
+                <button type="button" onClick={() => { setMoreOpen(false); setAppearanceOpen(true); }} className="pressable inline-flex h-11 flex-none items-center gap-1.5 rounded-full bg-fill2 px-4 text-[14px] font-semibold"><Palette size={16} aria-hidden />Apparence</button>
               </div>
               <SheetNav activeHref={activeItem?.href ?? null} link={link} onNavigate={() => setMoreOpen(false)} />
             </motion.div>

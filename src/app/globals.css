@@ -123,7 +123,8 @@
 }
 
 html {
-  background: var(--base);
+  /* Couleur montrée par iOS derrière l'encoche et la barre du bas : celle du bord du fond d'écran, jamais du noir. */
+  background: var(--edge);
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
 }
@@ -157,9 +158,10 @@ img { -webkit-user-drag: none; }
    ========================================================================= */
 .wallpaper {
   position: fixed;
-  inset: 0;
+  /* Déborde de l'écran : couvre l'encoche et la barre du bas, même quand la fenêtre visible change de hauteur. */
+  inset: -80px 0;
   z-index: -2;
-  background-color: var(--base);
+  background-color: var(--edge);
   background-image: var(--wall-image, var(--wall-gradient));
   background-size: cover;
   background-position: center;
@@ -172,6 +174,37 @@ img { -webkit-user-drag: none; }
   inset: 0;
   background: rgb(var(--scrim) / var(--wall-dim));
 }
+/* Le haut et le bas se fondent dans la couleur du bord : aucune bande visible sur iPhone. */
+@media (max-width: 767px) {
+  .wallpaper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(180deg, var(--edge) 0, var(--edge) calc(80px + var(--safe-top)), transparent calc(270px + var(--safe-top))),
+      linear-gradient(0deg, var(--edge) 0, var(--edge) calc(80px + var(--safe-bottom)), transparent calc(270px + var(--safe-bottom)));
+  }
+}
+
+/* Couleur du bord de chaque fond (reprise par la barre d'état, voir AppearanceProvider). */
+:root { --edge: color-mix(in srgb, var(--accent) 26%, var(--base)); }
+[data-wall="nuit"] { --edge: #0f1f57; }
+[data-wall="aurore"] { --edge: #0a3a3c; }
+[data-wall="crepuscule"] { --edge: #3a1c33; }
+[data-wall="ocean"] { --edge: #0b3560; }
+[data-wall="parc"] { --edge: #1a1e4a; }
+[data-wall="sable"] { --edge: #3f2712; }
+[data-wall="graphite"] { --edge: #22283a; }
+[data-wall="prisme"] { --edge: #3a1f4d; }
+[data-mode="light"][data-wall="nuit"] { --edge: #c3cdf7; }
+[data-mode="light"][data-wall="aurore"] { --edge: #bfe6e0; }
+[data-mode="light"][data-wall="crepuscule"] { --edge: #f6d0c4; }
+[data-mode="light"][data-wall="ocean"] { --edge: #b9dcf8; }
+[data-mode="light"][data-wall="parc"] { --edge: #d3c3dd; }
+[data-mode="light"][data-wall="sable"] { --edge: #f6dcb4; }
+[data-mode="light"][data-wall="graphite"] { --edge: #dde2ea; }
+[data-mode="light"][data-wall="prisme"] { --edge: #f0c8d4; }
 
 /* Fonds générés : aucun fichier image, uniquement des dégradés. */
 [data-wall="nuit"] { --wall-gradient: radial-gradient(60% 55% at 12% 8%, #1f4fff 0%, transparent 62%), radial-gradient(50% 50% at 88% 18%, #7a2cff 0%, transparent 60%), radial-gradient(45% 40% at 70% 92%, #c98a1a 0%, transparent 62%), radial-gradient(60% 60% at 18% 88%, #0b2a6b 0%, transparent 65%), linear-gradient(160deg, #050814, #070a1c 60%, #04050c); }

@@ -43,6 +43,19 @@ export async function findOverlaps(page: Page): Promise<string[]> {
         }
       }
     }
+    // Texte coupé net : il dépasse d'un parent qui masque ce qui sort, sans points de suspension ni défilement.
+    for (const el of document.querySelectorAll("main span, main p, main a, main h1, main h2, main h3, header span, nav span")) {
+      if (!visible(el) || el.closest(".sr-only,.recharts-wrapper,svg,.scroll-x,[aria-hidden=true]") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim().length > 1)) continue;
+      const r = el.getBoundingClientRect();
+      if (getComputedStyle(el).textOverflow === "ellipsis") continue;
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const s = getComputedStyle(p);
+        if (s.overflowX === "auto" || s.overflowX === "scroll" || s.textOverflow === "ellipsis" || s.webkitLineClamp !== "none") break;
+        if (s.overflowX === "visible") continue;
+        if (r.right > p.getBoundingClientRect().right + 1) issues.push(`texte coupé à droite : « ${el.textContent!.trim().slice(0, 50)} »`);
+        break;
+      }
+    }
     // Débordement horizontal : une surface de verre qui sort de l'écran, ou la page plus large que l'écran
     for (const el of document.querySelectorAll("main .glass, main .glass-thick, header .glass-clear")) {
       const r = el.getBoundingClientRect();
