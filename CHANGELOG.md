@@ -2,6 +2,10 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.9.1 — 2026-12-22
+
+- Football : plus de mention « fournisseur indisponible » quand la saison est complète et que seul le fournisseur de secours refuse un appel.
+
 ## 0.9.0 — 2026-12-22
 
 - Football : saison complète de toutes les compétitions (résultats, calendrier, buts, compositions, statistiques), sans clé ni abonnement. TheSportsDB reste en secours.

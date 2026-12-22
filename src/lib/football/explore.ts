@@ -150,7 +150,8 @@ export async function leagueData(def: LeagueDef, budget = PAGE_ROUND_BUDGET, sea
     source = { kind: "computed", standing: withDescriptions(full.standing, providerTable), computed: full, check: compareStandings(providerTable, full.standing) };
   } else source = { kind: "partial", standing: providerTable, loaded: rounds.loadedNeeded, needed: rounds.needed };
 
-  const all: Fetch[] = [table, ...(complete ? [espn] : []), ...(last ? [last] : []), ...(next ? [next] : []), ...rounds.fetches];
+  // Saison complète d'ESPN : une journée refusée par le fournisseur de secours ne manque à personne, elle n'alerte pas.
+  const all: Fetch[] = complete ? [table, espn] : [table, ...(last ? [last] : []), ...(next ? [next] : []), ...rounds.fetches];
   const oldest = all.reduce((min, r) => (r.fetchedAt < min ? r.fetchedAt : min), new Date().toISOString());
   const failed = all.find((r) => r.stale);
   return {
@@ -206,7 +207,7 @@ export async function teamData(id: string): Promise<TeamData | null> {
   const standing = league && league.table.standing;
   const row = standing?.rows.find((r) => r.team.id === id);
   const position = row && league ? { rank: row.rank, of: league.table.kind === "partial" ? mainDef!.teams : standing!.rows.length, source: league.table.kind } : null;
-  const all: Fetch[] = [team, last, next, ...(league ? [league.freshness] : [])];
+  const all: Fetch[] = league?.complete ? [team, league.freshness] : [team, last, next, ...(league ? [league.freshness] : [])];
   const oldest = all.reduce((min, r) => (r.fetchedAt < min ? r.fetchedAt : min), new Date().toISOString());
   const failed = all.find((r) => r.stale);
   return { team: team.value, league, groups, known, position, freshness: { fetchedAt: oldest, stale: Boolean(failed), error: failed?.error }, partial: info.partial };

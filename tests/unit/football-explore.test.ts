@@ -223,6 +223,25 @@ describe("données du fournisseur (appels simulés)", () => {
     expect(d.matches).toEqual([]);
   });
 
+  it("saison complète d'ESPN : une journée refusée par TheSportsDB n'alerte pas, un classement refusé si", async () => {
+    const espn = readFileSync(path.join(__dirname, "..", "fixtures", "espn", "coupe-de-france-2026.json"), "utf8");
+    const serve = (table: boolean) =>
+      mockFetch((url) => {
+        if (url.includes("scoreboard")) return url.includes("dates=2026") ? espn : '{"events":[]}';
+        if (url.includes("espn.com")) return null;
+        if (table && url.includes("lookuptable.php")) return raw("table");
+        return { status: 429 };
+      });
+    const f = serve(true);
+    vi.stubGlobal("fetch", f);
+    const d = await leagueData(L1, 3, "2026-2027");
+    expect(d.complete).toBe(true);
+    expect(d.freshness).toMatchObject({ stale: false, error: undefined });
+    clearFootballCache();
+    vi.stubGlobal("fetch", serve(false));
+    expect((await leagueData(L1, 3, "2026-2027")).freshness.stale).toBe(true);
+  });
+
   it("équipe introuvable : null ; identifiant invalide : null sans appel", async () => {
     const f = mockFetch((url) => (url.includes("lookupteam.php") ? JSON.stringify({ teams: null }) : null));
     vi.stubGlobal("fetch", f);

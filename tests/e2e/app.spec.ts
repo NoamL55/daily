@@ -227,6 +227,9 @@ test.describe("application", () => {
         expect(await findOverlaps(page)).toEqual([]);
       }
       await page.goto("/transports");
+      // La vraie page, pas l'écran d'attente ni la copie masquée que Next.js envoie avant de l'afficher.
+      await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("main")).toHaveCount(1);
       await expect(page.locator("main")).not.toContainText("Trafic normal");
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
