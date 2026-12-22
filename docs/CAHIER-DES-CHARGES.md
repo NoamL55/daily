@@ -1,0 +1,152 @@
+# DAILY — cahier des charges
+
+Version 1.0, 22 décembre 2026. Décrit l'application 0.8.0 et la suite du travail.
+
+**État** : ✅ fait et vérifié · 🟡 fait, à confirmer en usage réel · 🔒 fait, attend une action du propriétaire · ⬜ à faire
+
+## 1. But
+
+DAILY est le journal intelligent d'une seule personne, son propriétaire. Il répond chaque matin, en moins de deux minutes, à trois questions :
+
+1. Qu'est-ce que je dois faire aujourd'hui, et quand partir ?
+2. Qu'est-ce qui s'est passé d'important pour moi ?
+3. Où en sont mes études et mes projets ?
+
+Dans la journée, il prévient au bon moment et garde ce que le propriétaire veut retenir.
+
+**DAILY n'est pas** un réseau social, un service à plusieurs utilisateurs, un réveil fiable à lui seul, ni un site de diffusion de matchs.
+
+## 2. Règles non négociables
+
+| Règle | Conséquence |
+| --- | --- |
+| 0 € par mois | Services gratuits uniquement, aucun abonnement sans accord |
+| Rien d'inventé | Une donnée absente est affichée absente, avec sa source et son heure de vérification |
+| Code public, données privées | Aucune adresse, aucun nom, trajet, employeur, établissement ou secret dans le dépôt public |
+| Identifiants protégés | MyGES en lecture seule, mot de passe jamais transmis à une IA ni enregistré dans GitHub |
+| Rien ne se perd | Une mise à jour partielle n'efface jamais une édition ni une donnée saisie |
+| Droits respectés | Images sous licence libre avec crédit, vidéos officielles, aucun contournement de protection |
+| Projets protégés | Dépôts des projets lus, jamais modifiés |
+
+## 3. Qui fait quoi
+
+| Acteur | Rôle |
+| --- | --- |
+| ChatGPT | Rédige et publie le briefing avant 8 h 50, puis ses mises à jour |
+| DAILY | Affiche, contrôle, complète avec ses propres données, notifie |
+| Propriétaire | Tâches, réglages, résumés de cours, décisions sur les propositions |
+
+Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football et tâches continuent. L'absence du briefing est signalée et l'édition de la veille est présentée comme telle.
+
+## 4. Fonctions attendues
+
+### 4.1 Accueil
+- ✅ Résumé du briefing où chaque élément ouvre sa page.
+- ✅ Ordre, taille et visibilité des blocs, communs à tous les appareils, avec retour à l'origine.
+- ⬜ Moins de zones vides : une carte sans contenu utile se réduit à une ligne.
+
+### 4.2 Briefing
+- ✅ Actualités monde, France, Paris, tech, cybersécurité, jeux vidéo, PSG, motivation, anecdote.
+- ✅ Contrôle avant publication : doublons, dates, sources, secrets, rubriques effacées.
+- 🔒 Ton personnel, d'après `PROFIL.md` validé par le propriétaire.
+- ✅ Archives, recherche, comparaison d'éditions, favoris.
+
+### 4.3 Écoute
+- 🟡 Briefing lu par une voix française, chapitre par chapitre, texte suivi, vitesse réglable, écran verrouillé.
+- ✅ Son calculé par DAILY : aucun texte envoyé à un service vocal.
+
+### 4.4 Agenda et tâches
+- ✅ Une seule source pour l'accueil, le planning et l'agenda.
+- ✅ Tâches avec saisie naturelle, priorité, étapes, échéance, Kanban et rappels.
+
+### 4.5 École
+- ✅ Emploi du temps, notes présentées comme dans MyGES, moyennes, absences, supports, projets. Cours repliés au départ.
+- 🟡 Fin de cours : une seule notification par matière, même coupée en plusieurs séances. Elle ouvre un résumé avec titre, à écrire ou à dicter.
+- 🟡 Historique des changements d'horaire, de salle et de professeur.
+
+### 4.6 Trajets et réveil
+- ✅ Trajets, marges et rythme réglables dans l'application.
+- 🔒 Heure de réveil et de départ : attend les temps de marche.
+- 🔒 Trois prochains métros par sens : attend la clé gratuite Île-de-France Mobilités.
+
+### 4.7 Sport
+- ✅ PSG et grands championnats, classements complets, historique de la saison.
+- 🟡 Centre de match et alertes de but, dans la limite de la source gratuite, qui n'est pas en temps réel.
+- ⬜ Comparer les fournisseurs gratuits pour les compositions et les statistiques.
+
+### 4.8 Projets
+- ✅ DARS et Le Dernier Soleil : propositions sourcées, à garder, tester ou archiver.
+- 🔒 Activité du dépôt : commits, branches, demandes ouvertes, documents. Attend l'accès en lecture.
+- ⬜ Le Dernier Soleil : rubriques par technologie et galerie d'inspirations.
+
+### 4.9 Notifications
+- ✅ Fenêtre par-dessus la page, historique, lu et non lu synchronisés, appareils, heures silencieuses, mode Chabbat.
+- ✅ Contenu précis : ancienne et nouvelle valeur, heure, lieu, note, titre.
+- ✅ Un événement ne donne jamais deux alertes. DAILY distingue « envoyée » et « reçue ».
+
+### 4.10 Apparence
+- ✅ Style Liquid Glass, thèmes, couleurs, fonds et photo personnelle, clair et sombre.
+- ⬜ Apparence synchronisée entre les appareils.
+
+## 5. Exigences techniques
+
+| Sujet | Exigence | État |
+| --- | --- | --- |
+| Écrans | De 375 à 2560 px : aucun texte coupé, superposé ou hors de l'écran | ✅ |
+| iPhone | Installable, sans bande noire, zones tactiles confortables | 🟡 |
+| Accessibilité | Clavier, contrastes, animations réduites respectées | 🟡 |
+| Sécurité | Connexion obligatoire, routes privées contrôlées côté serveur, secrets chiffrés | ✅ |
+| Rapidité | Pages principales servies en moins de 2 s ; mesuré entre 3 et 5 s le 22 décembre, dix pages demandées en même temps | ⬜ |
+| Hors connexion | Dernier briefing, agenda et tâches lisibles sans réseau | 🟡 pages déjà ouvertes seulement |
+| Pannes | Un fournisseur en panne ne bloque jamais une page | ✅ |
+
+Technique : Next.js sur Vercel, base Neon, données éditoriales dans un dépôt GitHub privé. Détail dans `DAILY-ARCHITECTURE.md`.
+
+## 6. Suite du travail
+
+### Lot 1 — Faire vivre l'existant
+Débloquer ce qui attend le propriétaire (partie 7), puis suivre une semaine réelle.
+**Terminé quand** : 5 briefings publiés à l'heure sur 5 jours, un résumé dicté depuis l'iPhone, une heure de départ juste sur un vrai trajet.
+
+### Lot 2 — Rapidité
+Mesurer chaque page séparément, puis afficher d'abord ce qui est déjà en base.
+**Terminé quand** : accueil, agenda et école sont servis en moins de 2 s, sur 10 mesures de suite.
+
+### Lot 3 — Hors connexion
+**Terminé quand** : en mode avion, le dernier briefing, l'agenda de la semaine et les tâches s'ouvrent, avec l'heure des données.
+
+### Lot 4 — Accueil plus dense
+**Terminé quand** : aucune carte vide n'occupe plus d'une ligne sur téléphone.
+
+### Lot 5 — Sport et Le Dernier Soleil
+Comparatif des fournisseurs, rubriques par technologie, galerie.
+**Terminé quand** : le comparatif est écrit avec ses limites gratuites, et chaque rubrique contient au moins une fiche sourcée.
+
+## 7. Actions du propriétaire
+
+1. Répondre aux questions de ChatGPT pour créer `PROFIL.md`, puis le valider.
+2. Vérifier que la tâche de 8 h de ChatGPT publie réellement.
+3. Saisir les temps de marche, puis la clé gratuite Île-de-France Mobilités.
+4. Activer « Partager mon agenda avec le briefing ».
+5. Ouvrir le dépôt du projet au jeton GitHub de DAILY, en lecture seule.
+6. Essayer sur iPhone la dictée et l'écoute écran verrouillé.
+
+## 8. Recette
+
+Une fonction est livrée seulement si :
+
+- elle a été essayée dans l'application, pas seulement dans le code ;
+- les tests, le contrôle des types et la construction du site passent ;
+- elle a été vue sur téléphone et sur ordinateur ;
+- elle a été vérifiée sur le site en ligne après publication ;
+- ses limites sont écrites dans `DAILY-KNOWN-ISSUES.md`.
+
+## 9. Risques
+
+| Risque | Réponse prévue |
+| --- | --- |
+| Une source gratuite change ou ferme | Source de secours ou dernière donnée connue, datée |
+| Quota gratuit dépassé | Consommation surveillée, cadence réduite, aucun passage payant |
+| Session MyGES expirée | Alerte de reconnexion, dernières données conservées |
+| Briefing non publié | Signalé, le reste de DAILY continue |
+| Alerte en retard | Retard mesuré et affiché ; l'alarme du téléphone reste la référence |

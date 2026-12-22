@@ -1,6 +1,6 @@
 # DAILY — problèmes connus et limites
 
-Mis à jour le 22 décembre 2026 (version 0.7.0).
+Mis à jour le 22 décembre 2026 (version 0.8.0).
 
 ## Dépendent d'une action de l'utilisateur
 
