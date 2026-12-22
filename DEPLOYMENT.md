@@ -40,7 +40,7 @@ Le site lit `data/` dans le dépôt avec un jeton à granularité fine.
 3. **Framework Preset** : Next.js (détecté). Ne change ni la commande de build ni le dossier de sortie.
 4. Ne clique pas encore sur **Deploy** : ajoute d'abord les variables de l'étape 3 (section **Environment Variables** de cet écran, ou plus tard dans **Settings → Environment Variables**).
 
-`vercel.json` fixe la région `cdg1` (Paris) et annule les builds des commits qui ne touchent que `data/`, `coordination/`, `docs/`, `examples/` ou des fichiers `.md`.
+`vercel.json` fixe la région `iad1` (Virginie), la même que la base Neon : chaque requête à la base prend quelques millisecondes au lieu d'environ 90. Si la base change de région, changer aussi cette valeur. Le fichier annule aussi les builds des commits qui ne touchent que `data/`, `coordination/`, `docs/`, `examples/` ou des fichiers `.md`.
 
 ## 3. Variables d'environnement
 

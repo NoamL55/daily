@@ -2,6 +2,10 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.8.1 — 2026-12-22
+
+- Rapidité : le site s'exécute désormais à côté de sa base de données, la base est reconnue en une seule requête au réveil, et la page s'affiche sans attendre la lecture du briefing.
+
 ## 0.8.0 — 2026-12-22
 
 - Écouter : le briefing lu à voix haute, chapitre par chapitre, avec le texte suivi, la vitesse et la lecture écran verrouillé. Voix calculée sur le serveur de DAILY, sans service vocal externe (`docs/DAILY-VOICE.md`).

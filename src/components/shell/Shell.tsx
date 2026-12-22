@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Ellipsis, History, Palette, Plus, RefreshCw,
 import { AnimatePresence, motion, useDragControls } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { Suspense, use, useEffect, useState, useTransition } from "react";
 import { AppearanceSheet } from "@/components/glass/AppearanceSheet";
 import { Logo, LogoMark } from "@/components/glass/Logo";
 import { DeepLinkFocus } from "@/components/ui/DeepLinkFocus";
@@ -16,6 +16,10 @@ import { NotificationBell } from "./NotificationBell";
 export type ShellStatus = {
   today: string;
   todayLabel: string;
+  /** Lu dans le stockage des briefings : arrive après l'affichage de la coque, sans la retenir. */
+  live: Promise<LiveStatus>;
+};
+export type LiveStatus = {
   updatedLabel: string | null;
   state: "fresh" | "waiting" | "empty" | "error";
   demo: boolean;
@@ -38,12 +42,50 @@ function Clock() {
   return <span className="num" suppressHydrationWarning>{now ?? "--:--"}</span>;
 }
 
-const STATE_COPY: Record<ShellStatus["state"], { color: string; text: string }> = {
+const STATE_COPY: Record<LiveStatus["state"], { color: string; text: string }> = {
   fresh: { color: "var(--ok)", text: "Briefing du jour publié" },
   waiting: { color: "var(--warn)", text: "Briefing du jour pas encore publié" },
   empty: { color: "var(--fg-3)", text: "Aucun briefing publié" },
   error: { color: "var(--bad)", text: "Briefings indisponibles" },
 };
+
+/** Point d'état ; gris tant que le stockage n'a pas répondu. */
+function Dot({ live, className, pulse }: { live: Promise<LiveStatus>; className: string; pulse?: boolean }) {
+  const { state } = use(live);
+  return <span className={`dot ${className} ${pulse && state === "fresh" ? "pulse-dot" : ""}`} style={{ color: STATE_COPY[state].color }} aria-hidden />;
+}
+const IdleDot = ({ className }: { className: string }) => <span className={`dot ${className}`} style={{ color: "var(--fg-3)" }} aria-hidden />;
+
+function SideState({ live }: { live: Promise<LiveStatus> }) {
+  const { state, updatedLabel } = use(live);
+  return (
+    <>
+      <div className="flex items-center gap-2 text-[13px] text-fg2"><Dot live={live} className="" pulse />{STATE_COPY[state].text}</div>
+      {updatedLabel ? <div className="mt-0.5 pl-4 text-[12.5px] text-fg3">Actualisé {updatedLabel}</div> : null}
+    </>
+  );
+}
+
+function SheetState({ live }: { live: Promise<LiveStatus> }) {
+  const { state, updatedLabel } = use(live);
+  return <><Dot live={live} className="!size-[7px]" />{STATE_COPY[state].text}{updatedLabel ? `, actualisé ${updatedLabel}` : ""}</>;
+}
+
+function DemoNotice({ live }: { live: Promise<LiveStatus> }) {
+  return use(live).demo ? <div className="glass-clear mt-2 px-4 py-2 text-[13.5px] text-warn" role="status">Données de démonstration fictives : ce briefing n&apos;est pas réel.</div> : null;
+}
+
+/** Flèche vers l'édition existante voisine (la liste est triée de la plus récente à la plus ancienne). */
+function EditionArrow({ live, edition, today, pathname, side }: { live: Promise<LiveStatus>; edition: string; today: string; pathname: string; side: "older" | "newer" }) {
+  const { editions } = use(live);
+  const target = side === "older" ? editions.find((d) => d < edition) : editions.findLast((d) => d > edition);
+  const Icon = side === "older" ? ChevronLeft : ChevronRight;
+  if (!target) return side === "older" ? <NoArrow /> : null;
+  const label = side === "older" ? "Édition précédente" : "Édition suivante";
+  return <Link href={target === today ? pathname : `${pathname}?d=${target}`} aria-label={label} title={label} className="pressable grid size-8 flex-none place-items-center rounded-full bg-fill2"><Icon size={17} aria-hidden /></Link>;
+}
+const LOGO_DOT = "absolute -bottom-0.5 -right-0.5 !size-[10px] ring-2 ring-[var(--edge)]";
+const NoArrow = () => <span className="grid size-8 flex-none place-items-center rounded-full bg-fill opacity-40" aria-hidden><ChevronLeft size={17} /></span>;
 
 export function Shell({ status, notifications = false, children }: { status: ShellStatus; notifications?: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
@@ -58,13 +100,6 @@ export function Shell({ status, notifications = false, children }: { status: She
   const link = (href: string) => withEdition(href, edition);
   const activeItem = activeNavItem(pathname, params);
   const activeTab = MOBILE_TABS.find((t) => t.paths.some((p) => onPath(pathname, p)) || (activeItem !== null && t.groups.includes(activeItem.group)))?.href ?? null;
-  const stateCopy = STATE_COPY[status.state];
-  // Navigation entre éditions existantes (la liste est triée de la plus récente à la plus ancienne).
-  const position = edition ? status.editions.indexOf(edition) : -1;
-  const olderEdition = edition ? (position >= 0 ? status.editions[position + 1] : status.editions.find((d) => d < edition)) : undefined;
-  const newerEdition = edition ? (position > 0 ? status.editions[position - 1] : position < 0 ? [...status.editions].reverse().find((d) => d > edition) : undefined) : undefined;
-  const editionHref = (date: string | undefined) => (date ? (date === status.today ? pathname : `${pathname}?d=${date}`) : pathname);
-
   // eslint-disable-next-line react-hooks/set-state-in-effect -- referme le menu au changement de page
   useEffect(() => setMoreOpen(false), [pathname]);
 
@@ -99,8 +134,7 @@ export function Shell({ status, notifications = false, children }: { status: She
         <div className="px-5 pb-3 pt-5"><Link href="/" aria-label="DAILY, briefing du jour"><Logo /></Link></div>
         <SidebarNav activeHref={activeItem?.href ?? null} activeGroup={activeItem?.group ?? null} link={link} />
         <div className="border-t border-line px-4 py-3.5">
-          <div className="flex items-center gap-2 text-[13px] text-fg2"><span className={`dot ${status.state === "fresh" ? "pulse-dot" : ""}`} style={{ color: stateCopy.color }} />{stateCopy.text}</div>
-          {status.updatedLabel ? <div className="mt-0.5 pl-4 text-[12.5px] text-fg3">Actualisé {status.updatedLabel}</div> : null}
+          <Suspense fallback={<div className="flex items-center gap-2 text-[13px] text-fg3"><IdleDot className="" />Lecture du briefing…</div>}><SideState live={status.live} /></Suspense>
         </div>
       </aside>
 
@@ -109,7 +143,7 @@ export function Shell({ status, notifications = false, children }: { status: She
         <div className="flex items-center gap-2 md:gap-2.5">
           <Link href="/" className="relative flex-none md:hidden" aria-label="DAILY, briefing du jour">
             <LogoMark size={38} />
-            <span className="dot absolute -bottom-0.5 -right-0.5 !size-[10px] ring-2 ring-[var(--edge)]" style={{ color: stateCopy.color }} aria-hidden />
+            <Suspense fallback={<IdleDot className={LOGO_DOT} />}><Dot live={status.live} className={LOGO_DOT} /></Suspense>
           </Link>
           <div className="glass-clear glass-liquid hidden h-11 items-center gap-2.5 px-4 text-[14px] lg:flex">
             <span className="capitalize text-fg2">{status.todayLabel}</span>
@@ -129,22 +163,14 @@ export function Shell({ status, notifications = false, children }: { status: She
         </div>
         {edition ? (
           <div className="glass-clear mt-2 flex items-center gap-1.5 py-1.5 pl-1.5 pr-1.5 text-[13.5px]">
-            {olderEdition ? (
-              <Link href={editionHref(olderEdition)} aria-label="Édition précédente" title="Édition précédente" className="pressable grid size-8 flex-none place-items-center rounded-full bg-fill2"><ChevronLeft size={17} aria-hidden /></Link>
-            ) : (
-              <span className="grid size-8 flex-none place-items-center rounded-full bg-fill opacity-40" aria-hidden><ChevronLeft size={17} /></span>
-            )}
+            <Suspense fallback={<NoArrow />}><EditionArrow live={status.live} edition={edition} today={status.today} pathname={pathname} side="older" /></Suspense>
             <History size={16} className="ml-1 hidden flex-none text-info xs:block" aria-hidden />
             <span className="min-w-0 flex-1 truncate px-1">Édition du <strong className="font-semibold">{editionLabel}</strong></span>
-            {newerEdition ? (
-              <Link href={editionHref(newerEdition)} aria-label="Édition suivante" title="Édition suivante" className="pressable grid size-8 flex-none place-items-center rounded-full bg-fill2"><ChevronRight size={17} aria-hidden /></Link>
-            ) : null}
+            <Suspense fallback={null}><EditionArrow live={status.live} edition={edition} today={status.today} pathname={pathname} side="newer" /></Suspense>
             <Link href={pathname} className="pressable flex-none rounded-full bg-fill2 px-3 py-1.5 font-medium">Aujourd'hui</Link>
           </div>
         ) : null}
-        {status.demo ? (
-          <div className="glass-clear mt-2 px-4 py-2 text-[13.5px] text-warn" role="status">Données de démonstration fictives : ce briefing n'est pas réel.</div>
-        ) : null}
+        <Suspense fallback={null}><DemoNotice live={status.live} /></Suspense>
       </header>
 
       <main id="contenu" className="px-3 pb-[calc(84px+var(--safe-bottom))] md:px-5 md:pb-10">{children}</main>
@@ -213,7 +239,7 @@ export function Shell({ status, notifications = false, children }: { status: She
               <div className="mb-3 flex items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="text-[13.5px] capitalize text-fg2">{status.todayLabel}</div>
-                  <div className="flex items-center gap-1.5 text-[12.5px] text-fg3"><span className="dot !size-[7px]" style={{ color: stateCopy.color }} />{stateCopy.text}{status.updatedLabel ? `, actualisé ${status.updatedLabel}` : ""}</div>
+                  <div className="flex items-center gap-1.5 text-[12.5px] text-fg3"><Suspense fallback="Lecture du briefing…"><SheetState live={status.live} /></Suspense></div>
                 </div>
                 <button type="button" onClick={() => { setMoreOpen(false); setAppearanceOpen(true); }} className="pressable inline-flex h-11 flex-none items-center gap-1.5 rounded-full bg-fill2 px-4 text-[14px] font-semibold"><Palette size={16} aria-hidden />Apparence</button>
               </div>

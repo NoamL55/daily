@@ -207,6 +207,8 @@ test.describe("application", () => {
   test("données absentes : états vides, pas de plantage", async ({ page }) => {
     const dir = path.join(DATA, "briefings");
     const saved = path.join(DATA, "saved");
+    // La page s'affiche avant la fin de la lecture des fichiers : on ne déplace pas le dossier pendant ce temps.
+    await page.waitForLoadState("networkidle");
     await fs.rename(dir, saved);
     await fs.mkdir(dir);
     try {

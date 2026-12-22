@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 
 /**
  * Accès SQL minimal : une fonction `query(texte, paramètres)` qui renvoie des lignes.
@@ -284,6 +285,16 @@ export const MIGRATIONS: string[] = [
   )`,
 ];
 
+/** Empreinte du schéma : une base déjà à jour se reconnaît en une seule requête, au lieu de rejouer chaque instruction. */
+const SCHEMA_HASH = createHash("sha256").update(MIGRATIONS.join("\n")).digest("hex");
+
 async function migrate(d: Db) {
+  const known = await d.query(`SELECT 1 FROM schema_versions WHERE hash=$1`, [SCHEMA_HASH]).catch((e: { code?: string }) => {
+    if (e.code === "42P01") return []; // table absente : première utilisation
+    throw e;
+  });
+  if (known.length) return;
   for (const statement of MIGRATIONS) await d.query(statement);
+  await d.query(`CREATE TABLE IF NOT EXISTS schema_versions (hash TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await d.query(`INSERT INTO schema_versions (hash) VALUES ($1) ON CONFLICT DO NOTHING`, [SCHEMA_HASH]);
 }

@@ -125,7 +125,7 @@ describe("décisions enregistrées en base (PGlite)", () => {
     await pg.close();
   });
   beforeEach(async () => {
-    await pg.exec("DROP TABLE IF EXISTS innovation_decisions");
+    await pg.exec("DROP TABLE IF EXISTS schema_versions, innovation_decisions");
     connect();
   });
 

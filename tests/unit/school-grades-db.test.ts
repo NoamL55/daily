@@ -21,7 +21,7 @@ afterAll(async () => {
   await pg.close();
 });
 beforeEach(async () => {
-  await pg.exec("DROP TABLE IF EXISTS planner_items, myges_account, myges_events, myges_data, myges_runs, user_places, grade_entries, grade_subjects, grade_blocks, grade_settings CASCADE");
+  await pg.exec("DROP TABLE IF EXISTS schema_versions, planner_items, myges_account, myges_events, myges_data, myges_runs, user_places, grade_entries, grade_subjects, grade_blocks, grade_settings CASCADE");
   use();
 });
 

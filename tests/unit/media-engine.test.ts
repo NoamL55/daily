@@ -113,7 +113,7 @@ afterAll(async () => {
   setMediaClock(null);
 });
 beforeEach(async () => {
-  await pg.query("DROP TABLE IF EXISTS media_usage");
+  await pg.query("DROP TABLE IF EXISTS schema_versions, media_usage");
   await pg.query("DROP TABLE IF EXISTS media_cache");
   setDatabase({ query: async (text, params = []) => (await pg.query(text, params as never[])).rows as never });
   clearMediaCache();
