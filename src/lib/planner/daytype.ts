@@ -9,7 +9,7 @@ import { DEFAULT_RHYTHM, rhythmOn, type RhythmDay, type WeekRhythm } from "./rhy
  *      sur ce jour sont signalées, jamais appliquées contre MyGES) ;
  *   4. période d'école ou période de travail posée (semaine complète d'école ou d'entreprise),
  *      sur les jours ouvrés du rythme seulement ;
- *   5. vacances scolaires posées : pas d'école présumée (un jour « école » du rythme devient « vacances ») ;
+ *   5. vacances scolaires posées, puis celles du calendrier officiel (à confirmer) : pas d'école présumée (un jour « école » du rythme devient « vacances ») ;
  *   6. rythme de la semaine (DAILY_WEEK_RHYTHM ; défaut lundi–vendredi travail) ;
  *   7. repos.
  * Un jour « école » qui ne vient que du rythme ou d'une période est présumé : ses horaires ne sont pas publiés par MyGES.
@@ -32,7 +32,8 @@ export type DayType = {
   presumed?: boolean;
 };
 
-type Range = { from: string; to: string; label?: string };
+/** `official` : calendrier national, que l'école du propriétaire ne suit pas forcément. */
+type Range = { from: string; to: string; label?: string; official?: boolean };
 
 export type DayInputs = {
   /** Jours (AAAA-MM-JJ) où MyGES a au moins un cours non annulé. */
@@ -89,7 +90,7 @@ export function dayType(date: string, inputs: DayInputs): DayType {
   if (hasCourses) {
     const conflict = workPeriod
       ? `${named(workPeriod, "Période de travail posée")}, mais MyGES publie des cours ce jour : les cours sont affichés.`
-      : vacation
+      : vacation && !vacation.official
         ? `${named(vacation, "Vacances scolaires posées")}, mais MyGES publie des cours ce jour : les cours sont affichés.`
         : undefined;
     return { date, kind: "school", label: "École", reasons: ["Cours MyGES ce jour"], conflict, basis: "myges", presumed: false };
@@ -111,7 +112,7 @@ export function dayType(date: string, inputs: DayInputs): DayType {
   }
 
   if (vacation && rhythmDay === "school") {
-    return { date, kind: "vacation", label: vacation.label || "Vacances scolaires", reasons: [named(vacation, "Vacances scolaires"), "pas d'école"], basis: "vacation", presumed: true };
+    return { date, kind: "vacation", label: vacation.label || "Vacances scolaires", reasons: vacation.official ? ["Calendrier scolaire officiel", "aucun cours publié par MyGES ce jour", "à confirmer avec ton école"] : [named(vacation, "Vacances scolaires"), "pas d'école"], basis: "vacation", presumed: true };
   }
 
   if (rhythmDay === "school") {

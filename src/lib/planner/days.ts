@@ -2,6 +2,7 @@ import "server-only";
 import { parisInstant } from "../../components/sections/agenda/shared";
 import { databaseConfigured } from "../db/client";
 import { storedCourses } from "../myges/sync";
+import { officialVacations } from "../school-holidays";
 import { addDays } from "../time";
 import { buildAgenda, type AgendaEntry } from "./agenda";
 import { dayInputsFromEntries } from "./compose";
@@ -17,6 +18,8 @@ export function weekRhythm() {
 /** Types de journée de [from, to] calculés à partir d'entrées d'agenda déjà chargées (même règle partout). */
 export function dayTypesFromEntries(from: string, to: string, entries: AgendaEntry[]): Map<string, DayType> {
   const inputs = dayInputsFromEntries(entries, weekRhythm().rhythm);
+  // Les vacances posées par le propriétaire passent avant le calendrier officiel.
+  inputs.vacations = [...(inputs.vacations ?? []), ...officialVacations(from, to)];
   const out = new Map<string, DayType>();
   for (let d = from; d <= to; d = addDays(d, 1)) out.set(d, dayType(d, inputs));
   return out;
