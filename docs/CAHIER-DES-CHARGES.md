@@ -1,6 +1,6 @@
 # DAILY — cahier des charges
 
-Version 1.1, 23 décembre 2026. Décrit l'application 0.11.0 et la suite du travail.
+Version 1.2, 23 décembre 2026. Décrit l'application 0.12.0 et la suite du travail.
 
 **État** : ✅ fait et vérifié · 🟡 fait, à confirmer en usage réel · 🔒 fait, attend une action du propriétaire · ⬜ à faire
 
@@ -41,6 +41,7 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 ## 4. Fonctions attendues
 
 ### 4.1 Accueil
+- ✅ Ma journée d'abord : planning, réveil et départ, météo et tenue, mails, actions prioritaires, puis les nouvelles et les découvertes.
 - ✅ Résumé du briefing où chaque élément ouvre sa page.
 - ✅ Ordre, taille et visibilité des blocs, communs à tous les appareils, avec retour à l'origine.
 - ✅ Moins de zones vides : une carte sans contenu utile se réduit à une ligne.
@@ -49,11 +50,16 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 - ✅ Actualités monde, France, Paris, tech, cybersécurité, jeux vidéo, PSG, motivation, anecdote.
 - ✅ Contrôle avant publication : doublons, dates, sources, secrets, rubriques effacées.
 - 🔒 Ton personnel, d'après `PROFIL.md` validé par le propriétaire.
-- ✅ Archives, recherche, comparaison d'éditions. Favoris propres à chaque appareil.
+- ✅ Une édition imparfaite s'affiche sans l'élément mal rempli, qui est signalé.
+- ✅ Un sujet déjà publié ne revient qu'avec une évolution expliquée.
+- ✅ Archives, recherche, comparaison d'éditions. Favoris communs à tous les appareils.
+- 🔒 Publication quotidienne : attend plusieurs jours de publications réelles par ChatGPT.
 
 ### 4.3 Écoute
 - 🟡 Briefing lu par une voix française, chapitre par chapitre, texte suivi, vitesse réglable, écran verrouillé.
 - ✅ Son calculé par DAILY : aucun texte envoyé à un service vocal.
+- 🟡 Images, titre et phrase synchronisés avec le son, plein écran, audio seul. À confirmer sur iPhone.
+- 🔒 Voix plus chaleureuse : attend le choix du propriétaire après écoute.
 
 ### 4.4 Agenda et tâches
 - ✅ Une seule source pour l'accueil, le planning et l'agenda.
@@ -66,6 +72,7 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 
 ### 4.6 Trajets et réveil
 - ✅ Trajets, marges et rythme réglables dans l'application.
+- ✅ Travail, école, vacances officielles, fériés et rendez-vous distingués.
 - 🔒 Heure de réveil et de départ : attend les temps de marche.
 - 🔒 Trois prochains métros par sens : attend la clé gratuite Île-de-France Mobilités.
 
@@ -75,9 +82,10 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 - ✅ Fournisseurs gratuits comparés ; compositions et statistiques des matchs joués.
 
 ### 4.8 Projets
-- ✅ DARS et Le Dernier Soleil : propositions sourcées, à garder, tester ou archiver.
+- ✅ DARS et Le Dernier Soleil : propositions du jour, bibliothèque personnelle, archives et rejets ; notes, priorité, suivi, comparaison et export.
+- ✅ Profil privé des appareils et compatibilité théorique de chaque fiche.
 - 🔒 Activité du dépôt : commits, branches, demandes ouvertes, documents. Attend l'accès en lecture.
-- ✅ Le Dernier Soleil : 7 rubriques par technologie et galerie d'inspirations.
+- ✅ Le Dernier Soleil : 17 rubriques et galerie d'inspirations. DARS : 12 catégories de veille.
 
 ### 4.9 Notifications
 - ✅ Fenêtre par-dessus la page, historique, lu et non lu synchronisés, appareils, heures silencieuses, mode Chabbat.
@@ -125,15 +133,19 @@ Le Dernier Soleil : 7 rubriques, reprises de la liste de sujets de veille, et un
 ### Lot 6 — Apparence commune ✅ (0.11.0, à confirmer sur iPhone)
 **Terminé quand** : un réglage changé sur un appareil apparaît sur l'autre, sans perdre un changement fait hors connexion ni envoyer une photo sans accord.
 
+### Lot 7 — Vers la 1.0 🟡 (0.12.0)
+Publication fiable, sujets renouvelés, bibliothèques, appareils, écoute en images et accueil centré sur la journée.
+**Terminé quand** : plusieurs matins de suite publiés par ChatGPT sans intervention. La version 1.0 attend cette preuve.
+
 ## 7. Actions du propriétaire
 
 1. Répondre aux questions de ChatGPT pour créer `PROFIL.md`, puis le valider.
-2. Vérifier que la tâche de 8 h de ChatGPT publie réellement.
+2. Donner `docs/PUBLIER.md` à la tâche de 8 h de ChatGPT et vérifier qu'elle peut écrire dans le dépôt privé.
 3. Saisir les temps de marche, puis la clé gratuite Île-de-France Mobilités.
 4. Activer « Partager mon agenda avec le briefing ».
 5. Ouvrir le dépôt du projet au jeton GitHub de DAILY, en lecture seule.
 6. Essayer sur iPhone la dictée, l'écoute écran verrouillé, le mode avion et l'apparence commune.
-7. Régler la facturation GitHub : les contrôles automatiques du dépôt privé ne démarrent plus.
+7. Écouter les voix candidates et choisir. La facturation GitHub n'est plus bloquante : le site contrôle lui-même les fichiers.
 
 ## 8. Recette
 

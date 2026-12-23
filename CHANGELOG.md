@@ -2,6 +2,31 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.12.0 — 2026-12-23
+
+### Publication
+- Une édition imparfaite s'affiche : l'élément mal rempli est écarté et signalé, le reste est en ligne.
+- Réglages → Publication distingue ce qui est enregistré, valide et réellement en ligne. L'état est aussi écrit dans le dépôt privé, pour ChatGPT.
+- Un sujet déjà publié n'est plus remontré sans évolution expliquée (identifiant, titre, source ou sujet proche).
+- Guide unique `docs/PUBLIER.md` et modèles contrôlés dans `docs/modele/`.
+
+### Accueil et journée
+- Ordre de l'accueil : planning, réveil et départ, météo et tenue, mails, actions prioritaires, puis actualités et découvertes. Un accueil personnalisé garde son ordre ; les nouveaux blocs s'ajoutent à la fin.
+- Vacances scolaires officielles (zones A, B et C) : le 24 décembre n'est plus annoncé comme un jour d'école.
+
+### Innovations
+- Quatre vues : du jour, ma bibliothèque, archives, rejetées. Une proposition de la veille part aux archives à minuit, heure de Paris.
+- Bibliothèques DARS et Le Dernier Soleil : notes, priorité, suivi des tests, comparaison, historique, export Markdown et JSON.
+- Mes appareils : profil privé, compatibilité théorique et appareil le plus adapté pour chaque fiche.
+- Corrigé : ouvrir une fiche depuis les propositions changeait l'adresse sans rien afficher.
+
+### Écoute
+- Briefing en images synchronisé avec le son, plein écran, audio seul, avance et retour de 10 secondes.
+- Son préparé à l'avance accepté, la voix de DAILY restant en secours.
+
+### Synchronisation
+- Favoris, notes, priorités, appareils et options d'écoute communs à tous les appareils, y compris après des changements faits hors connexion.
+
 ## 0.11.1 — 2026-12-23
 
 - Réglages : la description de l'apparence dit qu'elle est commune à tous les appareils.

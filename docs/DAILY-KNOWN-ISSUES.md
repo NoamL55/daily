@@ -1,13 +1,14 @@
 # DAILY — problèmes connus et limites
 
-Mis à jour le 22 décembre 2026 (version 0.8.0).
+Mis à jour le 23 décembre 2026 (version 0.12.0).
 
 ## Dépendent d'une action de l'utilisateur
 
 - **Prochains passages de la ligne 8** : nécessitent une clé gratuite Île-de-France Mobilités PRIM à coller dans Réglages → Trajets. Les arrêts sont préremplis depuis les données ouvertes. Sans clé, la page l'indique et n'affiche aucun horaire. Le format exact de la réponse PRIM n'a pas pu être confirmé sans clé : la lecture est défensive.
 - **Heure de départ de la maison** : nécessite les temps de marche (Réglages → Trajets). La durée en métro est une estimation (1,6 min par inter-station).
 - **Banques d'images Pexels et Unsplash** : désactivées tant qu'aucune clé n'est définie ; testées seulement avec des réponses simulées.
-- **Actions GitHub du dépôt privé** : quota de minutes épuisé jusqu'au 1er janvier ; la validation tourne aussi à la lecture par le site.
+- **Publication du matin** : DAILY n'écrit pas le briefing. Sans dépôt de fichier par ChatGPT dans le dépôt privé, la dernière édition reste affichée, avec sa date.
+- **Actions GitHub du dépôt privé** : plus nécessaires. Le contrôle est fait par le site à la lecture, sans minute GitHub.
 
 ## Limites des sources gratuites
 
@@ -44,3 +45,12 @@ Mis à jour le 22 décembre 2026 (version 0.8.0).
 - **Invitation au résumé** : elle suit les heures MyGES. Un cours qui finit plus tôt sans mise à jour MyGES garde l'heure prévue. Elle expire après 3 h.
 - **Dépôt privé** : lisible seulement si le jeton GitHub de DAILY a accès à ce dépôt (Contents, Issues et Pull requests en lecture).
 - Football : le flux d'ESPN est public mais sans documentation officielle ; s'il change, DAILY retombe sur TheSportsDB (listes plus courtes) et le signale.
+
+## Version 0.12.0
+
+- **Compatibilité matérielle** : théorique, calculée d'après les exigences publiées. Rien n'a été installé ni mesuré. Une exigence inconnue donne « à vérifier ».
+- **Vacances scolaires** : calendrier officiel jusqu'au printemps 2028. Une école supérieure peut avoir d'autres dates : la journée est marquée « à confirmer », et un cours MyGES passe toujours avant.
+- **Sujets répétés** : la comparaison porte sur les 21 dernières éditions. Deux titres très différents sur le même événement, avec des sources différentes, peuvent passer.
+- **Notes modifiées sur deux appareils hors connexion** : le dernier changement l'emporte, l'ancien reste dans l'historique de la fiche.
+- **Propres à chaque appareil, volontairement** : brouillon d'un résumé pas encore enregistré, décalage de diffusion d'un match, groupes repliés du menu.
+- **Voix** : aucune comparaison à l'oreille n'a été faite.

@@ -1,14 +1,15 @@
-# DAILY — rapport de tests (version 0.11.1, 23 décembre 2026)
+# DAILY — rapport de tests (version 0.12.0, 23 décembre 2026)
 
 | Vérification | Résultat |
 | --- | --- |
 | Types (`tsc --noEmit`) | aucune erreur |
 | Lint (`eslint src tests`) | 0 erreur, 3 avertissements connus |
-| Tests unitaires et d'intégration (`vitest run`) | 742 réussis, 1 ignoré |
+| Tests unitaires et d'intégration (`vitest run`) | 783 réussis, 1 ignoré |
 | Build de production (`next build`) | réussi |
-| Application, ordinateur et iPhone émulé, 8 largeurs | 58 réussis. Deux échecs par délai dépassé avec trois suites lancées ensemble, aucun en relançant avec deux |
-| Notifications et trajets, vraie boucle et vrai Chrome | 4 réussis. Un passage avait échoué, la première page étant trop lente sur un ordinateur chargé (délai du test allongé). Les échecs intermittents du 22 décembre venaient d'un vrai défaut, corrigé : appareil retiré s'il n'était pas encore reconnu |
-| Apparence commune à deux appareils, voix, résumés, changements, accueil, dépôt et lecture hors connexion (`playwright.assistant.config.ts`) | 9 réussis, avec du vrai son calculé et lu dans Chrome |
+| Application, ordinateur et iPhone émulé, 8 largeurs | 64 réussis (36 et 28) |
+| Notifications et trajets, vraie boucle et vrai Chrome | 4 réussis, après correction d'un défaut réel : deux serveurs préparant la base ensemble se gênaient |
+| Deux appareils (apparence, bibliothèque, favoris, matériel), écoute en images, résumés, accueil, dépôt et lecture hors connexion (`playwright.assistant.config.ts`) | 14 réussis, avec du vrai son calculé et lu dans Chrome |
+| Trois journées fictives publiées de suite, sans redéploiement | réussi : chaque matin remplace la veille, les trois restent consultables |
 
 Simulés dans ces essais : la reconnaissance vocale (micro factice), les cours (fictifs) et le dépôt GitHub (accès refusé).
 
@@ -34,8 +35,14 @@ Playwright sert le dernier build : toujours reconstruire avant de le lancer.
 - Accueil sur mobile : date longue d'un match qui recouvrait son titre.
 - Planning ouvert sur la veille tant que le briefing du matin n'était pas publié.
 
+- Ouvrir une fiche depuis les propositions changeait l'adresse sans rien afficher.
+- Résumé de l'accueil resté sur une seule colonne sur ordinateur.
+- Commandes d'écoute cachées par la barre du bas sur téléphone.
+
 ## Ce que ces tests ne couvrent pas
 
+- Plusieurs publications quotidiennes réelles de suite par ChatGPT.
+- Qualité de la voix et image synchronisée sur un vrai iPhone.
 - Dictée réelle et écoute écran verrouillé sur iPhone.
 - Lecture réelle d'un dépôt privé et fin d'un vrai cours MyGES.
 - Vrai iPhone (l'émulation utilise Chromium, pas Safari), installation de la PWA, lecture hors connexion.

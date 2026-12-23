@@ -135,6 +135,33 @@ paths:
         "200": { description: Agenda des 7 jours, tâches, réveil et départ conseillés, profil, fraîcheur de chaque source }
         "401": { description: Jeton absent, invalide ou révoqué }
         "429": { description: Trop de requêtes }
+  /api/v1/records/{scope}:
+    parameters:
+      - { name: scope, in: path, required: true, schema: { type: string, enum: [favorites, dars, le-dernier-soleil, materiel, options] } }
+    get:
+      summary: Données personnelles communes aux appareils (propriétaire connecté)
+      parameters:
+        - { name: historique, in: query, required: false, schema: { type: string }, description: Choix successifs d'une fiche }
+      responses:
+        "200": { description: Données du domaine, ou historique de la fiche }
+        "401": { description: Non connecté }
+        "404": { description: Domaine inconnu }
+    put:
+      summary: Changements datés, fusionnés sans effacer les autres données
+      responses:
+        "200": { description: État fusionné }
+        "401": { description: Non connecté }
+        "422": { description: Changements invalides }
+  /api/v1/voice/produced:
+    get:
+      summary: Son préparé à l'avance pour une édition (propriétaire connecté)
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+        - { name: fichier, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Fichier MP3 ou M4A }
+        "401": { description: Non connecté }
+        "404": { description: Enregistrement introuvable }
   /api/v1/wake:
     get:
       summary: Réveil conseillé du lendemain (jeton de contexte dédié)
