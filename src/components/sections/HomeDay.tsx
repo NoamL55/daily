@@ -17,7 +17,7 @@ export function WakeCard({ today, tomorrow, now, className }: { today: DayPlan |
   const back = when === "Demain" && today?.homeAt && Date.parse(today.homeAt) > now.getTime() ? today.homeAt : plan.homeAt;
   return (
     <Card index={2} tone="transport" className={`pb-5 ${className}`}>
-      <CardHeader icon={<AlarmClock size={17} />} title="Réveil et départ" href="/transports" meta={<Chip color={plan.confirmed ? "var(--ok)" : "var(--fg-3)"}>{when}, {plan.dayLabel.toLowerCase()}</Chip>} />
+      <CardHeader icon={<AlarmClock size={17} />} title="Réveil et départ" href="/transports" meta={<Chip color={plan.confirmed ? "var(--ok)" : "var(--fg-3)"}>{when}, {plan.dayLabel.charAt(0).toLowerCase() + plan.dayLabel.slice(1)}</Chip>} />
       <div className="px-5 pt-3">
         {plan.status === "ready" && plan.wakeAt ? (
           <>

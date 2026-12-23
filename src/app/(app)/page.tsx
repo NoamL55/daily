@@ -339,7 +339,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
       <Card index={0} className="overflow-hidden p-4 md:p-7" label="Briefing du jour">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <p className="text-[13.5px] capitalize text-fg2 md:text-[15px]">{formatLongDate(date)}</p>
+            <p className="text-[13.5px] capitalize text-fg2 md:text-[15px]">{formatLongDate(archiveDate ?? edition.today)}</p>
             {/* Une salutation courte devient le titre ; une phrase plus longue (note de l'éditeur) passe en sous-titre. */}
             <h1 className="display mt-0.5 text-[29px] md:mt-1 md:text-[56px]">{greeting && greeting.length <= 48 ? greeting : (process.env.DAILY_OWNER_NAME ? `${defaultGreeting()} ${process.env.DAILY_OWNER_NAME}` : defaultGreeting())}</h1>
             {greeting && greeting.length > 48 ? <p className="mt-1.5 max-w-2xl text-[14.5px] leading-snug text-fg2 md:mt-2 md:text-[15.5px] md:leading-normal">{greeting}</p> : null}

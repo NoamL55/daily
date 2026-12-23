@@ -2,6 +2,10 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.12.1 — 2026-12-23
+
+- Accueil : la date affichée est celle du jour, même quand le dernier briefing est plus ancien. La date de ce briefing reste indiquée juste dessous.
+
 ## 0.12.0 — 2026-12-23
 
 ### Publication
