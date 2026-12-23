@@ -215,10 +215,10 @@ export function KeptLibrary({ kept, project, machines, onOpen, renderActions }: 
             <input type="search" value={q} onChange={(e) => setQ(e.target.value.slice(0, 120))} placeholder="Nom, usage ou mes notes" autoComplete="off" className={`${FIELD} w-full pl-10`} />
           </label>
           <label><span className="sr-only">Catégorie</span>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${FIELD} max-w-[210px]`}><option value="">Toutes les catégories</option>{categories.map((c) => <option key={c}>{c}</option>)}</select>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${FIELD} max-w-[240px]`}><option value="">Toutes les catégories</option>{categories.map((c) => <option key={c}>{c}</option>)}</select>
           </label>
           <label><span className="sr-only">Suivi</span>
-            <select value={stage} onChange={(e) => setStage(e.target.value)} className={`${FIELD} max-w-[200px]`}><option value="">Tous les suivis</option><option value="none">Pas commencé</option>{STAGES.map((s) => <option key={s} value={s}>{STAGE_META[s].label}</option>)}</select>
+            <select value={stage} onChange={(e) => setStage(e.target.value)} className={`${FIELD} max-w-[240px]`}><option value="">Tous les suivis</option><option value="none">Pas commencé</option>{STAGES.map((s) => <option key={s} value={s}>{STAGE_META[s].label}</option>)}</select>
           </label>
           <label className="relative"><span className="sr-only">Trier par</span>
             <ArrowUpDown size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-fg3" aria-hidden />

@@ -50,13 +50,13 @@ export function InnovationProposals({ project, today, items, editions, decisions
     const url = new URL(window.location.href);
     if (next === "jour") url.searchParams.delete("vue");
     else url.searchParams.set("vue", next);
-    window.history.replaceState(window.history.state, "", url.toString());
+    window.history.replaceState(null, "", url.toString());
   }
 
   function openFiche(id: string) {
     const url = new URL(window.location.href);
     url.searchParams.set("fiche", id);
-    window.history.pushState(window.history.state, "", url.toString());
+    window.history.pushState(null, "", url.toString());
   }
 
   /** Mise à jour optimiste ; retour en arrière si la requête échoue. */

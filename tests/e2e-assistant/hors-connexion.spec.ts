@@ -21,7 +21,8 @@ test("sans réseau : briefing, article, agenda et tâches jamais ouverts restent
   await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Agenda" }).click();
   await expect(page).toHaveURL(/\/agenda/);
   await expect(page.locator("main h1")).toHaveText("Agenda");
-  await expect(page.locator("main")).toContainText("Réseaux fictifs");
+  // React peut garder un court instant l'ancienne page masquée à côté de la nouvelle.
+  await expect(page.locator("main").filter({ visible: true }).last()).toContainText("Réseaux fictifs");
   await expect(page.getByText(/Hors connexion, données du/)).toBeVisible();
   await page.screenshot({ path: path.join(__dirname, "..", "e2e", ".screenshots", "hors-connexion-430.png") });
   expect(await findOverlaps(page)).toEqual([]);

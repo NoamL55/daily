@@ -25,7 +25,9 @@ test("la voix lit réellement le briefing et suit le texte", async ({ page }) =>
   await expect.poll(() => page.locator("audio").evaluate((a: HTMLAudioElement) => a.currentTime), { timeout: 20_000 }).toBeGreaterThan(1);
   const duration = await page.locator("audio").evaluate((a: HTMLAudioElement) => a.duration);
   expect(duration).toBeGreaterThan(2);
+  await page.getByRole("button", { name: "Texte", exact: true }).click();
   await expect(page.locator("ol[aria-label='Texte lu'] [aria-current=true]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Images", exact: true }).click();
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("button", { name: "Lecture", exact: true })).toBeVisible();
   // Lecture partielle, exigée par Safari ; une clé inconnue est refusée.
@@ -33,6 +35,46 @@ test("la voix lit réellement le briefing et suit le texte", async ({ page }) =>
   expect([part.status(), (await part.body()).length]).toEqual([206, 2]);
   expect((await page.request.get(`/api/v1/voice/audio?cle=${"0".repeat(40)}`)).status()).toBe(404);
   await checkLayout(page, "/ecouter", "ecouter");
+});
+
+test("l'image et le sous-titre suivent la position réelle du son : saut, pause, vitesse, plein écran", async ({ page }) => {
+  await page.goto("/ecouter");
+  const marks = page.waitForResponse((r) => r.url().includes("reperes=1") && r.ok());
+  await marks;
+  const response = page.waitForResponse((r) => r.url().includes("reperes=1") && r.ok());
+  await page.getByRole("region", { name: "Chapitres" }).getByRole("button", { name: /À la une/ }).click();
+  const times = ((await (await response).json()) as { marks: Array<{ start: number; end: number }> }).marks;
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole("button", { name: "Pause" }).click();
+  const subject = page.locator("[data-voice-subject]");
+  const subtitle = page.locator("[data-voice-subtitle]");
+  const go = async (i: number) => {
+    await page.locator("audio").evaluate((a: HTMLAudioElement, t) => { a.currentTime = t; }, times[i].start + 0.1);
+    await expect.poll(() => subtitle.textContent()).not.toBe("");
+    return [await subject.textContent(), await subtitle.textContent()];
+  };
+  const first = await go(0);
+  const last = await go(times.length - 1);
+  await expect(subtitle).not.toHaveText(first[1]!);
+  expect(last[0]).not.toBe(first[0]);
+  // Retour en arrière, en pause : le premier sujet revient.
+  await go(0);
+  await expect(subject).toHaveText(first[0]!);
+  await expect(subtitle).toHaveText(first[1]!);
+  await page.getByRole("button", { name: "1,5×" }).click();
+  expect(await page.locator("audio").evaluate((a: HTMLAudioElement) => a.playbackRate)).toBe(1.5);
+  await page.getByRole("button", { name: "Plein écran" }).click();
+  await expect(page.getByRole("button", { name: "Quitter le plein écran" })).toBeVisible();
+  await page.screenshot({ path: path.join(__dirname, "..", "e2e", ".screenshots", "ecouter-plein-ecran.png") });
+  await page.getByRole("button", { name: "Quitter le plein écran" }).click();
+  // Vitesse et affichage sont retenus.
+  await page.getByRole("button", { name: "Audio seul" }).click();
+  await expect.poll(async () => (await (await page.request.get("/api/v1/records/options")).json()).records.audio?.value).toEqual({ speed: 1.5, view: "audio" });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Audio seul" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Images", exact: true }).click();
+  await page.getByRole("button", { name: "1×", exact: true }).click();
+  await expect.poll(async () => (await (await page.request.get("/api/v1/records/options")).json()).records.audio?.value.view).toBe("images");
 });
 
 test("le son est privé", async ({ playwright, baseURL }) => {
