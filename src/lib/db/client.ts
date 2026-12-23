@@ -194,8 +194,10 @@ export const MIGRATIONS: string[] = [
     edition_date TEXT NOT NULL,
     PRIMARY KEY (project, item_id)
   )`,
-  `ALTER TABLE innovation_decisions DROP CONSTRAINT IF EXISTS innovation_decisions_decision_check`,
-  `ALTER TABLE innovation_decisions ADD CONSTRAINT innovation_decisions_decision_check CHECK (decision IN ('kept', 'dismissed', 'rejected'))`,
+  // Une seule instruction : deux serveurs qui démarrent ensemble passent l'un après l'autre.
+  `ALTER TABLE innovation_decisions
+    DROP CONSTRAINT IF EXISTS innovation_decisions_decision_check,
+    ADD CONSTRAINT innovation_decisions_decision_check CHECK (decision IN ('kept', 'dismissed', 'rejected'))`,
   // Données personnelles communes à tous les appareils : favoris, suivi des fiches, matériel, options (src/lib/records.ts).
   `CREATE TABLE IF NOT EXISTS user_records (
     scope TEXT NOT NULL,
@@ -314,7 +316,13 @@ async function migrate(d: Db) {
     throw e;
   });
   if (known.length) return;
-  for (const statement of MIGRATIONS) await d.query(statement);
+  for (const statement of MIGRATIONS) {
+    await d.query(statement).catch(async (e: { code?: string }) => {
+      // Objet créé au même instant par un autre serveur : chaque instruction peut être rejouée sans effet.
+      if (!e.code || !["23505", "42710", "42P07"].includes(e.code)) throw e;
+      await d.query(statement);
+    });
+  }
   await d.query(`CREATE TABLE IF NOT EXISTS schema_versions (hash TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await d.query(`INSERT INTO schema_versions (hash) VALUES ($1) ON CONFLICT DO NOTHING`, [SCHEMA_HASH]);
 }
