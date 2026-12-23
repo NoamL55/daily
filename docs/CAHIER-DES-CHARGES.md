@@ -1,6 +1,6 @@
 # DAILY — cahier des charges
 
-Version 1.0, 22 décembre 2026. Décrit l'application 0.9.0 et la suite du travail.
+Version 1.0, 22 décembre 2026. Décrit l'application 0.11.0 et la suite du travail.
 
 **État** : ✅ fait et vérifié · 🟡 fait, à confirmer en usage réel · 🔒 fait, attend une action du propriétaire · ⬜ à faire
 
@@ -43,7 +43,7 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 ### 4.1 Accueil
 - ✅ Résumé du briefing où chaque élément ouvre sa page.
 - ✅ Ordre, taille et visibilité des blocs, communs à tous les appareils, avec retour à l'origine.
-- ⬜ Moins de zones vides : une carte sans contenu utile se réduit à une ligne.
+- ✅ Moins de zones vides : une carte sans contenu utile se réduit à une ligne.
 
 ### 4.2 Briefing
 - ✅ Actualités monde, France, Paris, tech, cybersécurité, jeux vidéo, PSG, motivation, anecdote.
@@ -86,7 +86,7 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 
 ### 4.10 Apparence
 - ✅ Style Liquid Glass, thèmes, couleurs, fonds et photo personnelle, clair et sombre.
-- ⬜ Apparence synchronisée entre les appareils.
+- 🟡 Apparence synchronisée entre les appareils ; la photo seulement sur demande. Testé avec deux navigateurs, à confirmer sur iPhone.
 
 ## 5. Exigences techniques
 

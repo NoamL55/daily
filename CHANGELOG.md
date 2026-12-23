@@ -2,6 +2,13 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.11.0 — 2026-12-23
+
+- Apparence commune à tous les appareils : mode, thème, couleurs, fond et réglages du verre. Deux réglages différents changés sur deux appareils sont gardés tous les deux.
+- Photo de fond : partagée seulement si le réglage est activé, chiffrée dans la base privée, effacée du serveur et des autres appareils quand il est désactivé.
+- L'apparence qu'un appareil avait avant la première synchronisation est mise de côté et peut être reprise.
+- Un appareil qui réduit la transparence garde ses propres réglages de lisibilité.
+
 ## 0.10.0 — 2026-12-22
 
 - Le Dernier Soleil : 7 rubriques par technologie, qui filtrent la bibliothèque.

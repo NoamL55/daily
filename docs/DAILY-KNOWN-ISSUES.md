@@ -26,7 +26,7 @@ Mis à jour le 22 décembre 2026 (version 0.8.0).
 - Une notification web n'est pas un réveil : garder l'alarme du téléphone (`docs/SMART-WAKEUP.md`).
 - Les alertes du matin suivent les heures silencieuses. Si le silence dure après le réveil, elles arrivent trop tard.
 - Une perturbation n'est prise en compte que si le briefing l'a vérifiée depuis moins de 4 h.
-- L'apparence est propre à chaque appareil, elle n'est pas synchronisée.
+- Apparence synchronisée : un appareil déjà ouvert reprend les changements quand on y revient, pas en direct. Si le même réglage est changé sur deux appareils, le dernier envoyé l'emporte.
 
 ## Notifications (0.6.0)
 

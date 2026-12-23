@@ -35,7 +35,7 @@ Principes :
 - **Une édition par jour, jamais écrasée.** Chaque briefing est son propre fichier ; publier un jour ne remplace aucune autre date.
 - **Innovations sans doublon.** Une technologie n'a qu'une fiche par projet (même identifiant ou même nom = mise à jour). Le briefing y renvoie sans la recopier. La version Markdown des bases (`docs/NOUVEAUTES-*-POSSIBLES.md`) est générée depuis le JSON. DAILY ne modifie jamais DARS ni Le Dernier Soleil : une fiche est une piste, pas une décision.
 - **Privé par construction.** Aucune donnée dans le build ni dans les fichiers JavaScript ; aucune page ni API lisible sans session ou jeton.
-- **Apparence personnalisable** : thèmes, couleurs, fond d'écran importé, réglages de l'effet de verre, enregistrés sur l'appareil.
+- **Apparence personnalisable** : thèmes, couleurs, fond d'écran importé, réglages de l'effet de verre, communs à tous les appareils (la photo seulement sur demande).
 - **Installable** sur l'écran d'accueil (iPhone compris).
 
 ## Démarrage local
@@ -146,7 +146,7 @@ openapi.yaml               Description de l'API
 ## Limitations connues
 
 - Les tests en conditions réelles (déploiement Vercel, lecture de GitHub, publication par ChatGPT, iPhone) ne sont pas encore consignés : voir `coordination/STATUS.md`.
-- Apparence et favoris ne sont pas synchronisés entre appareils.
+- Les favoris ne sont pas synchronisés entre appareils.
 - Le limiteur de débit est propre à chaque instance serveur.
 - L'état des transports dépend des actualisations publiées ; il n'y a pas de source en direct.
 - Une base d'innovations invalide s'affiche vide jusqu'à correction : pas de repli sur une version antérieure.

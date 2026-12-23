@@ -63,8 +63,13 @@ function ColorRow({ label, value, onChange }: { label: string; value: string; on
   );
 }
 
+/** Dessin de l'interrupteur, piloté par la case `peer` placée juste avant. */
+function Toggle() {
+  return <span aria-hidden className="relative h-[31px] w-[51px] flex-none rounded-full bg-fill2 transition-colors peer-checked:bg-ok peer-focus-visible:outline-2 peer-focus-visible:outline-accent peer-disabled:opacity-40 after:absolute after:left-[2px] after:top-[2px] after:size-[27px] after:rounded-full after:bg-white after:shadow-md after:transition-transform peer-checked:after:translate-x-5" />;
+}
+
 export function AppearancePanel() {
-  const { appearance: a, resolvedMode, update, applyTheme, reset, importWallpaper, removeWallpaper, hasCustomWallpaper, customWallpaper, canRefract } = useAppearance();
+  const { appearance: a, resolvedMode, update, applyTheme, reset, importWallpaper, removeWallpaper, hasCustomWallpaper, customWallpaper, canRefract, sync, sharePhoto, restoreBackup } = useAppearance();
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,6 +77,12 @@ export function AppearancePanel() {
 
   return (
     <div className="space-y-7">
+      {sync.status !== "off" ? (
+        <div className="text-[13px] text-fg3">
+          <p role="status">{sync.status === "ok" ? "Commune à tous tes appareils connectés." : "Pas de réseau : tes changements seront envoyés à tes autres appareils plus tard."}</p>
+          {sync.hasBackup ? <button type="button" onClick={() => restoreBackup()} className="pressable mt-2 inline-flex items-center gap-1.5 text-fg2"><RotateCcw size={14} className="flex-none" /> Reprendre l&apos;apparence que cet appareil avait avant</button> : null}
+        </div>
+      ) : null}
       <Group title="Mode">
         <div className="well grid grid-cols-3 gap-1 p-1" role="radiogroup" aria-label="Mode d'affichage">
           {MODES.map(({ id, label, icon: Icon }) => (
@@ -113,7 +124,7 @@ export function AppearancePanel() {
         </div>
       </Group>
 
-      <Group title="Fond d'écran" hint="Choisis un fond généré ou importe ta propre photo. Elle reste sur cet appareil, rien n'est envoyé.">
+      <Group title="Fond d'écran" hint="Choisis un fond généré ou importe ta propre photo. Elle reste sur cet appareil, sauf si tu choisis de la partager avec les autres.">
         <div className="scroll-x no-scrollbar -mx-1 flex gap-2.5 px-1 py-1">
           <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className="pressable well grid h-20 w-28 flex-none place-items-center text-fg2">
             <span className="flex flex-col items-center gap-1 text-[12.5px]"><ImagePlus size={20} />{busy ? "Import…" : "Importer"}</span>
@@ -144,7 +155,17 @@ export function AppearancePanel() {
         />
         {error ? <p role="alert" className="text-[13px] text-bad">{error}</p> : null}
         {hasCustomWallpaper ? (
-          <button type="button" onClick={() => removeWallpaper()} className="pressable inline-flex items-center gap-1.5 text-[13px] text-fg3"><Trash2 size={14} /> Supprimer ma photo</button>
+          <button type="button" onClick={async () => setError(await removeWallpaper())} className="pressable inline-flex items-center gap-1.5 text-[13px] text-fg3"><Trash2 size={14} /> Supprimer ma photo</button>
+        ) : null}
+        {hasCustomWallpaper && sync.status !== "off" ? (
+          <label className="flex items-center justify-between gap-4 py-1">
+            <span>
+              <span className="block text-[14px] text-fg2">Ma photo sur tous mes appareils</span>
+              <span className="block text-[12.5px] text-fg3">{sync.photoShared ? "Enregistrée chiffrée dans ta base privée. Désactive pour l'effacer du serveur et des autres appareils." : "Ta photo n'est envoyée que si tu actives ce réglage."}</span>
+            </span>
+            <input type="checkbox" role="switch" checked={sync.photoShared} disabled={busy} onChange={async (e) => { const on = e.target.checked; setBusy(true); setError(await sharePhoto(on)); setBusy(false); }} className="peer sr-only" />
+            <Toggle />
+          </label>
         ) : null}
         <Slider label="Voile sur le fond" value={a.dim} min={0} max={80} unit=" %" onChange={set("dim")} />
         <Slider label="Flou du fond" value={a.wallBlur} min={0} max={40} unit=" px" onChange={set("wallBlur")} />
@@ -166,7 +187,7 @@ export function AppearancePanel() {
             <span className="block text-[12.5px] text-fg3">{canRefract ? "Déforme légèrement le fond sous les barres." : "Disponible sur Chrome et Edge. Sur Safari, le verre reste flouté."}</span>
           </span>
           <input type="checkbox" role="switch" checked={a.refraction && canRefract} disabled={!canRefract} onChange={(e) => update({ refraction: e.target.checked })} className="peer sr-only" />
-          <span aria-hidden className="relative h-[31px] w-[51px] flex-none rounded-full bg-fill2 transition-colors peer-checked:bg-ok peer-focus-visible:outline-2 peer-focus-visible:outline-accent peer-disabled:opacity-40 after:absolute after:left-[2px] after:top-[2px] after:size-[27px] after:rounded-full after:bg-white after:shadow-md after:transition-transform peer-checked:after:translate-x-5" />
+          <Toggle />
         </label>
       </Group>
 
