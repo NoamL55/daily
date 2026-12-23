@@ -1,6 +1,6 @@
 # DAILY — cahier des charges
 
-Version 1.0, 22 décembre 2026. Décrit l'application 0.11.0 et la suite du travail.
+Version 1.1, 23 décembre 2026. Décrit l'application 0.11.0 et la suite du travail.
 
 **État** : ✅ fait et vérifié · 🟡 fait, à confirmer en usage réel · 🔒 fait, attend une action du propriétaire · ⬜ à faire
 
@@ -49,7 +49,7 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 - ✅ Actualités monde, France, Paris, tech, cybersécurité, jeux vidéo, PSG, motivation, anecdote.
 - ✅ Contrôle avant publication : doublons, dates, sources, secrets, rubriques effacées.
 - 🔒 Ton personnel, d'après `PROFIL.md` validé par le propriétaire.
-- ✅ Archives, recherche, comparaison d'éditions, favoris.
+- ✅ Archives, recherche, comparaison d'éditions. Favoris propres à chaque appareil.
 
 ### 4.3 Écoute
 - 🟡 Briefing lu par une voix française, chapitre par chapitre, texte suivi, vitesse réglable, écran verrouillé.
@@ -122,6 +122,9 @@ Fournisseur choisi : flux public d'ESPN, gratuit et sans clé, saisons complète
 Le Dernier Soleil : 7 rubriques, reprises de la liste de sujets de veille, et une galerie d'images libres avec auteur et licence.
 **Terminé quand** : le comparatif est écrit avec ses limites gratuites, et chaque rubrique contient au moins une fiche sourcée.
 
+### Lot 6 — Apparence commune ✅ (0.11.0, à confirmer sur iPhone)
+**Terminé quand** : un réglage changé sur un appareil apparaît sur l'autre, sans perdre un changement fait hors connexion ni envoyer une photo sans accord.
+
 ## 7. Actions du propriétaire
 
 1. Répondre aux questions de ChatGPT pour créer `PROFIL.md`, puis le valider.
@@ -129,7 +132,8 @@ Le Dernier Soleil : 7 rubriques, reprises de la liste de sujets de veille, et un
 3. Saisir les temps de marche, puis la clé gratuite Île-de-France Mobilités.
 4. Activer « Partager mon agenda avec le briefing ».
 5. Ouvrir le dépôt du projet au jeton GitHub de DAILY, en lecture seule.
-6. Essayer sur iPhone la dictée et l'écoute écran verrouillé.
+6. Essayer sur iPhone la dictée, l'écoute écran verrouillé, le mode avion et l'apparence commune.
+7. Régler la facturation GitHub : les contrôles automatiques du dépôt privé ne démarrent plus.
 
 ## 8. Recette
 

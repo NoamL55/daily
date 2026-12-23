@@ -17,7 +17,8 @@ test.beforeAll(async ({ baseURL }) => {
   context = await chromium.launchPersistentContext(path.join(os.tmpdir(), `daily-notif-${Date.now()}`), { channel: "chrome", headless: true, baseURL, locale: "fr-FR", timezoneId: "Europe/Paris", viewport: { width: 430, height: 932 } });
   await context.grantPermissions(["notifications"], { origin: baseURL });
   page = await context.newPage();
-  await login(page);
+  // Première page de cette suite : la base temporaire est créée à ce moment-là.
+  await login(page, 30_000);
   // Les essais tournent à toute heure : ni silence ni Chabbat, et aucune source externe.
   const prefs = { quiet: { enabled: false }, shabbat: { enabled: false }, categories: { psg: false, github: false, myges: false } };
   expect((await call("/notifications/prefs", "PUT", prefs)).status).toBe(200);

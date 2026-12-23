@@ -2,6 +2,10 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 0.11.1 — 2026-12-23
+
+- Réglages : la description de l'apparence dit qu'elle est commune à tous les appareils.
+
 ## 0.11.0 — 2026-12-23
 
 - Apparence commune à tous les appareils : mode, thème, couleurs, fond et réglages du verre. Deux réglages différents changés sur deux appareils sont gardés tous les deux.

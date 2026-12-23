@@ -78,7 +78,7 @@ export function SettingsClient({ info }: { info: SettingsInfo }) {
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
       <Card className="pb-5" label="Apparence">
         <CardHeader icon={<Palette size={17} />} title="Apparence" />
-        <p className="px-5 pt-1 text-[13px] text-fg3">Thème, fond d'écran, couleurs et matière du verre. Ces réglages restent sur cet appareil.</p>
+        <p className="px-5 pt-1 text-[13px] text-fg3">Thème, fond d'écran, couleurs et matière du verre. Ces réglages suivent sur tous tes appareils.</p>
         <div className="px-5 pt-5"><AppearancePanel /></div>
       </Card>
 

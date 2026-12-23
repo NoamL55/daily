@@ -7,7 +7,8 @@ const backdrop = (page: Page) => page.locator(".wallpaper").evaluate((el) => get
 const shared = (page: Page) => page.evaluate(async () => (await fetch("/api/v1/appearance")).json());
 const device = async (browser: Browser, width: number, options: object = {}) => {
   const page = await (await browser.newContext({ viewport: { width, height: 900 }, ...options })).newPage();
-  await login(page);
+  // Premier test de la suite : la base temporaire est ouverte à ce moment-là.
+  await login(page, 30_000);
   await page.goto("/reglages");
   await expect(page.getByText("Commune à tous tes appareils connectés.")).toBeVisible();
   return page;
