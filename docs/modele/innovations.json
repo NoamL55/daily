@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2027-01-08",
+  "updatedAt": "2027-01-08T07:55:00+01:00",
+  "patch": {
+    "darsInnovations": [
+      {
+        "id": "outil-nouveau",
+        "isNew": true
+      },
+      {
+        "id": "outil-connu",
+        "isNew": false,
+        "note": "La version 2 demande deux fois moins de mémoire graphique."
+      }
+    ],
+    "lastSunInnovations": []
+  }
+}

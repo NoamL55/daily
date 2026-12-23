@@ -1,5 +1,7 @@
 # Feuille préparatoire du briefing DAILY
 
+> **Pour publier, suis [`PUBLIER.md`](PUBLIER.md).** Ce document ne sert plus que de référence pour le détail des champs. En cas de contradiction, `PUBLIER.md` l'emporte.
+
 **Pour ChatGPT, chaque matin à 8 h (heure de Paris).** Cette feuille te dit, rubrique par rubrique, ce que tu dois remplir et ce que DAILY fait déjà tout seul. Tu remplis le modèle `modele/briefing-du-jour.json`, tu l'enregistres sous `data/briefings/AAAA-MM-JJ.json` dans le dépôt privé `NoamL55/daily-data` (branche `main`), puis tu pousses.
 
 Règles qui valent pour tout :
@@ -342,7 +344,7 @@ Techniques et outils utiles au projet personnel de RPG (rendu, animation, IA des
 
 # 9. INNOVATIONS DARS ET LE DERNIER SOLEIL ✍️ (seulement s'il y a du nouveau)
 
-1. Ajoute ou actualise la fiche dans `data/innovations/dars.json` ou `data/innovations/le-dernier-soleil.json` (une fiche par technologie, **jamais de doublon** : même `id` ou même nom = mise à jour). DARS : serveur local avec RTX 3060 12 Go, renseigne honnêtement `hardware.compatibility`.
+1. Ajoute ou actualise la fiche dans `data/innovations/dars.json` ou `data/innovations/le-dernier-soleil.json` (une fiche par technologie, **jamais de doublon** : même `id` ou même nom = mise à jour). DARS : appareils décrits dans `data/materiel.json`, renseigne honnêtement `hardware.compatibility`.
 2. Dans le briefing, ne mets qu'un **renvoi** vers la fiche. Ces renvois deviennent les « Propositions du jour » que le propriétaire garde (+) ou archive.
 3. Journée sans découverte pertinente : tableaux vides, **ne rien inventer**.
 ```json

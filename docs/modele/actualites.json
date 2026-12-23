@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2027-01-08",
+  "updatedAt": "2027-01-08T07:15:00+01:00",
+  "patch": {
+    "news": {
+      "world": [
+        {
+          "id": "2027-01-08-accord-climat",
+          "title": "[DÉMO] Accord signé sur les océans",
+          "summary": "[DÉMO] Deux phrases tirées de la source : ce qui s'est passé et qui l'annonce.",
+          "importance": "lead",
+          "confirmation": "official",
+          "publishedAt": "2027-01-08T06:30:00+01:00",
+          "checkedAt": "2027-01-08T07:10:00+01:00",
+          "sources": [
+            {
+              "name": "Source fictive",
+              "url": "https://www.example.org/accord-climat",
+              "kind": "official"
+            }
+          ]
+        }
+      ],
+      "france": [
+        {
+          "id": "2027-01-08-gare-rouverte",
+          "title": "[DÉMO] Une gare rouvre après travaux",
+          "summary": "[DÉMO] Le sujet avait été présenté le 6 janvier.",
+          "importance": "standard",
+          "confirmation": "official",
+          "publishedAt": "2027-01-08T06:30:00+01:00",
+          "checkedAt": "2027-01-08T07:10:00+01:00",
+          "sources": [
+            {
+              "name": "Source fictive",
+              "url": "https://www.example.org/gare-rouverte",
+              "kind": "official"
+            }
+          ],
+          "followUp": {
+            "change": "La gare a rouvert ce matin, avec deux semaines d'avance.",
+            "since": "2027-01-06",
+            "articleId": "2027-01-06-gare-travaux"
+          }
+        }
+      ],
+      "paris": []
+    },
+    "freshness": {
+      "news": "2027-01-08T07:10:00+01:00"
+    }
+  }
+}

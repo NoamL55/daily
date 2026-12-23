@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2027-01-08",
+  "updatedAt": "2027-01-08T08:00:00+01:00",
+  "patch": {
+    "motivation": {
+      "text": "[DÉMO] Une phrase courte, liée à une vraie nouvelle du jour."
+    },
+    "anecdote": {
+      "id": "2027-01-08-anecdote",
+      "title": "[DÉMO] Titre de l'anecdote",
+      "text": "[DÉMO] Trois phrases vérifiables.",
+      "source": {
+        "name": "Source fictive",
+        "url": "https://www.example.org/anecdote",
+        "kind": "official"
+      }
+    },
+    "joke": {
+      "id": "2027-01-08-blague",
+      "text": "[DÉMO] Une blague courte, jamais publiée."
+    }
+  }
+}

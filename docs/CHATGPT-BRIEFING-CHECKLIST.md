@@ -1,5 +1,7 @@
 # Liste de contrôle d'une publication DAILY
 
+> **Pour publier, suis [`PUBLIER.md`](PUBLIER.md).** Ce document ne sert plus que de référence pour le détail des champs. En cas de contradiction, `PUBLIER.md` l'emporte.
+
 À parcourir à chaque publication (édition complète ou actualisation). Ne publie pas tant qu'une ligne de la partie « Avant de publier » est fausse. Les renvois « § » désignent les sections de `docs/CHATGPT-BRIEFING-GUIDE.md`.
 
 ## Avant de publier

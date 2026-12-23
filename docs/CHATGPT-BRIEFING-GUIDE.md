@@ -1,5 +1,7 @@
 # Guide de publication du briefing DAILY (référence unique)
 
+> **Pour publier, suis [`PUBLIER.md`](PUBLIER.md).** Ce document ne sert plus que de référence pour le détail des champs. En cas de contradiction, `PUBLIER.md` l'emporte.
+
 Ce document s'adresse à ChatGPT. C'est **la** référence pour alimenter DAILY : publier l'édition du jour, l'actualiser, ajouter des photos, des graphiques, des vidéos et des sources, corriger une erreur, repérer une publication incomplète et contrôler le résultat. Suis-le à la lettre.
 
 Lis d'abord `docs/DAILY-CHATGPT-HANDOFF.md` (une page : rôles, interdits, fichiers à lire).
@@ -1199,7 +1201,7 @@ Quand une fiche est découverte ou actualisée ce jour-là, le briefing la signa
 Contraintes à respecter dans chaque fiche :
 
 - **DARS est local-first** : ce qui tourne en local, sans dépendre d'un service distant, est prioritaire. Une technologie accessible uniquement par une API en ligne doit le dire clairement dans `description`, `cost` et `risks`.
-- **Le serveur de DARS a une carte graphique RTX 3060 avec 12 Go de mémoire vidéo.** Renseigne `hardware.compatibility` honnêtement, d'après les exigences publiées :
+- **Les appareils du propriétaire sont décrits dans `data/materiel.json` du dépôt privé.** Renseigne `hardware.compatibility` honnêtement, d'après les exigences publiées :
   - `compatible` : fonctionne sur ce matériel d'après la documentation ou des mesures publiées ;
   - `limited` : fonctionne avec des compromis (quantification, modèle réduit, lenteur) ; décris-les dans `hardware.detail` ;
   - `incompatible` : demande plus de 12 Go de mémoire vidéo ou un matériel absent ;
@@ -1222,7 +1224,7 @@ Sujets de veille pour DARS (liste fournie par le propriétaire) :
 - Multimodalité.
 - Sécurité des agents IA.
 
-Ne recommande pas systématiquement la technologie la plus puissante : si elle ne tient pas sur le matériel disponible (serveur RTX 3060 12 Go), renseigne `hardware.compatibility` à `"incompatible"` ou `"limited"` et dis-le dans `hardware.detail`.
+Ne recommande pas systématiquement la technologie la plus puissante : si elle ne tient pas sur le matériel disponible, renseigne `hardware.compatibility` à `"incompatible"` ou `"limited"` et dis-le dans `hardware.detail`.
 
 ### 18.8 Le Dernier Soleil : contraintes et sujets de veille
 

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2027-01-08",
+  "updatedAt": "2027-01-08T07:35:00+01:00",
+  "patch": {
+    "technology": {
+      "articles": [
+        {
+          "id": "2027-01-08-navigateur-maj",
+          "title": "[DÉMO] Un navigateur corrige une faille",
+          "summary": "[DÉMO] Ce que corrige la version, et pour qui.",
+          "importance": "standard",
+          "confirmation": "official",
+          "publishedAt": "2027-01-08T06:30:00+01:00",
+          "checkedAt": "2027-01-08T07:10:00+01:00",
+          "sources": [
+            {
+              "name": "Source fictive",
+              "url": "https://www.example.org/navigateur-maj",
+              "kind": "official"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -64,6 +64,21 @@ describe("lecture tolérante d'une édition enregistrée", () => {
   });
 });
 
+describe("modèles donnés à ChatGPT (docs/modele)", () => {
+  it("l'édition minimale puis chaque rubrique s'affichent, sans rien écarter ni refuser", async () => {
+    const day = "2027-01-08";
+    vi.setSystemTime(new Date(`${day}T09:00:00+01:00`));
+    const model = (name: string) => readFileSync(path.join(process.cwd(), "docs", "modele", `${name}.json`), "utf8");
+    writeBriefingFile(dir, day, model("edition"));
+    expect((await publicationReport(day)).online).toBe(true);
+    for (const [i, name] of ["actualites", "psg", "tech", "jeux", "innovations", "fin"].entries()) writeUpdateFile(dir, day, `07${i}000-${name}.json`, model(name));
+    const r = await publicationReport(day);
+    expect(r).toMatchObject({ valid: true, online: true, errors: [], removed: [], repeats: [] });
+    expect([r.updates.applied.length, r.updates.rejected, r.updates.ignored]).toEqual([6, [], []]);
+    expect(Object.fromEntries(r.sections.map((s) => [s.key, s.count]))).toMatchObject({ news: 2, psg: 1, technology: 1, gaming: 1, darsInnovations: 2, motivation: 1, anecdote: 1 });
+  });
+});
+
 describe("trois journées fictives consécutives", () => {
   it("chaque édition apparaît seule, les anciennes restent, les sujets ne se répètent pas", async () => {
     writeBriefingFile(dir, "2026-12-21", minimalBriefing("2026-12-21", world(at(D, "j1", "La sonde Orion quitte son orbite lunaire"))));

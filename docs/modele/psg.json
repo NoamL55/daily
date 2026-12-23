@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2027-01-08",
+  "updatedAt": "2027-01-08T07:25:00+01:00",
+  "patch": {
+    "psg": {
+      "news": [
+        {
+          "id": "2027-01-08-psg-retour",
+          "title": "[DÉMO] Un joueur reprend l'entraînement",
+          "summary": "[DÉMO] Annonce du club, sans pronostic sur sa date de retour.",
+          "importance": "standard",
+          "confirmation": "official",
+          "publishedAt": "2027-01-08T06:30:00+01:00",
+          "checkedAt": "2027-01-08T07:10:00+01:00",
+          "sources": [
+            {
+              "name": "Source fictive",
+              "url": "https://www.example.org/psg-retour",
+              "kind": "official"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
