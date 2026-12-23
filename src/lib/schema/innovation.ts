@@ -20,12 +20,34 @@ export const InnovationStatusSchema = z
   .enum(["to-study", "promising", "to-test", "validated", "rejected", "integrated"])
   .describe("to-study = à étudier ; promising = prometteur ; to-test = à tester ; validated = validé ; rejected = non retenu ; integrated = intégré");
 
+const amount = z.object({ min: z.number().min(0).max(4096).optional(), recommended: z.number().min(0).max(4096).optional() });
+
+/** Configuration annoncée par l'éditeur. Jamais une mesure faite sur les machines du propriétaire. */
+export const RequirementsSchema = z.object({
+  os: z.array(z.enum(["windows", "linux", "macos"])).max(3).optional().describe("Systèmes pris en charge. Absent = non précisé par la source."),
+  gpuVendors: z.array(z.enum(["nvidia", "amd", "intel", "apple"])).max(4).optional().describe("Seulement si la technologie est limitée à certaines marques"),
+  gpu: z.string().max(200).optional().describe("Génération ou API graphique exigée"),
+  vramGb: amount.optional(),
+  ramGb: amount.optional(),
+  noGpu: z.boolean().optional().describe("true = fonctionne sans carte graphique dédiée"),
+  diskGb: z.number().min(0).max(100000).optional(),
+  software: z.array(z.string().min(1).max(80)).max(10).optional(),
+  note: z.string().max(300).optional(),
+  source: SourceSchema.describe("Page où la configuration a été lue, obligatoire"),
+});
+export type Requirements = z.infer<typeof RequirementsSchema>;
+
 export const InnovationSchema = z.object({
   id,
   name: z.string().min(1).max(160).describe("Nom de la technologie"),
   category: z.string().min(1).max(60).describe("Catégorie (ex. « Modèles IA locaux », « Rendu graphique », « Audio »)"),
   discoveredAt: isoDate.describe("Date de découverte"),
   updatedAt: isoDate.optional().describe("Date de la dernière actualisation de la fiche"),
+  publishedAt: isoDate.optional().describe("Date de publication originale par l'éditeur (première version publique). Absent si le jour n'est pas sourcé."),
+  version: z.string().max(60).optional().describe("Version décrite par la fiche"),
+  module: z.string().max(80).optional().describe("DARS : module ou besoin concerné (Voix, Mémoire, Agents, Moteur LLM…)"),
+  requirements: RequirementsSchema.optional().describe("Configuration annoncée par la source officielle : DAILY la compare aux appareils du propriétaire"),
+  testMethod: z.string().max(500).optional().describe("Façon simple de l'essayer. Une proposition, jamais un résultat."),
   description: z.string().min(1).max(3000),
   officialSource: SourceSchema.describe("Source officielle, obligatoire"),
   documentationUrl: httpsUrl.optional(),
@@ -35,7 +57,7 @@ export const InnovationSchema = z.object({
   cost: z.object({ kind: z.enum(["free", "freemium", "paid", "unknown"]), detail: z.string().max(300).optional() }).describe("Coût estimé"),
   hardware: z
     .object({ compatibility: z.enum(["compatible", "limited", "incompatible", "unknown"]), detail: z.string().max(500).optional() })
-    .describe("Compatibilité avec le matériel disponible (serveur RTX 3060 12 Go pour DARS). detail = configuration nécessaire."),
+    .describe("Conclusion générale, « unknown » dans le doute. La comparaison avec les appareils du propriétaire est calculée par DAILY depuis requirements."),
   difficulty: z.enum(["low", "medium", "high", "unknown"]).describe("Difficulté d'intégration"),
   learningTime: z.string().max(120).optional().describe("Temps d'apprentissage estimé"),
   useCase: z.string().min(1).max(2000).describe("Usage concret : fonctionnalité potentielle pour DARS, ou cas d'utilisation dans Le Dernier Soleil"),

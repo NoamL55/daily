@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { Suspense } from "react";
 import { Shell, type LiveStatus } from "@/components/shell/Shell";
 import { PwaRegister } from "@/components/shell/PwaRegister";
+import { RecordsSync } from "@/components/shell/RecordsSync";
 import { requireSession } from "@/lib/auth/guard";
 import { databaseConfigured } from "@/lib/db/client";
 import { ensureLoop } from "@/lib/notifications/loop";
@@ -31,6 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* La coque part tout de suite ; l'état du briefing la complète dès que le stockage répond. */}
       <Shell status={{ today, todayLabel: formatLongDate(today), live: liveStatus() }} notifications={databaseConfigured()}>{children}</Shell>
       <PwaRegister />
+      <RecordsSync />
     </Suspense>
   );
 }

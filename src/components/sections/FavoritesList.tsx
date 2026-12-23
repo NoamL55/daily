@@ -1,32 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark, BookmarkX, Smartphone } from "lucide-react";
+import { Bookmark, BookmarkX } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { Chip, Empty } from "@/components/ui/Card";
 import { Photo } from "@/components/ui/Photo";
-import { FAVORITES_KEY, readFavorites, subscribeFavorites, toggleFavorite, type Favorite } from "@/lib/favorites";
+import { readFavorites, subscribeFavorites, toggleFavorite, type Favorite } from "@/lib/favorites";
+import { useRecords } from "@/lib/records-client";
+import { SyncLine } from "./InnovationPersonal";
 import type { Tone } from "@/lib/nav";
 import { formatDay, formatLongDate } from "@/lib/time";
 
 const EMPTY: Favorite[] = [];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Instantané mis en cache : la même référence tant que le contenu enregistré ne change pas. */
-let cache: { raw: string | null; list: Favorite[] } = { raw: null, list: EMPTY };
-function snapshot(): Favorite[] {
-  let raw: string | null = null;
-  try {
-    raw = localStorage.getItem(FAVORITES_KEY);
-  } catch {
-    raw = null;
-  }
-  if (raw !== cache.raw) {
-    // Liens internes uniquement : ni adresse externe, ni « //hôte ».
-    cache = { raw, list: readFavorites().filter((f) => typeof f.title === "string" && typeof f.date === "string" && !f.href.startsWith("//") && !f.href.includes("\\")) };
-  }
-  return cache.list;
-}
 const serverSnapshot = () => EMPTY;
 
 const noop = () => () => {};
@@ -73,15 +60,11 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
 
 export function FavoritesList() {
   const hydrated = useHydrated();
-  const favorites = useSyncExternalStore(subscribeFavorites, snapshot, serverSnapshot);
+  const favorites = useSyncExternalStore(subscribeFavorites, readFavorites, serverSnapshot);
   const [filter, setFilter] = useState<string | null>(null);
 
-  const device = (
-    <p className="flex items-start gap-2 px-2 text-[13px] text-fg3">
-      <Smartphone size={15} className="mt-0.5 flex-none" aria-hidden />
-      <span>Les favoris sont enregistrés sur cet appareil uniquement. Ils ne sont ni envoyés au serveur ni partagés avec tes autres appareils, et disparaissent si tu effaces les données du navigateur.</span>
-    </p>
-  );
+  const { status, pending } = useRecords("favorites");
+  const device = <p className="px-2"><SyncLine status={status} pending={pending} /></p>;
 
   if (!hydrated) {
     return (

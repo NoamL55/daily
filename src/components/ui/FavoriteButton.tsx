@@ -4,10 +4,10 @@ import { Bookmark } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { readFavorites, subscribeFavorites, toggleFavorite, type Favorite } from "@/lib/favorites";
 
-let snapshotCache: { raw: string; keys: Set<string> } = { raw: "", keys: new Set() };
+let snapshotCache: { from: Favorite[] | null; keys: Set<string> } = { from: null, keys: new Set() };
 function snapshot(): Set<string> {
-  const raw = typeof window === "undefined" ? "" : (localStorage.getItem("daily.favorites.v1") ?? "");
-  if (raw !== snapshotCache.raw) snapshotCache = { raw, keys: new Set(readFavorites().map((f) => `${f.date}:${f.id}`)) };
+  const from = readFavorites();
+  if (from !== snapshotCache.from) snapshotCache = { from, keys: new Set(from.map((f) => `${f.date}:${f.id}`)) };
   return snapshotCache.keys;
 }
 const EMPTY = new Set<string>();

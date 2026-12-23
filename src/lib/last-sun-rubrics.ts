@@ -6,13 +6,23 @@ import type { Innovation } from "./schema/innovation";
  * Une fiche appartient à une seule rubrique ; rien n'est écrit dans la base, le classement est calculé.
  */
 export const RUBRICS = [
-  { key: "moteurs", label: "Moteurs", hint: "Unreal Engine, Unity, Godot", words: ["moteur", "moteur de jeu", "game engine"] },
-  { key: "rendu", label: "Rendu et éclairage", hint: "Lumen, Nanite, ray tracing, FSR", words: ["rendu", "eclairage", "lumiere", "shader", "ray tracing", "path tracing", "particules", "upscaling", "optimisation des performances"] },
-  { key: "gameplay", label: "Gameplay et IA", hint: "Combat, ennemis, boss, caméra", words: ["gameplay", "combat", "ennemi", "boss", "pathfinding", "intelligence artificielle", "ia des ennemis", "collisions", "level design"] },
-  { key: "animation", label: "Animation et personnages", hint: "Motion matching, capture, visages", words: ["animation", "personnage", "motion matching", "motion capture", "retargeting", "synchronisation labiale", "inverse kinematics"] },
-  { key: "narration", label: "Cinématiques et narration", hint: "Mise en scène, dialogues", words: ["cinematique", "narration", "dialogue", "mise en scene"] },
-  { key: "audio", label: "Musique et audio", hint: "Musique adaptative, son spatial", words: ["audio", "musique", "sonore", "son spatial", "orchestration"] },
-  { key: "assets", label: "Création d'assets", hint: "Blender, textures, photogrammétrie", words: ["asset", "modelisation", "texture", "photogrammetrie", "production", "outils", "pipeline"] },
+  { key: "moteurs", label: "Moteurs de jeu", hint: "Unreal Engine, Unity, Godot", words: ["moteur", "moteur de jeu", "game engine"] },
+  { key: "rendu", label: "Rendu graphique", hint: "Géométrie, matériaux, effets", words: ["rendu", "shader", "particules", "nanite"] },
+  { key: "eclairage", label: "Éclairage", hint: "Lumière globale, ray tracing", words: ["eclairage", "lumiere", "illumination", "ray tracing", "path tracing", "lumen"] },
+  { key: "optimisation", label: "Optimisation GPU", hint: "Performances, agrandissement", words: ["optimisation", "optimisation gpu", "optimisation des performances", "upscaling", "performance"] },
+  { key: "interpolation", label: "Interpolation d'images", hint: "Génération d'images intermédiaires", words: ["interpolation", "interpolation d images", "frame generation"] },
+  { key: "gameplay", label: "Combat et gameplay", hint: "Combat, caméra, niveaux", words: ["gameplay", "combat", "collisions", "level design"] },
+  { key: "ennemis", label: "IA des ennemis", hint: "Comportements, boss, déplacements", words: ["ia des ennemis", "ennemi", "boss", "pathfinding", "intelligence artificielle"] },
+  { key: "animation", label: "Animation", hint: "Motion matching, capture", words: ["animation", "personnage", "motion matching", "motion capture", "retargeting", "inverse kinematics"] },
+  { key: "visages", label: "Visages et synchronisation labiale", hint: "Animation faciale, lèvres", words: ["visage", "animation faciale", "faciale", "synchronisation labiale", "lip sync"] },
+  { key: "coherence", label: "Cohérence visuelle des personnages", hint: "Même personnage d'une image à l'autre", words: ["coherence", "coherence visuelle"] },
+  { key: "cinematiques", label: "Cinématiques", hint: "Mise en scène, caméras", words: ["cinematique", "mise en scene"] },
+  { key: "narration", label: "Narration interactive", hint: "Dialogues, choix, embranchements", words: ["narration", "dialogue"] },
+  { key: "voix", label: "Voix françaises expressives", hint: "Synthèse et doublage", words: ["voix", "synthese vocale", "doublage"] },
+  { key: "audio", label: "Musiques adaptatives et son", hint: "Musique adaptative, son spatial", words: ["audio", "musique", "musiques adaptatives", "sonore", "son spatial", "orchestration"] },
+  { key: "images", label: "Génération d'images et de vidéos", hint: "Concepts, plans d'ambiance", words: ["generation d images", "generation de videos", "generation d images et de videos", "generation video"] },
+  { key: "assets", label: "Création et génération d'assets", hint: "Modèles 3D, textures, photogrammétrie", words: ["asset", "generation d assets", "modelisation", "texture", "photogrammetrie"] },
+  { key: "outils", label: "Outils de développement", hint: "Chaîne de production, tests", words: ["outil", "outils de developpement", "outils", "production", "pipeline"] },
 ] as const;
 
 export type RubricKey = (typeof RUBRICS)[number]["key"] | "autres";
@@ -40,6 +50,12 @@ export function byRubric(items: Innovation[]): Rubric[] {
   for (const item of items) all.find((r) => r.key === rubricOf(item))!.items.push(item);
   return all.filter((r) => r.key !== "autres" || r.items.length);
 }
+
+/** Domaines de veille de DARS : la catégorie d'une fiche reprend l'un de ces libellés. */
+export const DARS_CATEGORIES = [
+  "Modèles IA locaux", "Quantification", "Inférence GPU", "Mémoire et RAG", "Agents IA", "Synthèse vocale", "Reconnaissance vocale",
+  "Interfaces conversationnelles", "Multimodalité", "Optimisation des performances", "Sécurité et confidentialité", "Projets open source récents",
+] as const;
 
 export const isRubric = (value: unknown): value is RubricKey => value === "autres" || RUBRICS.some((r) => r.key === value);
 

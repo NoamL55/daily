@@ -15,7 +15,9 @@ import { Photo } from "@/components/ui/Photo";
 import { COST_LABEL, DIFFICULTY_LABEL, HARDWARE_META, MATURITY_LABEL, PRIORITY_META, PROJECT_META, STATUS_META, TARGET_LABEL } from "@/lib/innovation-meta";
 import type { Tone } from "@/lib/nav";
 import type { Innovation, InnovationProject } from "@/lib/schema/innovation";
+import { noveltyOf, type Machines } from "@/lib/compat";
 import { innovationSearchText, matchesInnovation } from "./InnovationComparison";
+import { FitPanel, PersonalPanel } from "./InnovationPersonal";
 
 export { InnovationComparison } from "./InnovationComparison";
 
@@ -262,7 +264,7 @@ function OutLink({ href, icon, children }: { href: string; icon: React.ReactNode
   );
 }
 
-function InnovationDetail({ item, project, highlighted, titleId, onClose }: { item: Innovation; project: InnovationProject; highlighted: boolean; titleId: string; onClose: () => void }) {
+function InnovationDetail({ item, project, machines, highlighted, titleId, onClose }: { item: Innovation; project: InnovationProject; machines: Machines; highlighted: boolean; titleId: string; onClose: () => void }) {
   const images = item.images ?? [];
   const hardware = HARDWARE_META[item.hardware.compatibility];
   const history = [...item.history].sort((a, b) => b.date.localeCompare(a.date));
@@ -279,6 +281,8 @@ function InnovationDetail({ item, project, highlighted, titleId, onClose }: { it
           <p className="mt-1 text-[12.5px] text-fg3">
             Découverte le {frDate(item.discoveredAt)}
             {item.updatedAt ? ` · actualisée le ${frDate(item.updatedAt)}` : ""}
+            {item.publishedAt ? ` · publiée le ${frDate(item.publishedAt)}` : ""}
+            {noveltyOf(item)?.recent === false ? " (technologie déjà ancienne)" : ""}
           </p>
         </div>
         <div className="flex flex-none items-center gap-2">
@@ -306,6 +310,8 @@ function InnovationDetail({ item, project, highlighted, titleId, onClose }: { it
           </div>
         ) : null}
 
+        <DetailSection title="Mon suivi"><PersonalPanel item={item} project={project} /></DetailSection>
+
         <DetailSection title="Description">
           <p className="whitespace-pre-line text-[15.5px] leading-relaxed text-fg [overflow-wrap:anywhere]">{item.description}</p>
         </DetailSection>
@@ -321,6 +327,8 @@ function InnovationDetail({ item, project, highlighted, titleId, onClose }: { it
             <Fact label="État de validation"><span className="inline-flex items-center gap-1.5"><span className="dot !size-[7px]" style={{ color: STATUS_META[item.status].color }} aria-hidden />{STATUS_META[item.status].label}</span></Fact>
             <Fact label="Maturité">{MATURITY_LABEL[item.maturity]}</Fact>
             <Fact label="Difficulté d'intégration">{DIFFICULTY_LABEL[item.difficulty]}</Fact>
+            {item.version ? <Fact label="Version">{item.version}</Fact> : null}
+            {item.module ? <Fact label="Module concerné">{item.module}</Fact> : null}
             <Fact label="Temps d'apprentissage">{item.learningTime ?? <Missing />}</Fact>
             <Fact label="Coût">
               {COST_LABEL[item.cost.kind]}
@@ -333,15 +341,16 @@ function InnovationDetail({ item, project, highlighted, titleId, onClose }: { it
           </dl>
         </DetailSection>
 
-        <DetailSection title="Compatibilité matérielle">
-          <div className="well px-4 py-3.5">
-            <div className="flex items-center gap-2 text-[15px] font-semibold"><Cpu size={17} style={{ color: hardware.color }} aria-hidden />{hardware.label}</div>
-            <p className="mt-1.5 text-[14px] text-fg2 [overflow-wrap:anywhere]">
-              <span className="text-fg3">Configuration nécessaire : </span>
-              {item.hardware.detail ?? <Missing>non renseignée</Missing>}
-            </p>
-          </div>
+        <DetailSection title="Compatibilité avec mes appareils">
+          {item.requirements ? <FitPanel item={item} machines={machines} /> : (
+            <div className="well px-4 py-3.5">
+              <div className="flex items-center gap-2 text-[15px] font-semibold"><Cpu size={17} style={{ color: hardware.color }} aria-hidden />{hardware.label}</div>
+              <p className="mt-1.5 text-[14px] text-fg2 [overflow-wrap:anywhere]">{item.hardware.detail ?? <Missing>Configuration nécessaire non renseignée</Missing>}</p>
+            </div>
+          )}
         </DetailSection>
+
+        {item.testMethod ? <DetailSection title="Comment l'essayer"><p className="text-[14.5px] text-fg2 [overflow-wrap:anywhere]">{item.testMethod}</p></DetailSection> : null}
 
         <Lines title="Bénéfices" items={item.benefits} color="var(--ok)" icon={<Check size={15} />} />
         <Lines title="Risques et limitations" items={item.risks} color="var(--warn)" icon={<AlertTriangle size={15} />} />
@@ -520,7 +529,7 @@ function FilterGroups({ groups, filters, toggle, setFlag, hasFree, hasOpen, stac
 
 /* ---------- Bibliothèque ---------- */
 
-export function InnovationLibrary({ items, project, highlightIds }: { items: Innovation[]; project: InnovationProject; highlightIds?: string[] }) {
+export function InnovationLibrary({ items, project, machines, highlightIds }: { items: Innovation[]; project: InnovationProject; machines: Machines; highlightIds?: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -672,7 +681,7 @@ export function InnovationLibrary({ items, project, highlightIds }: { items: Inn
       )}
 
       <Sheet open={opened !== null} onClose={closeDetail} labelledBy={detailTitle} tone={tone}>
-        {opened ? <InnovationDetail item={opened} project={project} highlighted={highlights.has(opened.id)} titleId={detailTitle} onClose={closeDetail} /> : null}
+        {opened ? <InnovationDetail key={opened.id} item={opened} project={project} machines={machines} highlighted={highlights.has(opened.id)} titleId={detailTitle} onClose={closeDetail} /> : null}
       </Sheet>
 
       <Sheet open={sheetOpen && opened === null} onClose={closeSheet} labelledBy={filtersTitle} tone={tone}>

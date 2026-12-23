@@ -61,14 +61,14 @@ describe("propositions d'innovations (logique pure)", () => {
 
   it("archive automatiquement le lendemain une proposition restée sans décision", () => {
     const board = classifyProposals({ items, editions, decisions: [], today: TODAY });
-    expect(board.archives).toHaveLength(1);
-    expect(board.archives[0].date).toBe(YESTERDAY);
+    // « delta », découverte un jour sans édition, a aussi sa place : aucune fiche ne disparaît des listes.
+    expect(board.archives.map((g) => [g.date, g.items.map((p) => p.item.id)])).toEqual([[YESTERDAY, ["alpha"]], ["2026-12-18", ["delta"]]]);
     expect(board.archives[0].items[0]).toMatchObject({ auto: true, proposedOn: YESTERDAY });
     expect(board.archives[0].items[0].item.id).toBe("alpha");
     // Le lendemain, les propositions d'aujourd'hui partent à leur tour dans les archives.
     const tomorrow = classifyProposals({ items, editions, decisions: [], today: "2026-12-22" });
     expect(tomorrow.today).toEqual([]);
-    expect(tomorrow.archives.map((g) => g.date)).toEqual([TODAY, YESTERDAY]);
+    expect(tomorrow.archives.map((g) => g.date)).toEqual([TODAY, YESTERDAY, "2026-12-18"]);
   });
 
   it("une fiche décidée sort des propositions du jour : gardée ou archivée", () => {
@@ -83,7 +83,7 @@ describe("propositions d'innovations (logique pure)", () => {
     let list = applyDecision([], "alpha", { decision: "kept", decidedAt: "2026-12-21T10:00:00.000Z", editionDate: YESTERDAY });
     let board = classifyProposals({ items, editions, decisions: list, today: TODAY });
     expect(board.kept.map((p) => p.item.id)).toEqual(["alpha"]);
-    expect(board.archives).toEqual([]);
+    expect(board.archives.flatMap((g) => g.items.map((p) => p.item.id))).toEqual(["delta"]);
     // Retirée : elle date d'hier, elle retourne donc dans les archives (et non dans le jour).
     list = applyDecision(list, "alpha", null);
     board = classifyProposals({ items, editions, decisions: list, today: TODAY });
@@ -102,7 +102,31 @@ describe("propositions d'innovations (logique pure)", () => {
       today: TODAY,
     });
     expect(board.kept).toEqual([]);
-    expect(board.archives.flatMap((g) => g.items.map((p) => p.item.id))).toEqual(["alpha"]);
+    expect(board.archives.flatMap((g) => g.items.map((p) => p.item.id))).toEqual(["alpha", "delta"]);
+  });
+
+  it("aucun jour ne laisse une fiche introuvable, même sans édition (cas du 22 au 23 décembre)", () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => fiche(`fiche-${i}`, "2026-12-22"));
+    const total = (today: string, list: Decision[] = []) => {
+      const b = classifyProposals({ items: twelve, editions: [], decisions: list, today });
+      return [b.today.length, b.kept.length, b.archives.flatMap((g) => g.items).length, b.rejected.length];
+    };
+    expect(total("2026-12-22")).toEqual([12, 0, 0, 0]);
+    expect(total("2026-12-23")).toEqual([0, 0, 12, 0]);
+    expect(total("2026-12-23", [kept("fiche-1", "2026-12-22"), { ...kept("fiche-2", "2026-12-22"), decision: "rejected" }])).toEqual([0, 1, 10, 1]);
+  });
+
+  it("une fiche déjà proposée ne revient que si l'édition explique ce qui a changé", () => {
+    const again = (ref: { id: string; isNew?: boolean; note?: string }, list: Decision[] = []) => classifyProposals({ items, editions: [{ date: TODAY, refs: [ref] }, editions[1]], decisions: list, today: TODAY });
+    const alpha = (b: ReturnType<typeof again>) => b.today.find((p) => p.item.id === "alpha");
+    expect(alpha(again({ id: "alpha" }))).toBeUndefined();
+    expect(alpha(again({ id: "alpha", isNew: true, note: "Encore elle" }))).toBeUndefined();
+    expect(alpha(again({ id: "alpha", isNew: false, note: "Version 2 : deux fois moins de mémoire" }))).toMatchObject({ evolution: true, proposedOn: TODAY });
+    const no: Decision = { ...kept("alpha", YESTERDAY), decision: "rejected" };
+    expect(again({ id: "alpha" }, [no]).rejected).toHaveLength(1);
+    expect(alpha(again({ id: "alpha", isNew: false, note: "Version 2" }, [no]))).toBeDefined();
+    // Une fiche gardée ne quitte jamais la bibliothèque.
+    expect(again({ id: "alpha", isNew: false, note: "Version 2" }, [kept("alpha", YESTERDAY)]).kept).toHaveLength(1);
   });
 
   it("onglet lu dans l'adresse, avec repli sur le jour", () => {
@@ -155,7 +179,7 @@ describe("décisions enregistrées en base (PGlite)", () => {
     const board = classifyProposals({ items, editions, decisions: await decisions("dars"), today: TODAY });
     expect(board.today).toEqual([]);
     expect(board.kept.map((p) => p.item.id)).toEqual(["beta"]);
-    expect(board.archives.flatMap((g) => g.items.map((p) => p.item.id)).sort()).toEqual(["alpha", "gamma"]);
+    expect(board.archives.flatMap((g) => g.items.map((p) => p.item.id)).sort()).toEqual(["alpha", "delta", "gamma"]);
   });
 });
 

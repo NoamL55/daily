@@ -10,12 +10,13 @@ type CardProps = {
   as?: "section" | "article" | "div";
   index?: number;
   label?: string;
+  id?: string;
 };
 
 /** Surface de verre. `tone` lui donne l'identité chromatique de sa rubrique. */
-export function Card({ tone, tinted, className = "", children, as: Tag = "section", index, label }: CardProps) {
+export function Card({ tone, tinted, className = "", children, as: Tag = "section", index, label, id }: CardProps) {
   return (
-    <Tag data-tone={tone} aria-label={label} className={`glass ${tinted ? "glass-tone" : ""} materialize ${className}`} style={index !== undefined ? ({ "--i": index } as React.CSSProperties) : undefined}>
+    <Tag id={id} data-tone={tone} aria-label={label} className={`glass ${tinted ? "glass-tone" : ""} materialize ${className}`} style={index !== undefined ? ({ "--i": index } as React.CSSProperties) : undefined}>
       {children}
     </Tag>
   );

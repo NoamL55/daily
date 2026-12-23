@@ -1,17 +1,18 @@
 "use client";
 
-import { Archive, ArchiveRestore, BookOpen, Cpu, Database, Gauge, Inbox, Plus, Sparkles, Star, Undo2, Wallet } from "lucide-react";
+import { Archive, ArchiveRestore, Ban, BookOpen, Cpu, Database, Gauge, Inbox, Plus, Sparkles, Star, Undo2, Wallet } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { apiErrorMessage } from "@/components/sections/agenda/MygesBanner";
 import { Chip, Empty } from "@/components/ui/Card";
 import { SourceLink } from "@/components/ui/Meta";
+import { fitOf, noveltyOf, VERDICT_META, type Machines } from "@/lib/compat";
 import { COST_LABEL, DIFFICULTY_LABEL, HARDWARE_META, PRIORITY_META, PROJECT_META } from "@/lib/innovation-meta";
 import { applyDecision, classifyProposals, type Decision, type DecisionKind, type EditionRefs, type Proposal, type ProposalView } from "@/lib/innovation-proposals";
 import type { Innovation, InnovationProject } from "@/lib/schema/innovation";
 import { formatLongDate } from "@/lib/time";
+import { KeptLibrary } from "./InnovationPersonal";
 
 const INTEREST_LABEL: Record<InnovationProject, string> = { dars: "Intérêt concret pour DARS", "le-dernier-soleil": "Intérêt pour Le Dernier Soleil" };
-const HARDWARE_LABEL: Record<InnovationProject, string> = { dars: "Serveur RTX 3060 12 Go", "le-dernier-soleil": "Matériel disponible" };
 
 type Props = {
   project: InnovationProject;
@@ -19,6 +20,7 @@ type Props = {
   items: Innovation[];
   editions: EditionRefs[];
   decisions: Decision[];
+  machines: Machines;
   dbError: string | null;
   storeError: string | null;
   initialView: ProposalView;
@@ -27,7 +29,7 @@ type Props = {
 type Toast = { text: string; bad?: boolean; undo?: () => void };
 
 /** Propositions du jour, gardées et archives d'un projet d'innovations (même code pour DARS et Le Dernier Soleil). */
-export function InnovationProposals({ project, today, items, editions, decisions: initial, dbError, storeError, initialView }: Props) {
+export function InnovationProposals({ project, today, items, editions, decisions: initial, machines, dbError, storeError, initialView }: Props) {
   const [view, setView] = useState<ProposalView>(initialView);
   const [decisions, setDecisions] = useState<Decision[]>(initial);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
@@ -86,11 +88,12 @@ export function InnovationProposals({ project, today, items, editions, decisions
   const disabled = Boolean(dbError);
   const tabs: Array<{ key: ProposalView; label: string; count: number; icon: React.ReactNode }> = [
     { key: "jour", label: "Propositions du jour", count: board.today.length, icon: <Sparkles size={15} aria-hidden /> },
-    { key: "gardees", label: "Gardées", count: board.kept.length, icon: <Star size={15} aria-hidden /> },
+    { key: "gardees", label: "Ma bibliothèque", count: board.kept.length, icon: <Star size={15} aria-hidden /> },
     { key: "archives", label: "Archives", count: archivedCount, icon: <Archive size={15} aria-hidden /> },
+    { key: "rejetees", label: "Rejetées", count: board.rejected.length, icon: <Ban size={15} aria-hidden /> },
   ];
 
-  const cardProps = { project, onOpen: openFiche };
+  const cardProps = { project, machines, onOpen: openFiche };
 
   return (
     <div data-tone={tone}>
@@ -138,29 +141,44 @@ export function InnovationProposals({ project, today, items, editions, decisions
                     <ProposalCard {...cardProps} proposal={p}>
                       <ActionButton primary onClick={() => void change(p, "kept", `« ${p.item.name} » gardée`)} disabled={disabled || pending.has(p.item.id)} icon={<Plus size={16} aria-hidden />}>Garder</ActionButton>
                       <ActionButton onClick={() => void change(p, "dismissed", `« ${p.item.name} » archivée`)} disabled={disabled || pending.has(p.item.id)} icon={<Archive size={15} aria-hidden />}>Archiver</ActionButton>
+                      <ActionButton onClick={() => void change(p, "rejected", `« ${p.item.name} » rejetée`)} disabled={disabled || pending.has(p.item.id)} icon={<Ban size={15} aria-hidden />}>Rejeter</ActionButton>
                     </ProposalCard>
                   </li>
                 ))}
               </ul>
             </>
           ) : (
-            <div className="glass"><Empty icon={<Inbox size={26} />} title="Aucune proposition aujourd'hui : ChatGPT n'en a publié aucune dans le briefing du jour.">Les propositions des jours précédents restées sans décision sont dans les archives.</Empty></div>
+            <div className="glass"><Empty icon={<Inbox size={26} />} title="Aucune nouvelle proposition aujourd'hui">Les propositions des jours précédents restées sans décision sont dans les archives.</Empty></div>
           )
         ) : null}
 
         {view === "gardees" ? (
           board.kept.length ? (
-            <ul className="grid gap-4 md:grid-cols-2 md:gap-5">
-              {board.kept.map((p) => (
+            <KeptLibrary
+              kept={board.kept}
+              project={project}
+              machines={machines}
+              onOpen={openFiche}
+              renderActions={(p) => <ActionButton onClick={() => void change(p, null, `« ${p.item.name} » retirée de ta bibliothèque`)} disabled={disabled || pending.has(p.item.id)} icon={<Undo2 size={15} aria-hidden />}>Retirer</ActionButton>}
+            />
+          ) : (
+            <div className="glass"><Empty icon={<Star size={26} />} title="Aucune proposition gardée">Appuie sur « Garder » dans les propositions du jour ou dans les archives.</Empty></div>
+          )
+        ) : null}
+
+        {view === "rejetees" ? (
+          board.rejected.length ? (
+            <ul className="grid gap-3 md:grid-cols-2">
+              {board.rejected.map((p) => (
                 <li key={p.item.id} className="min-w-0">
-                  <ProposalCard {...cardProps} proposal={p}>
-                    <ActionButton onClick={() => void change(p, null, `« ${p.item.name} » retirée des gardées`)} disabled={disabled || pending.has(p.item.id)} icon={<Undo2 size={15} aria-hidden />}>Retirer</ActionButton>
+                  <ProposalCard {...cardProps} proposal={p} compact>
+                    <ActionButton onClick={() => void change(p, null, `« ${p.item.name} » n'est plus rejetée`)} disabled={disabled || pending.has(p.item.id)} icon={<Undo2 size={15} aria-hidden />}>Ne plus rejeter</ActionButton>
                   </ProposalCard>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="glass"><Empty icon={<Star size={26} />} title="Aucune proposition gardée">Appuie sur « Garder » dans les propositions du jour ou dans les archives.</Empty></div>
+            <div className="glass"><Empty icon={<Ban size={26} />} title="Aucune fiche rejetée">« Rejeter » écarte une technologie pour de bon. Elle ne revient que si une édition signale une vraie évolution.</Empty></div>
           )
         ) : null}
 
@@ -177,6 +195,7 @@ export function InnovationProposals({ project, today, items, editions, decisions
                       <li key={p.item.id} className="min-w-0">
                         <ProposalCard {...cardProps} proposal={p} compact>
                           <ActionButton primary onClick={() => void change(p, "kept", `« ${p.item.name} » repêchée et gardée`)} disabled={disabled || pending.has(p.item.id)} icon={<ArchiveRestore size={15} aria-hidden />}>Garder</ActionButton>
+                          <ActionButton onClick={() => void change(p, "rejected", `« ${p.item.name} » rejetée`)} disabled={disabled || pending.has(p.item.id)} icon={<Ban size={15} aria-hidden />}>Rejeter</ActionButton>
                         </ProposalCard>
                       </li>
                     ))}
@@ -218,9 +237,12 @@ function ActionButton({ primary, onClick, disabled, icon, children }: { primary?
   );
 }
 
-function ProposalCard({ proposal, project, compact, onOpen, children }: { proposal: Proposal; project: InnovationProject; compact?: boolean; onOpen: (id: string) => void; children: React.ReactNode }) {
-  const { item, note, isNew, decision, auto } = proposal;
-  const hardware = HARDWARE_META[item.hardware.compatibility];
+function ProposalCard({ proposal, project, machines, compact, onOpen, children }: { proposal: Proposal; project: InnovationProject; machines: Machines; compact?: boolean; onOpen: (id: string) => void; children: React.ReactNode }) {
+  const { item, note, isNew, decision, auto, evolution } = proposal;
+  const fit = fitOf(item, machines);
+  const novelty = noveltyOf(item);
+  const declared = HARDWARE_META[item.hardware.compatibility];
+  const hardware = fit ? { color: VERDICT_META[fit.verdict].color, label: fit.best ? `${fit.best.label} : ${VERDICT_META[fit.verdict].label.toLowerCase()}` : VERDICT_META[fit.verdict].label } : declared;
   const priority = PRIORITY_META[item.priority];
   const sources = [
     item.officialSource,
@@ -232,7 +254,8 @@ function ProposalCard({ proposal, project, compact, onOpen, children }: { propos
       <div className="flex flex-wrap items-center gap-1.5">
         <Chip>{item.category}</Chip>
         <Chip color={priority.color}>Priorité {priority.label.toLowerCase()}</Chip>
-        {isNew === false ? <Chip color="var(--fg-2)">Fiche actualisée</Chip> : isNew ? <Chip color="var(--gold)"><Sparkles size={12} aria-hidden />Nouvelle</Chip> : null}
+        {novelty ? <Chip color={novelty.recent ? "var(--ok)" : "var(--fg-3)"}>{novelty.label}</Chip> : null}
+        {evolution ? <Chip color="var(--info)">Déjà proposée, a évolué</Chip> : isNew === false ? <Chip color="var(--fg-2)">Fiche actualisée</Chip> : isNew ? <Chip color="var(--gold)"><Sparkles size={12} aria-hidden />Nouvelle</Chip> : null}
         {decision?.decision === "dismissed" ? <Chip color="var(--fg-3)">Archivée par toi</Chip> : auto ? <Chip color="var(--fg-3)">Sans décision</Chip> : null}
       </div>
       <h3 className={`title mt-3 [overflow-wrap:anywhere] ${compact ? "text-[17px]" : "text-[19px] md:text-[21px]"}`}>{item.name}</h3>
@@ -248,9 +271,9 @@ function ProposalCard({ proposal, project, compact, onOpen, children }: { propos
           <div className="well flex gap-2.5 px-3.5 py-2.5 sm:col-span-2">
             <Cpu size={16} className="mt-0.5 flex-none" style={{ color: hardware.color }} aria-hidden />
             <div className="min-w-0">
-              <dt className="text-[12px] text-fg3">{HARDWARE_LABEL[project]}</dt>
+              <dt className="text-[12px] text-fg3">Compatibilité théorique</dt>
               <dd className="font-semibold">{hardware.label}</dd>
-              {item.hardware.detail ? <dd className="mt-0.5 text-fg2">{item.hardware.detail}</dd> : null}
+              {fit?.best ? <dd className="mt-0.5 text-fg2">{fit.best.reasons.join(" · ")}</dd> : item.hardware.detail ? <dd className="mt-0.5 text-fg2">{item.hardware.detail}</dd> : null}
             </div>
           </div>
           <div className="well flex gap-2.5 px-3.5 py-2.5">

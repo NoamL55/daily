@@ -4,6 +4,7 @@ import { databaseConfigured, db, DatabaseUnavailable } from "./db/client";
 import { loadInnovations } from "./innovations";
 import { classifyProposals, type Decision, type DecisionKind, type EditionRefs } from "./innovation-proposals";
 import type { Innovation, InnovationProject } from "./schema/innovation";
+import { logChange } from "./records-store";
 import { getStore } from "./store";
 import { todayParis } from "./time";
 
@@ -28,6 +29,7 @@ export async function decide(project: InnovationProject, id: string, decision: D
      RETURNING item_id, decision, decided_at, edition_date`,
     [project, id, decision, editionDate],
   );
+  await logChange(project, `${id}|decision`, decision);
   return toDecision(rows[0]);
 }
 
@@ -35,6 +37,7 @@ export async function decide(project: InnovationProject, id: string, decision: D
 export async function undecide(project: InnovationProject, id: string): Promise<boolean> {
   const d = await db();
   const rows = await d.query(`DELETE FROM innovation_decisions WHERE project = $1 AND item_id = $2 RETURNING item_id`, [project, id]);
+  if (rows.length) await logChange(project, `${id}|decision`, null);
   return rows.length > 0;
 }
 
@@ -89,6 +92,6 @@ export async function loadProposalData(project: InnovationProject, all?: Innovat
 
   // Seules les fiches proposées ou décidées sont envoyées au navigateur.
   const board = classifyProposals({ items, editions, decisions: saved, today });
-  const ids = new Set([...board.today, ...board.kept, ...board.archives.flatMap((g) => g.items)].map((p) => p.item.id));
+  const ids = new Set([...board.today, ...board.kept, ...board.archives.flatMap((g) => g.items), ...board.rejected].map((p) => p.item.id));
   return { today, items: items.filter((i) => ids.has(i.id)), editions, decisions: saved, dbError, storeError };
 }

@@ -189,11 +189,31 @@ export const MIGRATIONS: string[] = [
   `CREATE TABLE IF NOT EXISTS innovation_decisions (
     project TEXT NOT NULL,
     item_id TEXT NOT NULL,
-    decision TEXT NOT NULL CHECK (decision IN ('kept', 'dismissed')),
+    decision TEXT NOT NULL CHECK (decision IN ('kept', 'dismissed', 'rejected')),
     decided_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     edition_date TEXT NOT NULL,
     PRIMARY KEY (project, item_id)
   )`,
+  `ALTER TABLE innovation_decisions DROP CONSTRAINT IF EXISTS innovation_decisions_decision_check`,
+  `ALTER TABLE innovation_decisions ADD CONSTRAINT innovation_decisions_decision_check CHECK (decision IN ('kept', 'dismissed', 'rejected'))`,
+  // Données personnelles communes à tous les appareils : favoris, suivi des fiches, matériel, options (src/lib/records.ts).
+  `CREATE TABLE IF NOT EXISTS user_records (
+    scope TEXT NOT NULL,
+    key TEXT NOT NULL,
+    value JSONB,
+    at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (scope, key)
+  )`,
+  // Toutes les valeurs successives, y compris celles qu'un changement plus récent a remplacées : rien n'est perdu.
+  `CREATE TABLE IF NOT EXISTS user_record_log (
+    id BIGSERIAL PRIMARY KEY,
+    scope TEXT NOT NULL,
+    key TEXT NOT NULL,
+    value JSONB,
+    at TIMESTAMPTZ NOT NULL,
+    kept BOOLEAN NOT NULL DEFAULT TRUE
+  )`,
+  `CREATE INDEX IF NOT EXISTS user_record_log_key ON user_record_log (scope, key, id DESC)`,
   // Tentatives auprès des services externes (Réglages › Intégrations). Aucun secret ni donnée personnelle.
   `CREATE TABLE IF NOT EXISTS service_runs (
     id BIGSERIAL PRIMARY KEY,

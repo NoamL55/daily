@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { RepoPanel } from "@/components/sections/github/RepoPanel";
 import { loadProjectRepos } from "@/lib/github";
-import { Cpu, HardDrive, Library, Table2 } from "lucide-react";
+import { Cpu, HardDrive, Layers, Library, Table2 } from "lucide-react";
 import { InnovationComparison, InnovationErrors, InnovationSectionHeading, InnovationStatGrid, sortByPriority } from "@/components/sections/InnovationComparison";
 import { InnovationLibrary } from "@/components/sections/InnovationLibrary";
 import { InnovationProposalsSection } from "@/components/sections/InnovationProposalsSection";
 import { InnovationTabs } from "@/components/sections/InnovationTabs";
 import { Card, PageTitle } from "@/components/ui/Card";
-import { HARDWARE_META, PROJECT_META, innovationStats } from "@/lib/innovation-meta";
+import { fitOf } from "@/lib/compat";
+import { PROJECT_META, innovationStats } from "@/lib/innovation-meta";
+import { DARS_CATEGORIES } from "@/lib/last-sun-rubrics";
+import { loadMachines } from "@/lib/hardware";
 import { loadInnovations } from "@/lib/innovations";
 import { pageEdition, type PageSearch } from "@/lib/page";
-import type { Innovation } from "@/lib/schema/innovation";
 import { todayParis } from "@/lib/time";
 
 export const metadata: Metadata = { title: "DARS — Innovations" };
@@ -23,14 +26,16 @@ async function ProjectRepo() {
 }
 
 export default async function DarsInnovationsPage({ searchParams }: { searchParams: PageSearch }) {
-  const [{ briefing, archiveDate, params }, base] = await Promise.all([pageEdition(searchParams), loadInnovations("dars")]);
+  const [{ briefing, archiveDate, params }, base, machines] = await Promise.all([pageEdition(searchParams), loadInnovations("dars"), loadMachines()]);
   const today = todayParis();
   const items = base.file.items;
   const stats = innovationStats(items, today);
   // La pastille « Signalée aujourd'hui » n'a de sens que pour l'édition du jour.
   const highlightIds = briefing && briefing.date === today && !archiveDate ? briefing.darsInnovations.map((ref) => ref.id) : [];
   const compared = sortByPriority(items).slice(0, COMPARED);
-  const hardware = (Object.keys(HARDWARE_META) as Array<Innovation["hardware"]["compatibility"]>).map((key) => ({ key, count: items.filter((i) => i.hardware.compatibility === key).length })).filter((row) => row.count > 0);
+  const devices = Object.entries(machines);
+  const fits = items.map((i) => fitOf(i, machines));
+  const covered = DARS_CATEGORIES.map((label) => ({ label, count: items.filter((i) => i.category === label).length }));
 
   return (
     <div data-tone="dars">
@@ -39,7 +44,7 @@ export default async function DarsInnovationsPage({ searchParams }: { searchPara
       <InnovationErrors label={PROJECT_META.dars.short} errors={base.errors} />
 
       <div className="space-y-8 md:space-y-10">
-        <InnovationProposalsSection project="dars" items={items} view={params.vue} />
+        <InnovationProposalsSection project="dars" items={items} view={params.vue} machines={machines} />
 
         <Suspense fallback={<Card tone="dars" className="skeleton min-h-[320px]"><span className="sr-only">Lecture de GitHub</span></Card>}>
           <ProjectRepo />
@@ -57,15 +62,13 @@ export default async function DarsInnovationsPage({ searchParams }: { searchPara
             <div className="well flex gap-3 px-4 py-3.5">
               <Cpu size={20} className="mt-0.5 flex-none" style={{ color: "var(--tone)" }} aria-hidden />
               <div className="min-w-0">
-                <h2 className="title text-[15.5px]">Serveur RTX 3060 12 Go</h2>
-                <p className="mt-1 text-[14px] text-fg2">Chaque fiche indique sa compatibilité avec ce matériel. Une technologie incompatible est signalée comme telle.</p>
-                {hardware.length ? (
-                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg2">
-                    {hardware.map(({ key, count }) => (
-                      <li key={key} className="inline-flex items-center gap-1.5"><span className="dot !size-[7px]" style={{ color: HARDWARE_META[key].color }} aria-hidden /><span className="num font-semibold text-fg">{count}</span>{HARDWARE_META[key].label.toLowerCase()}</li>
-                    ))}
+                <h2 className="title text-[15.5px]">Mes appareils</h2>
+                {devices.length ? (
+                  <ul className="mt-1 space-y-0.5 text-[14px] text-fg2">
+                    {devices.map(([id, m]) => <li key={id}><span className="font-medium text-fg">{m.label}</span> : {fits.filter((f) => f?.machines.some((x) => x.id === id && (x.verdict === "good" || x.verdict === "limited"))).length} fiche(s) compatibles en théorie</li>)}
                   </ul>
-                ) : null}
+                ) : <p className="mt-1 text-[14px] text-fg2">Aucun appareil déclaré : la compatibilité ne peut pas être comparée.</p>}
+                <Link href="/reglages#materiel" className="mt-1.5 inline-block text-[13.5px] font-medium underline underline-offset-2">Modifier mes appareils</Link>
               </div>
             </div>
           </div>
@@ -80,9 +83,21 @@ export default async function DarsInnovationsPage({ searchParams }: { searchPara
           </section>
         ) : null}
 
+        <section aria-labelledby="domaines">
+          <InnovationSectionHeading id="domaines" icon={<Layers size={17} />} title="Domaines suivis" />
+          <ul className="flex flex-wrap gap-2">
+            {covered.map((c) => (
+              <li key={c.label}>
+                {c.count ? <Link href={`/innovations/dars?cat=${encodeURIComponent(c.label)}#bibliotheque`} className="glass-clear pressable inline-flex h-11 items-center gap-2 !rounded-full px-4 text-[14px] font-medium">{c.label}<span className="num text-[12.5px] text-fg3">{c.count}</span></Link>
+                  : <span className="inline-flex h-11 items-center px-4 text-[14px] text-fg3">{c.label}, pas encore de fiche</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section aria-labelledby="bibliotheque">
           <InnovationSectionHeading id="bibliotheque" icon={<Library size={17} />} title="Bibliothèque" count={items.length} />
-          <InnovationLibrary items={items} project="dars" highlightIds={highlightIds} />
+          <InnovationLibrary items={items} project="dars" highlightIds={highlightIds} machines={machines} />
         </section>
 
         {items.length >= 2 ? (

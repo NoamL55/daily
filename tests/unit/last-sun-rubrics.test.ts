@@ -14,11 +14,11 @@ describe("rubriques du Dernier Soleil", () => {
   it("reconnaît les catégories usuelles, accents et pluriels compris", () => {
     expect(rubricOf(item("a", "Rendu graphique"))).toBe("rendu");
     expect(rubricOf(item("a", "Moteurs de jeu"))).toBe("moteurs");
-    expect(rubricOf(item("a", "Animation faciale"))).toBe("animation");
+    expect(rubricOf(item("a", "Animation faciale"))).toBe("visages");
     expect(rubricOf(item("a", "Dialogues interactifs"))).toBe("narration");
     expect(rubricOf(item("a", "Audio"))).toBe("audio");
-    expect(rubricOf(item("a", "Outils"))).toBe("assets");
-    expect(rubricOf(item("a", "Intelligence artificielle"))).toBe("gameplay");
+    expect(rubricOf(item("a", "Outils"))).toBe("outils");
+    expect(rubricOf(item("a", "Intelligence artificielle"))).toBe("ennemis");
   });
 
   it("la catégorie passe avant les étiquettes ; sans correspondance, « Autres » et rien de deviné", () => {

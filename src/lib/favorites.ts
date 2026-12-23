@@ -1,34 +1,45 @@
+import { importRecords, readLocal, setRecord, subscribeRecords } from "./records-client";
+import type { Records } from "./records";
+
 export type Favorite = { id: string; date: string; title: string; section: string; href: string; summary?: string; image?: string; savedAt: string };
 
+/** Ancien emplacement, propre à un appareil : repris une fois, puis laissé en place. */
 export const FAVORITES_KEY = "daily.favorites.v1";
-const EVENT = "daily:favorites";
+const IMPORTED_KEY = "daily.favorites.imported";
+const keyOf = (f: Pick<Favorite, "id" | "date">) => `${f.date}:${f.id}`;
+const valid = (f: unknown): f is Favorite => {
+  const x = f as Favorite | null;
+  return Boolean(x && typeof x.id === "string" && typeof x.title === "string" && typeof x.date === "string" && typeof x.href === "string" && x.href.startsWith("/") && !x.href.startsWith("//") && !x.href.includes("\\"));
+};
 
-export function readFavorites(): Favorite[] {
-  if (typeof window === "undefined") return [];
+/** Les favoris déjà posés sur cet appareil rejoignent la liste commune. Aucun n'est effacé. */
+export function adoptOldFavorites() {
   try {
-    const value = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
-    return Array.isArray(value) ? value.filter((f) => f && typeof f.id === "string" && typeof f.href === "string" && f.href.startsWith("/")) : [];
+    if (localStorage.getItem(IMPORTED_KEY)) return;
+    const old = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]") as unknown[];
+    const items: Records = {};
+    for (const f of Array.isArray(old) ? old : []) if (valid(f)) items[keyOf(f)] = { value: f, at: Number.isNaN(Date.parse(f.savedAt)) ? new Date(0).toISOString() : new Date(f.savedAt).toISOString() };
+    importRecords("favorites", items);
+    localStorage.setItem(IMPORTED_KEY, "1");
   } catch {
-    return [];
+    // Stockage illisible : rien n'est repris, rien n'est perdu.
   }
 }
 
-export function toggleFavorite(fav: Omit<Favorite, "savedAt">): boolean {
-  const list = readFavorites();
-  const key = `${fav.date}:${fav.id}`;
-  const index = list.findIndex((f) => `${f.date}:${f.id}` === key);
-  if (index >= 0) list.splice(index, 1);
-  else list.unshift({ ...fav, savedAt: new Date().toISOString() });
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify(list.slice(0, 500)));
-  window.dispatchEvent(new Event(EVENT));
-  return index < 0;
+let cache: { from: Records | null; list: Favorite[] } = { from: null, list: [] };
+export function readFavorites(): Favorite[] {
+  if (typeof window === "undefined") return cache.list;
+  const { records } = readLocal("favorites");
+  if (records !== cache.from) cache = { from: records, list: Object.values(records).map((r) => r.value).filter(valid).sort((a, b) => b.savedAt.localeCompare(a.savedAt)) };
+  return cache.list;
 }
 
-export function subscribeFavorites(callback: () => void): () => void {
-  window.addEventListener(EVENT, callback);
-  window.addEventListener("storage", callback);
-  return () => {
-    window.removeEventListener(EVENT, callback);
-    window.removeEventListener("storage", callback);
-  };
+export function toggleFavorite(fav: Omit<Favorite, "savedAt">): boolean {
+  const key = keyOf(fav);
+  const saved = Boolean(readLocal("favorites").records[key]?.value);
+  const { id, date, title, section, href, summary, image } = fav;
+  setRecord("favorites", key, saved ? null : { id, date, title, section, href, summary: summary?.slice(0, 3000), image, savedAt: new Date().toISOString() });
+  return !saved;
 }
+
+export const subscribeFavorites = subscribeRecords;

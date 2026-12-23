@@ -14,6 +14,7 @@ import { Card, Empty, PageTitle } from "@/components/ui/Card";
 import { Gallery } from "@/components/ui/Gallery";
 import { FreshnessChip } from "@/components/ui/Meta";
 import { PROJECT_META, innovationStats } from "@/lib/innovation-meta";
+import { loadMachines } from "@/lib/hardware";
 import { loadInnovations } from "@/lib/innovations";
 import { byRubric, inspirations, isRubric } from "@/lib/last-sun-rubrics";
 import { withEdition } from "@/lib/nav";
@@ -30,7 +31,7 @@ async function ProjectRepo() {
 }
 
 export default async function LastSunPage({ searchParams }: { searchParams: PageSearch }) {
-  const [{ briefing, archiveDate, params }, base] = await Promise.all([pageEdition(searchParams), loadInnovations("le-dernier-soleil")]);
+  const [{ briefing, archiveDate, params }, base, machines] = await Promise.all([pageEdition(searchParams), loadInnovations("le-dernier-soleil"), loadMachines()]);
   const today = todayParis();
   const items = base.file.items;
   const stats = innovationStats(items, today);
@@ -58,7 +59,7 @@ export default async function LastSunPage({ searchParams }: { searchParams: Page
       <InnovationErrors label={PROJECT_META["le-dernier-soleil"].short} errors={base.errors} />
 
       <div className="space-y-8 md:space-y-10">
-        <InnovationProposalsSection project="le-dernier-soleil" items={items} view={params.vue} />
+        <InnovationProposalsSection project="le-dernier-soleil" items={items} view={params.vue} machines={machines} />
 
         <Suspense fallback={<Card tone="lastsun" className="skeleton min-h-[320px]"><span className="sr-only">Lecture de GitHub</span></Card>}>
           <ProjectRepo />
@@ -147,7 +148,7 @@ export default async function LastSunPage({ searchParams }: { searchParams: Page
               </Link>
             ) : null}
           </InnovationSectionHeading>
-          <InnovationLibrary items={shelf} project="le-dernier-soleil" highlightIds={highlightIds} />
+          <InnovationLibrary items={shelf} project="le-dernier-soleil" highlightIds={highlightIds} machines={machines} />
         </section>
 
         {gallery.length ? (
