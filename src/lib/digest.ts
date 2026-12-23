@@ -76,7 +76,7 @@ const GROUP_META: Record<DigestGroupId, { label: string; tone: Tone; href: strin
 };
 
 /** Ordre d'affichage des rubriques du résumé. */
-export const DIGEST_ORDER: DigestGroupId[] = ["une", "monde", "france", "paris", "tech", "securite", "jeux", "psg", "mails", "planning", "meteo", "transports", "innovations", "chabbat"];
+export const DIGEST_ORDER: DigestGroupId[] = ["planning", "transports", "meteo", "mails", "une", "monde", "france", "paris", "psg", "tech", "securite", "jeux", "innovations", "chabbat"];
 
 const EMAIL_STATE: Record<Email["state"], { label: string; color: string; rank: number }> = {
   urgent: { label: "Urgent", color: "var(--bad)", rank: 0 },

@@ -2,17 +2,19 @@ import { z } from "zod";
 
 /** Accueil personnalisable : ordre, taille et visibilité des blocs. Sans réglage, la mise en page d'origine s'applique. */
 export const HOME_BLOCKS = {
-  resume: { label: "Résumé du briefing", size: "L" },
   planning: { label: "Planning", size: "S" },
+  reveil: { label: "Réveil et départ", size: "S" },
+  meteo: { label: "Météo et tenue", size: "S" },
   mails: { label: "Mails importants", size: "S" },
-  meteo: { label: "Météo", size: "S" },
+  actions: { label: "À faire en priorité", size: "S" },
   transports: { label: "Ligne 8 et trajets", size: "S" },
+  resume: { label: "Résumé du briefing", size: "L" },
   une: { label: "À la une", size: "M" },
   psg: { label: "PSG", size: "S" },
   actus: { label: "Actualités", size: "M" },
   tech: { label: "Tech et IA", size: "M" },
   jeux: { label: "Jeux vidéo", size: "M" },
-  innovations: { label: "Innovations", size: "M" },
+  innovations: { label: "Découvertes pour mes projets", size: "M" },
   chabbat: { label: "Chabbat, le vendredi", size: "L" },
   motivation: { label: "Pour bien démarrer", size: "M" },
   anecdote: { label: "Le saviez-vous", size: "M" },

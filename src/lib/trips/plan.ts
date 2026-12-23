@@ -93,6 +93,7 @@ export function planDay(input: { date: string; day: DayType; entries: AgendaEntr
   const appointments = timed.filter((e) => e.category === "appointment").map((e) => ({ title: e.title, start: e.start! }));
   const base: DayPlan = { date, dayLabel: day.label, status: "free", destination: null, title: null, start: null, end: null, confirmed: false, leaveAt: null, trainAt: null, wakeAt: null, bedAt: null, homeAt: null, prep, appointments, impact, missing: [], message: FREE };
   const withAppointments = (p: DayPlan): DayPlan => (appointments.length && p.status === "free" ? { ...p, message: `Rendez-vous à ${formatTime(appointments[0].start)} : ${appointments[0].title}. Aucun réveil calculé pour ce déplacement.` } : p);
+  if (day.kind === "vacation" && day.reasons.includes("à confirmer avec ton école")) return withAppointments({ ...base, message: "Pas d'école prévue d'après le calendrier officiel, à confirmer avec la tienne. Aucun réveil imposé." });
   if (day.kind !== "work" && day.kind !== "school") return withAppointments(base);
 
   const wanted = timed.filter((e) => e.category === day.kind && e.kind !== "work-task");

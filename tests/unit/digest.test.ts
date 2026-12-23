@@ -59,7 +59,7 @@ describe("buildDigest", () => {
     const groups = buildDigest(full, { now });
     const ids = groups.map((g) => g.id);
     expect(ids).toEqual(DIGEST_ORDER.filter((id) => ids.includes(id)));
-    expect(ids).toEqual(["une", "monde", "france", "tech", "securite", "jeux", "psg", "mails", "transports"]);
+    expect(ids).toEqual(["transports", "mails", "une", "monde", "france", "psg", "tech", "securite", "jeux"]);
     expect(ids).not.toContain("paris");
     expect(ids).not.toContain("meteo");
     expect(ids).not.toContain("chabbat");

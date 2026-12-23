@@ -14,7 +14,7 @@ import { Card, CardHeader, Chip, EmptyCard } from "@/components/ui/Card";
 import { BigClock } from "@/components/ui/Live";
 import { FreshnessChip, SourceLink } from "@/components/ui/Meta";
 import { allArticles } from "@/lib/briefings";
-import { SIZE_CLASS, type HomeBlockId } from "@/lib/home-layout";
+import { HOME_IDS, SIZE_CLASS, type HomeBlockId } from "@/lib/home-layout";
 import { loadHomeLayout } from "@/lib/home-layout-store";
 import { buildDigest } from "@/lib/digest";
 import { anchorId, deepLink } from "@/lib/links";
@@ -25,6 +25,10 @@ import { emailsCheck } from "@/lib/data-state";
 import { CommuteSummary } from "@/components/sections/Commute";
 import { tripOf } from "@/lib/commute";
 import { loadCommute } from "@/lib/commute-load";
+import { PriorityCard, WakeCard } from "@/components/sections/HomeDay";
+import { databaseConfigured } from "@/lib/db/client";
+import { priorityActions } from "@/lib/home-day";
+import { listOpenTasks } from "@/lib/planner/repo";
 import { loadPlan } from "@/lib/trips/load";
 import { PRIORITY_META, PROJECT_META, STATUS_META } from "@/lib/innovation-meta";
 import { loadInnovations } from "@/lib/innovations";
@@ -78,7 +82,11 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
   const tech = articles.filter((a) => a !== headline && a.section === "tech").slice(0, 3);
 
   // Planning : même source que les pages Planning et Agenda (cours MyGES, planificateur, briefing, journée par défaut).
-  const [plan, tomorrowPlan] = archiveDate ? [null, null] : await Promise.all([loadDay(edition.today).catch(() => null), loadPlan(addDays(edition.today, 1)).catch(() => null)]);
+  const [plan, todayPlan, tomorrowPlan, openTasks] = archiveDate
+    ? [null, null, null, []]
+    : await Promise.all([loadDay(edition.today).catch(() => null), loadPlan(edition.today).catch(() => null), loadPlan(addDays(edition.today, 1)).catch(() => null), databaseConfigured() ? listOpenTasks().catch(() => []) : []]);
+  const now = new Date();
+  const priorities = priorityActions(openTasks, briefing && edition.isToday ? briefing.actions ?? [] : [], now);
   const planEvents = plan ? sortEvents(entriesToSchedule(plan.entries, edition.today)) : [];
   const fromAgenda = plan?.origin === "agenda";
   const agendaSync = plan?.myges?.lastSyncAt ?? null;
@@ -125,10 +133,15 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
 
   // Position d'origine de chaque bloc, remplacée par la taille choisie quand l'accueil est personnalisé (/reglages#accueil).
   const origin: Partial<Record<HomeBlockId, string>> = {
-    planning: "md:col-span-2 xl:col-span-1",
-    transports: "xl:col-span-4 xl:col-start-9 xl:row-start-1",
-    une: "md:col-span-2 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:min-h-[520px]",
-    psg: "xl:col-span-4 xl:col-start-9 xl:row-start-2",
+    planning: "md:col-span-2 xl:col-span-4",
+    reveil: "xl:col-span-4",
+    meteo: "xl:col-span-4",
+    mails: "xl:col-span-4",
+    actions: "xl:col-span-4",
+    transports: "md:col-span-2 xl:col-span-4",
+    resume: "md:col-span-2 xl:col-span-12",
+    une: "md:col-span-2 xl:col-span-8 xl:min-h-[520px]",
+    psg: "md:col-span-2 xl:col-span-4",
     actus: "md:col-span-2 xl:col-span-7",
     tech: "xl:col-span-5",
     jeux: "md:col-span-2 xl:col-span-7",
@@ -157,6 +170,8 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
         </div>
       </Card>
     ),
+    reveil: archiveDate ? null : <WakeCard today={todayPlan} tomorrow={tomorrowPlan} now={now} className={place("reveil", "")} />,
+    actions: archiveDate ? null : <PriorityCard actions={priorities} className={place("actions", "")} />,
     mails: !emails.length ? (
       <EmptyCard index={2} tone="mails" icon={<Mail size={17} />} title="Mails importants" href={link("/mails")} status={mailCheck.verified ? "Rien à signaler" : "Non vérifiés"} className={place("mails", "")}>
         {mailCheck.verified ? "Boîte vérifiée : aucun mail important." : briefing ? "Ce briefing ne dit pas que la boîte a été vérifiée : l'absence de mail n'est pas confirmée." : "Les mails sont sélectionnés dans le briefing."}
@@ -215,7 +230,6 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
             </div>
           </div>
           {commute ? <div className="mt-4"><CommuteSummary initial={commute} /></div> : null}
-          {tomorrowPlan ? <p className="mt-4 border-t border-line pt-3 text-[13.5px] text-fg2"><span className="font-semibold text-fg">Demain.</span> {tomorrowPlan.message}</p> : null}
           <div className="mt-5"><Line8Map transport={transport} trip={tripOf(commute?.legs)} compact /></div>
         </div>
       </Card>
@@ -373,29 +387,10 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
 
   return (
     <div className="space-y-3 pt-1 xl:space-y-4">
-      {/* En haut : salutation et résumé du briefing à gauche ; planning, mails et météo à droite. */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12 xl:gap-4">
-        <div className="min-w-0 space-y-3 xl:col-span-8 xl:space-y-4">
-          {hero}
-          {blocks.resume}
-        </div>
-        <div className="grid min-w-0 grid-cols-1 content-start gap-3 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1 xl:gap-4">
-          {blocks.planning}
-          {blocks.mails}
-          {blocks.meteo}
-        </div>
-      </div>
+      {hero}
+      {/* D'abord ma journée, ensuite les nouvelles, puis les découvertes. */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12 xl:gap-4">
-        {blocks.transports}
-        {blocks.une}
-        {blocks.psg}
-        {blocks.actus}
-        {blocks.tech}
-        {blocks.jeux}
-        {blocks.innovations}
-        {blocks.chabbat}
-        {blocks.motivation}
-        {blocks.anecdote}
+        {HOME_IDS.map((id) => <Fragment key={id}>{blocks[id]}</Fragment>)}
       </div>
     </div>
   );
