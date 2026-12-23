@@ -3,6 +3,8 @@ export type FileIndex = {
   briefings: string[];
   /** Fichiers d'actualisation partielle par date, triés par nom (ordre d'application). */
   updates: Record<string, string[]>;
+  /** Empreinte de chaque édition (GitHub) : change quand le fichier est corrigé sous le même nom. */
+  revisions?: Record<string, string>;
 };
 
 export type VersionInfo = { version: string; date: string; message: string };
@@ -19,8 +21,14 @@ export interface BriefingStore {
   writeInnovations(project: string, json: string, message: string): Promise<void>;
   /** PROFIL.md du propriétaire (lecture seule). */
   readProfile(): Promise<string | null>;
+  /** Appareils du propriétaire (data/materiel.json), valeurs de départ tant que rien n'est enregistré dans DAILY. */
+  readHardware(): Promise<string | null>;
   /** Contexte quotidien déposé pour ChatGPT : data/contexte.json, remplacé à chaque fois. */
   writeContext(json: string, message: string): Promise<void>;
+  /** État réel de la publication, déposé pour ChatGPT : data/etat-publication.json, remplacé à chaque changement. */
+  writePublicationStatus(json: string): Promise<void>;
+  /** Branches (autres que celle du site) où l'édition d'une date a été enregistrée par erreur. */
+  strayEditions(date: string): Promise<string[]>;
   history(date: string): Promise<VersionInfo[]>;
   readVersion(date: string, version: string): Promise<string | null>;
 }

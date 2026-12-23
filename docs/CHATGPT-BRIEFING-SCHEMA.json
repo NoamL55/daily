@@ -376,14 +376,14 @@
                 "maxItems": 10,
                 "type": "array",
                 "items": {
-                  "$ref": "#/$defs/__schema99"
+                  "$ref": "#/$defs/__schema101"
                 }
               },
               "rows": {
                 "maxItems": 40,
                 "type": "array",
                 "items": {
-                  "$ref": "#/$defs/__schema100"
+                  "$ref": "#/$defs/__schema102"
                 }
               },
               "source": {
@@ -627,10 +627,10 @@
                 "maxLength": 200
               },
               "home": {
-                "$ref": "#/$defs/__schema101"
+                "$ref": "#/$defs/__schema103"
               },
               "away": {
-                "$ref": "#/$defs/__schema101"
+                "$ref": "#/$defs/__schema103"
               },
               "status": {
                 "type": "string",
@@ -730,7 +730,7 @@
                     "maxItems": 11,
                     "type": "array",
                     "items": {
-                      "$ref": "#/$defs/__schema102"
+                      "$ref": "#/$defs/__schema104"
                     }
                   }
                 },
@@ -846,7 +846,7 @@
                       "maxItems": 6,
                       "type": "array",
                       "items": {
-                        "$ref": "#/$defs/__schema103"
+                        "$ref": "#/$defs/__schema105"
                       }
                     }
                   },
@@ -903,7 +903,7 @@
                 "maxItems": 12,
                 "type": "array",
                 "items": {
-                  "$ref": "#/$defs/__schema104"
+                  "$ref": "#/$defs/__schema106"
                 }
               },
               "source": {
@@ -920,7 +920,7 @@
           "default": [],
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema105"
+            "$ref": "#/$defs/__schema107"
           }
         },
         "press": {
@@ -966,7 +966,7 @@
         "transfers": {
           "default": [],
           "description": "Mercato : rumeurs et officialisations, toujours sourcées, avec leur niveau de confirmation",
-          "$ref": "#/$defs/__schema110"
+          "$ref": "#/$defs/__schema112"
         }
       }
     },
@@ -979,14 +979,14 @@
         "teamInjuries": {
           "default": [],
           "description": "Infirmeries des autres équipes suivies (adversaires du PSG, grands clubs)",
-          "$ref": "#/$defs/__schema114"
+          "$ref": "#/$defs/__schema116"
         }
       }
     },
     "courseSummaries": {
       "default": [],
       "description": "Résumés des cours de la journée, dictés par le propriétaire ; jamais inventés",
-      "$ref": "#/$defs/__schema119"
+      "$ref": "#/$defs/__schema121"
     },
     "gaming": {
       "type": "object",
@@ -1068,14 +1068,17 @@
               "related": {
                 "$ref": "#/$defs/__schema94"
               },
-              "sources": {
+              "followUp": {
                 "$ref": "#/$defs/__schema96"
               },
+              "sources": {
+                "$ref": "#/$defs/__schema98"
+              },
               "publishedAt": {
-                "$ref": "#/$defs/__schema97"
+                "$ref": "#/$defs/__schema99"
               },
               "checkedAt": {
-                "$ref": "#/$defs/__schema98"
+                "$ref": "#/$defs/__schema100"
               },
               "kind": {
                 "type": "string",
@@ -1096,23 +1099,23 @@
                 "properties": {
                   "title": {
                     "description": "Nom du jeu",
-                    "$ref": "#/$defs/__schema126"
+                    "$ref": "#/$defs/__schema128"
                   },
                   "platforms": {
                     "default": [],
                     "maxItems": 12,
                     "type": "array",
                     "items": {
-                      "$ref": "#/$defs/__schema127"
+                      "$ref": "#/$defs/__schema129"
                     }
                   },
                   "releaseDate": {
                     "description": "Date de sortie telle qu'annoncée (ex. « 2027-03-12 », « printemps 2027 »)",
-                    "$ref": "#/$defs/__schema128"
+                    "$ref": "#/$defs/__schema130"
                   },
                   "releaseConfirmed": {
                     "description": "true si la date est officielle",
-                    "$ref": "#/$defs/__schema129"
+                    "$ref": "#/$defs/__schema131"
                   },
                   "studio": {
                     "type": "string",
@@ -1124,26 +1127,26 @@
                   },
                   "engine": {
                     "description": "Moteur graphique. Ne jamais l'inventer.",
-                    "$ref": "#/$defs/__schema130"
+                    "$ref": "#/$defs/__schema132"
                   },
                   "engineConfirmation": {
                     "description": "official = confirmé par le studio ; hypothesis = hypothèse technique, affichée comme telle",
-                    "$ref": "#/$defs/__schema131"
+                    "$ref": "#/$defs/__schema133"
                   },
                   "genres": {
                     "maxItems": 8,
                     "type": "array",
                     "items": {
-                      "$ref": "#/$defs/__schema132"
+                      "$ref": "#/$defs/__schema134"
                     }
                   },
                   "trailer": {
                     "description": "Bande-annonce officielle (YouTube intégrable, sinon lien)",
-                    "$ref": "#/$defs/__schema133"
+                    "$ref": "#/$defs/__schema135"
                   },
                   "technical": {
                     "description": "Informations techniques",
-                    "$ref": "#/$defs/__schema134"
+                    "$ref": "#/$defs/__schema136"
                   }
                 }
               }
@@ -1183,7 +1186,7 @@
                 "maxItems": 12,
                 "type": "array",
                 "items": {
-                  "$ref": "#/$defs/__schema136"
+                  "$ref": "#/$defs/__schema138"
                 }
               },
               "studio": {
@@ -1208,7 +1211,7 @@
         },
         "charts": {
           "description": "Graphiques de performances, uniquement sur données réelles",
-          "$ref": "#/$defs/__schema137"
+          "$ref": "#/$defs/__schema139"
         }
       }
     },
@@ -1232,12 +1235,12 @@
     "darsInnovations": {
       "default": [],
       "description": "Fiches DARS découvertes ou actualisées ce jour. Vide s'il n'y a rien de pertinent : ne jamais remplir artificiellement.",
-      "$ref": "#/$defs/__schema138"
+      "$ref": "#/$defs/__schema140"
     },
     "lastSunInnovations": {
       "default": [],
       "description": "Fiches Le Dernier Soleil découvertes ou actualisées ce jour. Vide s'il n'y a rien de pertinent.",
-      "$ref": "#/$defs/__schema142"
+      "$ref": "#/$defs/__schema144"
     },
     "shabbat": {
       "default": null,
@@ -1265,7 +1268,7 @@
             },
             "convention": {
               "description": "Convention de calcul (ex. allumage 18 min avant le coucher du soleil)",
-              "$ref": "#/$defs/__schema143"
+              "$ref": "#/$defs/__schema145"
             },
             "sources": {
               "default": [],
@@ -1350,12 +1353,12 @@
     },
     "actions": {
       "description": "Suggestions d'actions du jour (préparer un rendu, partir plus tôt…), jamais exécutées automatiquement",
-      "$ref": "#/$defs/__schema144"
+      "$ref": "#/$defs/__schema146"
     },
     "freshness": {
       "default": {},
       "description": "Dernière vérification réelle, par rubrique",
-      "$ref": "#/$defs/__schema145"
+      "$ref": "#/$defs/__schema147"
     },
     "sources": {
       "default": [],
@@ -1550,14 +1553,17 @@
         "related": {
           "$ref": "#/$defs/__schema94"
         },
-        "sources": {
+        "followUp": {
           "$ref": "#/$defs/__schema96"
         },
+        "sources": {
+          "$ref": "#/$defs/__schema98"
+        },
         "publishedAt": {
-          "$ref": "#/$defs/__schema97"
+          "$ref": "#/$defs/__schema99"
         },
         "checkedAt": {
-          "$ref": "#/$defs/__schema98"
+          "$ref": "#/$defs/__schema100"
         }
       },
       "required": [
@@ -2588,6 +2594,29 @@
       }
     },
     "__schema96": {
+      "description": "Sujet déjà présenté qui revient : change = ce qui a changé depuis (obligatoire), since = date de l'édition précédente. Sans ce champ, un sujet déjà présenté n'est pas réaffiché.",
+      "$ref": "#/$defs/__schema97"
+    },
+    "__schema97": {
+      "type": "object",
+      "properties": {
+        "change": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "since": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "articleId": {
+          "$ref": "#/$defs/__schema3"
+        }
+      },
+      "required": [
+        "change"
+      ]
+    },
+    "__schema98": {
       "minItems": 1,
       "type": "array",
       "items": {
@@ -2595,24 +2624,24 @@
       },
       "description": "Au moins une source consultable"
     },
-    "__schema97": {
-      "$ref": "#/$defs/__schema1"
-    },
-    "__schema98": {
-      "$ref": "#/$defs/__schema1"
-    },
     "__schema99": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema100": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema101": {
       "type": "string",
       "maxLength": 80
     },
-    "__schema100": {
+    "__schema102": {
       "maxItems": 10,
       "type": "array",
       "items": {
         "$ref": "#/$defs/__schema59"
       }
     },
-    "__schema101": {
+    "__schema103": {
       "type": "object",
       "properties": {
         "name": {
@@ -2632,7 +2661,7 @@
         "name"
       ]
     },
-    "__schema102": {
+    "__schema104": {
       "type": "object",
       "properties": {
         "name": {
@@ -2661,7 +2690,7 @@
         "y"
       ]
     },
-    "__schema103": {
+    "__schema105": {
       "type": "string",
       "enum": [
         "W",
@@ -2669,7 +2698,7 @@
         "L"
       ]
     },
-    "__schema104": {
+    "__schema106": {
       "type": "object",
       "properties": {
         "label": {
@@ -2686,7 +2715,7 @@
         "value"
       ]
     },
-    "__schema105": {
+    "__schema107": {
       "type": "object",
       "properties": {
         "id": {
@@ -2706,11 +2735,11 @@
         "kind": {
           "default": "injury",
           "description": "Ne jamais confondre mise au repos et blessure",
-          "$ref": "#/$defs/__schema106"
+          "$ref": "#/$defs/__schema108"
         },
         "injury": {
           "description": "Nature de la blessure, si connue",
-          "$ref": "#/$defs/__schema107"
+          "$ref": "#/$defs/__schema109"
         },
         "since": {
           "type": "string",
@@ -2721,11 +2750,11 @@
           "maxLength": 1000
         },
         "status": {
-          "$ref": "#/$defs/__schema108"
+          "$ref": "#/$defs/__schema110"
         },
         "expectedReturn": {
           "description": "Uniquement si sourcé",
-          "$ref": "#/$defs/__schema109"
+          "$ref": "#/$defs/__schema111"
         },
         "confirmation": {
           "$ref": "#/$defs/__schema11"
@@ -2744,7 +2773,7 @@
                 "maxLength": 40
               },
               "status": {
-                "$ref": "#/$defs/__schema108"
+                "$ref": "#/$defs/__schema110"
               },
               "note": {
                 "type": "string",
@@ -2774,7 +2803,7 @@
         "source"
       ]
     },
-    "__schema106": {
+    "__schema108": {
       "type": "string",
       "enum": [
         "injury",
@@ -2784,11 +2813,11 @@
         "other"
       ]
     },
-    "__schema107": {
+    "__schema109": {
       "type": "string",
       "maxLength": 300
     },
-    "__schema108": {
+    "__schema110": {
       "type": "string",
       "enum": [
         "out",
@@ -2799,11 +2828,11 @@
       ],
       "description": "out = indisponible (rouge) ; doubtful = incertain (orange) ; recovering = reprise progressive (bleu) ; available = disponible (vert) ; unknown = information insuffisante (gris)"
     },
-    "__schema109": {
+    "__schema111": {
       "type": "string",
       "maxLength": 120
     },
-    "__schema110": {
+    "__schema112": {
       "type": "array",
       "items": {
         "type": "object",
@@ -2826,7 +2855,7 @@
           },
           "club": {
             "description": "Club de provenance (in) ou de destination (out)",
-            "$ref": "#/$defs/__schema111"
+            "$ref": "#/$defs/__schema113"
           },
           "position": {
             "type": "string",
@@ -2848,7 +2877,7 @@
           },
           "fee": {
             "description": "Montant annoncé, tel que rapporté par la source",
-            "$ref": "#/$defs/__schema112"
+            "$ref": "#/$defs/__schema114"
           },
           "stage": {
             "type": "string",
@@ -2889,7 +2918,7 @@
             "maxItems": 30,
             "type": "array",
             "items": {
-              "$ref": "#/$defs/__schema113"
+              "$ref": "#/$defs/__schema115"
             }
           }
         },
@@ -2905,15 +2934,15 @@
         ]
       }
     },
-    "__schema111": {
+    "__schema113": {
       "type": "string",
       "maxLength": 80
     },
-    "__schema112": {
+    "__schema114": {
       "type": "string",
       "maxLength": 60
     },
-    "__schema113": {
+    "__schema115": {
       "type": "object",
       "properties": {
         "date": {
@@ -2938,14 +2967,14 @@
         "note"
       ]
     },
-    "__schema114": {
+    "__schema116": {
       "maxItems": 60,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema115"
+        "$ref": "#/$defs/__schema117"
       }
     },
-    "__schema115": {
+    "__schema117": {
       "type": "object",
       "properties": {
         "team": {
@@ -2956,11 +2985,11 @@
         },
         "teamId": {
           "description": "Identifiant TheSportsDB de l'équipe, si connu (lien direct vers sa fiche)",
-          "$ref": "#/$defs/__schema116"
+          "$ref": "#/$defs/__schema118"
         },
         "competition": {
           "description": "Championnat de l'équipe",
-          "$ref": "#/$defs/__schema117"
+          "$ref": "#/$defs/__schema119"
         },
         "checkedAt": {
           "description": "Heure de la dernière vérification",
@@ -2969,7 +2998,7 @@
         "injuries": {
           "default": [],
           "description": "Joueurs indisponibles ou incertains ; tableau vide = vérifié, aucun absent connu",
-          "$ref": "#/$defs/__schema118"
+          "$ref": "#/$defs/__schema120"
         }
       },
       "required": [
@@ -2977,28 +3006,28 @@
         "checkedAt"
       ]
     },
-    "__schema116": {
+    "__schema118": {
       "type": "string",
       "maxLength": 20
     },
-    "__schema117": {
+    "__schema119": {
       "type": "string",
       "maxLength": 80
     },
-    "__schema118": {
+    "__schema120": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema105"
+        "$ref": "#/$defs/__schema107"
       }
     },
-    "__schema119": {
+    "__schema121": {
       "maxItems": 30,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema120"
+        "$ref": "#/$defs/__schema122"
       }
     },
-    "__schema120": {
+    "__schema122": {
       "type": "object",
       "properties": {
         "id": {
@@ -3006,7 +3035,7 @@
         },
         "reservationId": {
           "description": "Identifiant MyGES du cours (champ events[].id de /api/v1/schedule, sans le préfixe « myges: »), pour le rattacher exactement",
-          "$ref": "#/$defs/__schema121"
+          "$ref": "#/$defs/__schema123"
         },
         "course": {
           "type": "string",
@@ -3032,7 +3061,7 @@
           "maxItems": 20,
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema122"
+            "$ref": "#/$defs/__schema124"
           }
         },
         "homework": {
@@ -3040,13 +3069,13 @@
           "maxItems": 10,
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema123"
+            "$ref": "#/$defs/__schema125"
           }
         },
         "questions": {
           "default": [],
           "description": "Points à revoir ou questions en suspens",
-          "$ref": "#/$defs/__schema124"
+          "$ref": "#/$defs/__schema126"
         },
         "writtenAt": {
           "$ref": "#/$defs/__schema1"
@@ -3060,16 +3089,16 @@
         "writtenAt"
       ]
     },
-    "__schema121": {
+    "__schema123": {
       "type": "string",
       "maxLength": 40
     },
-    "__schema122": {
+    "__schema124": {
       "type": "string",
       "minLength": 1,
       "maxLength": 300
     },
-    "__schema123": {
+    "__schema125": {
       "type": "object",
       "properties": {
         "title": {
@@ -3086,49 +3115,49 @@
         "title"
       ]
     },
-    "__schema124": {
+    "__schema126": {
       "maxItems": 10,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema125"
+        "$ref": "#/$defs/__schema127"
       }
     },
-    "__schema125": {
+    "__schema127": {
       "type": "string",
       "minLength": 1,
       "maxLength": 300
     },
-    "__schema126": {
+    "__schema128": {
       "type": "string",
       "maxLength": 200
     },
-    "__schema127": {
+    "__schema129": {
       "type": "string",
       "maxLength": 40
     },
-    "__schema128": {
+    "__schema130": {
       "type": "string",
       "maxLength": 60
     },
-    "__schema129": {
+    "__schema131": {
       "type": "boolean"
     },
-    "__schema130": {
+    "__schema132": {
       "type": "string",
       "maxLength": 120
     },
-    "__schema131": {
+    "__schema133": {
       "type": "string",
       "enum": [
         "official",
         "hypothesis"
       ]
     },
-    "__schema132": {
+    "__schema134": {
       "type": "string",
       "maxLength": 40
     },
-    "__schema133": {
+    "__schema135": {
       "type": "object",
       "properties": {
         "url": {
@@ -3144,14 +3173,14 @@
         "title"
       ]
     },
-    "__schema134": {
+    "__schema136": {
       "maxItems": 20,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema135"
+        "$ref": "#/$defs/__schema137"
       }
     },
-    "__schema135": {
+    "__schema137": {
       "type": "object",
       "properties": {
         "label": {
@@ -3175,23 +3204,23 @@
         "value"
       ]
     },
-    "__schema136": {
+    "__schema138": {
       "type": "string",
       "maxLength": 40
     },
-    "__schema137": {
+    "__schema139": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/__schema49"
       }
     },
-    "__schema138": {
+    "__schema140": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema139"
+        "$ref": "#/$defs/__schema141"
       }
     },
-    "__schema139": {
+    "__schema141": {
       "type": "object",
       "properties": {
         "id": {
@@ -3200,43 +3229,43 @@
         },
         "note": {
           "description": "Pourquoi elle est signalée aujourd'hui",
-          "$ref": "#/$defs/__schema140"
+          "$ref": "#/$defs/__schema142"
         },
         "isNew": {
           "default": true,
           "description": "true = découverte du jour ; false = fiche actualisée",
-          "$ref": "#/$defs/__schema141"
+          "$ref": "#/$defs/__schema143"
         }
       },
       "required": [
         "id"
       ]
     },
-    "__schema140": {
+    "__schema142": {
       "type": "string",
       "maxLength": 600
     },
-    "__schema141": {
+    "__schema143": {
       "type": "boolean"
     },
-    "__schema142": {
+    "__schema144": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema139"
+        "$ref": "#/$defs/__schema141"
       }
     },
-    "__schema143": {
+    "__schema145": {
       "type": "string",
       "maxLength": 300
     },
-    "__schema144": {
+    "__schema146": {
       "maxItems": 12,
       "type": "array",
       "items": {
         "$ref": "#/$defs/__schema89"
       }
     },
-    "__schema145": {
+    "__schema147": {
       "type": "object",
       "propertyNames": {
         "type": "string",

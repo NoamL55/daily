@@ -158,6 +158,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ date: 
             <div className="mx-auto max-w-[68ch] space-y-7">
               <Paragraphs text={article.summary} className="editorial text-[20px] !font-medium !leading-[1.45] text-fg md:text-[23px] [&_a]:underline [&_a]:underline-offset-4 [&_p+p]:mt-4" />
 
+              {article.followUp ? (
+                <section aria-labelledby="article-evolution" className="well px-4 py-3.5">
+                  <h2 id="article-evolution" className="title text-[17px]">Ce qui a changé{article.followUp.since ? ` depuis le ${formatLongDate(article.followUp.since)}` : ""}</h2>
+                  <p className="mt-1 text-[15.5px] text-fg2 [overflow-wrap:anywhere]">{article.followUp.change}</p>
+                  {article.followUp.since && article.followUp.articleId ? <Link href={articleHref(article.followUp.since, article.followUp.articleId)} className="mt-1.5 inline-block text-[14px] font-medium underline underline-offset-4">Relire le premier article</Link> : null}
+                </section>
+              ) : null}
+
               {game ? <GameFacts game={game} bare className="border-y border-line py-6 lg:hidden" /> : null}
 
               {game?.trailer ? <TrailerEmbed trailer={game.trailer} /> : null}

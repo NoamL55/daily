@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { loadBriefing } from "@/lib/briefings";
 import { databaseConfigured, db } from "@/lib/db/client";
 import { isPsg, matchDetail, psgOverview } from "@/lib/football";
@@ -7,6 +8,7 @@ import type { MygesFile, MygesGrade, MygesYearCourse } from "@/lib/myges/client"
 import { listCourseNotes } from "@/lib/school/notes";
 import { accountStatus, storedCourses, storedData, syncMyges, type CourseFilesPayload } from "@/lib/myges/sync";
 import { listItems } from "@/lib/planner/repo";
+import { publicationStatusFile } from "@/lib/publication";
 import { getStore } from "@/lib/store";
 import { sanitizeRunText } from "@/lib/service-runs";
 import { buildContext } from "@/lib/context";
@@ -44,7 +46,7 @@ const isDue = (at: string | undefined, now: Date) => !at || Date.parse(at) <= no
 /** Signature de l'édition du jour (fichier et actualisations), lue sur GitHub sans toucher à la base. */
 async function briefingSignature(today: string): Promise<string | null> {
   const index = await getStore().index();
-  return index.briefings.includes(today) ? [today, ...(index.updates[today] ?? [])].join(",") : null;
+  return index.briefings.includes(today) ? [today, index.revisions?.[today], ...(index.updates[today] ?? [])].filter(Boolean).join(",") : null;
 }
 
 async function checkBriefing(prefs: Prefs, now: Date): Promise<string | null> {
@@ -73,6 +75,18 @@ async function checkBriefing(prefs: Prefs, now: Date): Promise<string | null> {
     for (const x of tr.disruptions) if (x.impactOnTrip !== "none") await emit({ dedupeKey: `transport:${today}:${x.id}`, category: "transports", title: `Ligne ${tr.line} : ${x.title}`, body: disruptionText(x, tr.alternatives), href: "/transports", expiresAt: new Date(now.getTime() + 3 * HOUR).toISOString() }, prefs, now);
   await setState("briefing", { announced: today, signature, invalid: null } satisfies BriefingState);
   return signature;
+}
+
+/**
+ * Dépose l'état réel de la publication dans le dépôt privé, seulement quand il change : c'est ainsi que ChatGPT sait
+ * si son édition est validée et en ligne. Lu et écrit par le serveur, avec le jeton que DAILY possède déjà.
+ */
+export async function reportPublication(now: Date): Promise<void> {
+  const { key, json } = await publicationStatusFile(now);
+  const hash = createHash("sha256").update(key).digest("hex");
+  if ((await getState<{ hash: string }>("publication-status"))?.hash === hash) return;
+  await getStore().writePublicationStatus(json);
+  await setState("publication-status", { hash, at: now.toISOString() });
 }
 
 /** Rappels dus, et heure du prochain. */
@@ -286,6 +300,7 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
   }
   const shabbat = (await readShabbat()).windows;
   let signature: string | null = null;
+  if (wants("briefing")) await attempt("état de publication", () => reportPublication(now), undefined);
   let nextReminder: Date | null = null;
   let nextTrip: Date | null = null;
   let nextCourse: Date | null = null;

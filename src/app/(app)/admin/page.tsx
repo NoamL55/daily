@@ -5,6 +5,8 @@ import { AdminClient } from "@/components/sections/AdminClient";
 import { Card, Empty, PageTitle } from "@/components/ui/Card";
 import { requireSession } from "@/lib/auth/guard";
 import { listEditions } from "@/lib/briefings";
+import { PublicationPanel } from "@/components/sections/PublicationPanel";
+import { publicationReport } from "@/lib/publication";
 import { StoreError, getStore } from "@/lib/store";
 import { todayParis } from "@/lib/time";
 
@@ -19,6 +21,7 @@ export default async function AdminPage() {
   } catch (error) {
     failure = error instanceof StoreError ? error.message : "Stockage des briefings indisponible";
   }
+  const report = failure ? null : await publicationReport().catch(() => null);
   const storeLabel = getStore().kind === "github" ? "dépôt GitHub privé" : "fichiers locaux";
 
   return (
@@ -31,6 +34,7 @@ export default async function AdminPage() {
           <Empty icon={<CircleAlert size={26} />} title="Le stockage des briefings ne répond pas">{failure} La liste des éditions est indisponible, mais la validation reste utilisable.</Empty>
         </Card>
       ) : null}
+      {report ? <PublicationPanel report={report} /> : null}
       <AdminClient editions={editions.slice(0, 400)} today={todayParis()} storeLabel={storeLabel} />
     </div>
   );

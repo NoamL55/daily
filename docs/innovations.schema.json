@@ -69,6 +69,26 @@
           "description": "Date de la dernière actualisation de la fiche",
           "$ref": "#/$defs/__schema2"
         },
+        "publishedAt": {
+          "description": "Date de publication originale par l'éditeur (première version publique). Absent si le jour n'est pas sourcé.",
+          "$ref": "#/$defs/__schema2"
+        },
+        "version": {
+          "description": "Version décrite par la fiche",
+          "$ref": "#/$defs/__schema3"
+        },
+        "module": {
+          "description": "DARS : module ou besoin concerné (Voix, Mémoire, Agents, Moteur LLM…)",
+          "$ref": "#/$defs/__schema4"
+        },
+        "requirements": {
+          "description": "Configuration annoncée par la source officielle : DAILY la compare aux appareils du propriétaire",
+          "$ref": "#/$defs/__schema5"
+        },
+        "testMethod": {
+          "description": "Façon simple de l'essayer. Une proposition, jamais un résultat.",
+          "$ref": "#/$defs/__schema23"
+        },
         "description": {
           "type": "string",
           "minLength": 1,
@@ -76,30 +96,30 @@
         },
         "officialSource": {
           "description": "Source officielle, obligatoire",
-          "$ref": "#/$defs/__schema11"
+          "$ref": "#/$defs/__schema22"
         },
         "documentationUrl": {
-          "$ref": "#/$defs/__schema12"
+          "$ref": "#/$defs/__schema24"
         },
         "githubUrl": {
-          "$ref": "#/$defs/__schema12"
+          "$ref": "#/$defs/__schema24"
         },
         "license": {
           "description": "Licence (ex. MIT, Apache-2.0, propriétaire). Absent si inconnue.",
-          "$ref": "#/$defs/__schema13"
+          "$ref": "#/$defs/__schema25"
         },
         "openSource": {
           "description": "true uniquement si la licence est réellement open source",
-          "$ref": "#/$defs/__schema14"
+          "$ref": "#/$defs/__schema26"
         },
         "cost": {
           "type": "object",
           "properties": {
             "kind": {
-              "$ref": "#/$defs/__schema15"
+              "$ref": "#/$defs/__schema27"
             },
             "detail": {
-              "$ref": "#/$defs/__schema16"
+              "$ref": "#/$defs/__schema28"
             }
           },
           "required": [
@@ -111,16 +131,16 @@
           "type": "object",
           "properties": {
             "compatibility": {
-              "$ref": "#/$defs/__schema17"
+              "$ref": "#/$defs/__schema29"
             },
             "detail": {
-              "$ref": "#/$defs/__schema18"
+              "$ref": "#/$defs/__schema30"
             }
           },
           "required": [
             "compatibility"
           ],
-          "description": "Compatibilité avec le matériel disponible (serveur RTX 3060 12 Go pour DARS). detail = configuration nécessaire."
+          "description": "Conclusion générale, « unknown » dans le doute. La comparaison avec les appareils du propriétaire est calculée par DAILY depuis requirements."
         },
         "difficulty": {
           "type": "string",
@@ -134,7 +154,7 @@
         },
         "learningTime": {
           "description": "Temps d'apprentissage estimé",
-          "$ref": "#/$defs/__schema19"
+          "$ref": "#/$defs/__schema31"
         },
         "useCase": {
           "type": "string",
@@ -144,17 +164,17 @@
         },
         "benefits": {
           "description": "Bénéfices attendus",
-          "$ref": "#/$defs/__schema22"
+          "$ref": "#/$defs/__schema34"
         },
         "risks": {
           "description": "Risques et limitations",
-          "$ref": "#/$defs/__schema22"
+          "$ref": "#/$defs/__schema34"
         },
         "dependencies": {
-          "$ref": "#/$defs/__schema22"
+          "$ref": "#/$defs/__schema34"
         },
         "alternatives": {
-          "$ref": "#/$defs/__schema22"
+          "$ref": "#/$defs/__schema34"
         },
         "priority": {
           "type": "string",
@@ -178,42 +198,42 @@
           "description": "Niveau de maturité"
         },
         "status": {
-          "$ref": "#/$defs/__schema23"
+          "$ref": "#/$defs/__schema35"
         },
         "target": {
           "description": "Projet DARS uniquement : DARS, DARS Enterprise ou les deux",
-          "$ref": "#/$defs/__schema24"
+          "$ref": "#/$defs/__schema36"
         },
         "engines": {
           "description": "Le Dernier Soleil uniquement : moteurs compatibles",
-          "$ref": "#/$defs/__schema25"
+          "$ref": "#/$defs/__schema37"
         },
         "images": {
           "description": "Photographies ou illustrations autorisées",
-          "$ref": "#/$defs/__schema27"
+          "$ref": "#/$defs/__schema39"
         },
         "video": {
           "description": "Vidéo de démonstration",
-          "$ref": "#/$defs/__schema34"
+          "$ref": "#/$defs/__schema46"
         },
         "charts": {
           "maxItems": 6,
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema35"
+            "$ref": "#/$defs/__schema47"
           }
         },
         "tags": {
           "maxItems": 12,
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema46"
+            "$ref": "#/$defs/__schema58"
           }
         },
         "history": {
           "default": [],
           "description": "Historique des changements d'état",
-          "$ref": "#/$defs/__schema47"
+          "$ref": "#/$defs/__schema59"
         }
       },
       "required": [
@@ -238,16 +258,132 @@
     },
     "__schema3": {
       "type": "string",
+      "maxLength": 60
+    },
+    "__schema4": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "__schema5": {
+      "type": "object",
+      "properties": {
+        "os": {
+          "description": "Systèmes pris en charge. Absent = non précisé par la source.",
+          "$ref": "#/$defs/__schema6"
+        },
+        "gpuVendors": {
+          "description": "Seulement si la technologie est limitée à certaines marques",
+          "$ref": "#/$defs/__schema8"
+        },
+        "gpu": {
+          "description": "Génération ou API graphique exigée",
+          "$ref": "#/$defs/__schema10"
+        },
+        "vramGb": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "ramGb": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "noGpu": {
+          "description": "true = fonctionne sans carte graphique dédiée",
+          "$ref": "#/$defs/__schema12"
+        },
+        "diskGb": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "software": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema13"
+          }
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "source": {
+          "description": "Page où la configuration a été lue, obligatoire",
+          "$ref": "#/$defs/__schema22"
+        }
+      },
+      "required": [
+        "source"
+      ]
+    },
+    "__schema6": {
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    },
+    "__schema7": {
+      "type": "string",
+      "enum": [
+        "windows",
+        "linux",
+        "macos"
+      ]
+    },
+    "__schema8": {
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema9"
+      }
+    },
+    "__schema9": {
+      "type": "string",
+      "enum": [
+        "nvidia",
+        "amd",
+        "intel",
+        "apple"
+      ]
+    },
+    "__schema10": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "__schema11": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "recommended": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4096
+        }
+      }
+    },
+    "__schema12": {
+      "type": "boolean"
+    },
+    "__schema13": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "__schema14": {
+      "type": "string",
       "minLength": 1,
       "maxLength": 200
     },
-    "__schema4": {
-      "$ref": "#/$defs/__schema5"
+    "__schema15": {
+      "$ref": "#/$defs/__schema16"
     },
-    "__schema5": {
+    "__schema16": {
       "type": "string"
     },
-    "__schema6": {
+    "__schema17": {
       "type": "string",
       "enum": [
         "official",
@@ -257,7 +393,7 @@
       ],
       "description": "official = communiqué officiel ; press = journaliste fiable ; rumor = rumeur ; unconfirmed = non confirmé"
     },
-    "__schema7": {
+    "__schema18": {
       "type": "string",
       "enum": [
         "official",
@@ -269,52 +405,56 @@
       ],
       "description": "official = communiqué officiel ; confirmed = confirmé par plusieurs sources indépendantes ; reliable-journalist = journaliste ou média fiable ; analysis = analyse ou opinion signée ; rumor = rumeur ; unconfirmed = non confirmé"
     },
-    "__schema8": {
-      "$ref": "#/$defs/__schema9"
+    "__schema19": {
+      "$ref": "#/$defs/__schema20"
     },
-    "__schema9": {
+    "__schema20": {
       "type": "string"
     },
-    "__schema10": {
-      "$ref": "#/$defs/__schema9"
+    "__schema21": {
+      "$ref": "#/$defs/__schema20"
     },
-    "__schema11": {
+    "__schema22": {
       "type": "object",
       "properties": {
         "name": {
-          "$ref": "#/$defs/__schema3"
+          "$ref": "#/$defs/__schema14"
         },
         "url": {
-          "$ref": "#/$defs/__schema4"
+          "$ref": "#/$defs/__schema15"
         },
         "kind": {
-          "$ref": "#/$defs/__schema6"
+          "$ref": "#/$defs/__schema17"
         },
         "reliability": {
-          "$ref": "#/$defs/__schema7"
+          "$ref": "#/$defs/__schema18"
         },
         "publishedAt": {
-          "$ref": "#/$defs/__schema8"
+          "$ref": "#/$defs/__schema19"
         },
         "checkedAt": {
-          "$ref": "#/$defs/__schema10"
+          "$ref": "#/$defs/__schema21"
         }
       },
       "required": [
         "name"
       ]
     },
-    "__schema12": {
+    "__schema23": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "__schema24": {
       "type": "string"
     },
-    "__schema13": {
+    "__schema25": {
       "type": "string",
       "maxLength": 120
     },
-    "__schema14": {
+    "__schema26": {
       "type": "boolean"
     },
-    "__schema15": {
+    "__schema27": {
       "type": "string",
       "enum": [
         "free",
@@ -323,11 +463,11 @@
         "unknown"
       ]
     },
-    "__schema16": {
+    "__schema28": {
       "type": "string",
       "maxLength": 300
     },
-    "__schema17": {
+    "__schema29": {
       "type": "string",
       "enum": [
         "compatible",
@@ -336,31 +476,31 @@
         "unknown"
       ]
     },
-    "__schema18": {
+    "__schema30": {
       "type": "string",
       "maxLength": 500
     },
-    "__schema19": {
+    "__schema31": {
       "type": "string",
       "maxLength": 120
     },
-    "__schema20": {
+    "__schema32": {
       "maxItems": 20,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema21"
+        "$ref": "#/$defs/__schema33"
       }
     },
-    "__schema21": {
+    "__schema33": {
       "type": "string",
       "minLength": 1,
       "maxLength": 600
     },
-    "__schema22": {
+    "__schema34": {
       "default": [],
-      "$ref": "#/$defs/__schema20"
+      "$ref": "#/$defs/__schema32"
     },
-    "__schema23": {
+    "__schema35": {
       "type": "string",
       "enum": [
         "to-study",
@@ -372,7 +512,7 @@
       ],
       "description": "to-study = à étudier ; promising = prometteur ; to-test = à tester ; validated = validé ; rejected = non retenu ; integrated = intégré"
     },
-    "__schema24": {
+    "__schema36": {
       "type": "string",
       "enum": [
         "dars",
@@ -380,29 +520,29 @@
         "both"
       ]
     },
-    "__schema25": {
+    "__schema37": {
       "maxItems": 10,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema26"
+        "$ref": "#/$defs/__schema38"
       }
     },
-    "__schema26": {
+    "__schema38": {
       "type": "string",
       "maxLength": 60
     },
-    "__schema27": {
+    "__schema39": {
       "maxItems": 8,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema28"
+        "$ref": "#/$defs/__schema40"
       }
     },
-    "__schema28": {
+    "__schema40": {
       "type": "object",
       "properties": {
         "url": {
-          "$ref": "#/$defs/__schema5"
+          "$ref": "#/$defs/__schema16"
         },
         "alt": {
           "type": "string",
@@ -416,23 +556,23 @@
         },
         "credit": {
           "description": "Auteur / crédit photo",
-          "$ref": "#/$defs/__schema29"
+          "$ref": "#/$defs/__schema41"
         },
         "source": {
           "description": "Page d'origine de l'image",
-          "$ref": "#/$defs/__schema30"
+          "$ref": "#/$defs/__schema42"
         },
         "license": {
           "description": "Licence ou conditions (ex. CC BY-SA 4.0)",
-          "$ref": "#/$defs/__schema31"
+          "$ref": "#/$defs/__schema43"
         },
         "kind": {
           "description": "photo = photo de l'événement ; illustration = montre le sujet, pas l'événement (affiché comme tel) ; logo ; screenshot = capture officielle ; official = visuel officiel d'un éditeur",
-          "$ref": "#/$defs/__schema32"
+          "$ref": "#/$defs/__schema44"
         },
         "focus": {
           "description": "Point d'intérêt pour le recadrage : face = portrait (visage dans le tiers haut)",
-          "$ref": "#/$defs/__schema33"
+          "$ref": "#/$defs/__schema45"
         }
       },
       "required": [
@@ -440,19 +580,19 @@
         "alt"
       ]
     },
-    "__schema29": {
+    "__schema41": {
       "type": "string",
       "maxLength": 300
     },
-    "__schema30": {
+    "__schema42": {
       "type": "string",
       "maxLength": 600
     },
-    "__schema31": {
+    "__schema43": {
       "type": "string",
       "maxLength": 200
     },
-    "__schema32": {
+    "__schema44": {
       "type": "string",
       "enum": [
         "photo",
@@ -462,7 +602,7 @@
         "official"
       ]
     },
-    "__schema33": {
+    "__schema45": {
       "type": "string",
       "enum": [
         "center",
@@ -471,11 +611,11 @@
         "bottom"
       ]
     },
-    "__schema34": {
+    "__schema46": {
       "type": "object",
       "properties": {
         "url": {
-          "$ref": "#/$defs/__schema12"
+          "$ref": "#/$defs/__schema24"
         },
         "title": {
           "type": "string",
@@ -487,7 +627,7 @@
         "title"
       ]
     },
-    "__schema35": {
+    "__schema47": {
       "type": "object",
       "properties": {
         "id": {
@@ -524,32 +664,32 @@
         },
         "period": {
           "description": "Période couverte (ex. « saison 2026-2027 », « 1er au 20 décembre 2026 »)",
-          "$ref": "#/$defs/__schema36"
+          "$ref": "#/$defs/__schema48"
         },
         "unit": {
           "description": "Unité affichée (%, °C, M€, buts…)",
-          "$ref": "#/$defs/__schema37"
+          "$ref": "#/$defs/__schema49"
         },
         "xKey": {
           "description": "Clé de l'axe des catégories dans data (défaut : 'label')",
-          "$ref": "#/$defs/__schema38"
+          "$ref": "#/$defs/__schema50"
         },
         "series": {
           "description": "Séries numériques à tracer. Défaut : une série 'value'.",
-          "$ref": "#/$defs/__schema39"
+          "$ref": "#/$defs/__schema51"
         },
         "data": {
           "default": [],
           "description": "Lignes de données réelles et sourcées (facultatif si les séries portent des points)",
-          "$ref": "#/$defs/__schema43"
+          "$ref": "#/$defs/__schema55"
         },
         "max": {
           "description": "Valeur maximale pour les indicateurs de progression",
-          "$ref": "#/$defs/__schema45"
+          "$ref": "#/$defs/__schema57"
         },
         "source": {
           "description": "Source obligatoire : jamais de données inventées",
-          "$ref": "#/$defs/__schema11"
+          "$ref": "#/$defs/__schema22"
         },
         "asOf": {
           "type": "string",
@@ -558,7 +698,7 @@
         },
         "verifiedAt": {
           "description": "Heure de la dernière vérification réelle des données",
-          "$ref": "#/$defs/__schema9"
+          "$ref": "#/$defs/__schema20"
         }
       },
       "required": [
@@ -569,26 +709,26 @@
         "asOf"
       ]
     },
-    "__schema36": {
+    "__schema48": {
       "type": "string",
       "maxLength": 80
     },
-    "__schema37": {
+    "__schema49": {
       "type": "string",
       "maxLength": 30
     },
-    "__schema38": {
+    "__schema50": {
       "type": "string",
       "maxLength": 60
     },
-    "__schema39": {
+    "__schema51": {
       "maxItems": 12,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema40"
+        "$ref": "#/$defs/__schema52"
       }
     },
-    "__schema40": {
+    "__schema52": {
       "type": "object",
       "properties": {
         "key": {
@@ -607,7 +747,7 @@
         },
         "points": {
           "description": "Autre écriture des données : points {x, y} de cette série. Si une série a des points, data est recalculé à partir des points.",
-          "$ref": "#/$defs/__schema41"
+          "$ref": "#/$defs/__schema53"
         }
       },
       "required": [
@@ -615,14 +755,14 @@
         "label"
       ]
     },
-    "__schema41": {
+    "__schema53": {
       "maxItems": 500,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema42"
+        "$ref": "#/$defs/__schema54"
       }
     },
-    "__schema42": {
+    "__schema54": {
       "type": "object",
       "properties": {
         "x": {
@@ -649,14 +789,14 @@
         "y"
       ]
     },
-    "__schema43": {
+    "__schema55": {
       "maxItems": 500,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema44"
+        "$ref": "#/$defs/__schema56"
       }
     },
-    "__schema44": {
+    "__schema56": {
       "type": "object",
       "propertyNames": {
         "type": "string"
@@ -669,28 +809,28 @@
         ]
       }
     },
-    "__schema45": {
+    "__schema57": {
       "type": "number"
     },
-    "__schema46": {
+    "__schema58": {
       "type": "string",
       "maxLength": 40
     },
-    "__schema47": {
+    "__schema59": {
       "maxItems": 60,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema48"
+        "$ref": "#/$defs/__schema60"
       }
     },
-    "__schema48": {
+    "__schema60": {
       "type": "object",
       "properties": {
         "date": {
           "$ref": "#/$defs/__schema2"
         },
         "status": {
-          "$ref": "#/$defs/__schema23"
+          "$ref": "#/$defs/__schema35"
         },
         "note": {
           "type": "string",

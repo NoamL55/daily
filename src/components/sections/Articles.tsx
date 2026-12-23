@@ -72,7 +72,7 @@ export function ArticleCard({ article, section, date, className = "" }: Props) {
       <div className="flex flex-1 flex-col p-4">
         <Tags article={article} section={section} />
         <h3 className="editorial mt-2.5 text-[21px]"><Link href={articleHref(date, article.id)} className="after:absolute after:inset-0">{article.title}</Link></h3>
-        <p className="clamp-3 mt-1.5 text-[14px] text-fg2">{article.summary}</p>
+        <p className="clamp-3 mt-1.5 text-[14px] text-fg2">{article.followUp ? <strong className="font-semibold">Du nouveau : </strong> : null}{article.followUp?.change ?? article.summary}</p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-3">
           <span className="inline-flex items-center gap-1.5 text-[12.5px] text-fg3"><Clock size={13} aria-hidden />{readingMinutes(article)} min</span>
           <span className="relative z-[1]"><FavoriteButton item={fav(article, section, date)} /></span>
@@ -93,7 +93,7 @@ export function ArticleRow({ article, section, date, className = "" }: Props) {
           {article.urgent ? <span className="dot !size-[6px] flex-none text-bad" title="À savoir" /> : null}
         </div>
         <h3 className="clamp-2 mt-0.5 text-[15.5px] font-semibold leading-snug"><Link href={articleHref(date, article.id)} className="after:absolute after:inset-0">{article.title}</Link></h3>
-        <p className="clamp-2 mt-0.5 hidden text-[13.5px] text-fg2 sm:block">{article.summary}</p>
+        <p className="clamp-2 mt-0.5 hidden text-[13.5px] text-fg2 sm:block">{article.followUp ? <strong className="font-semibold">Du nouveau : </strong> : null}{article.followUp?.change ?? article.summary}</p>
       </div>
     </article>
   );

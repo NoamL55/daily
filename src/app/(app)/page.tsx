@@ -354,6 +354,8 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
             </ul>
             <Link href="/admin" className="mt-1.5 inline-block font-medium underline underline-offset-2">Voir et corriger dans Publication</Link>
           </div>
+        ) : edition.loaded?.removed.length ? (
+          <p className="mt-3 text-[13px] text-fg3">{edition.loaded.removed.length} élément{edition.loaded.removed.length > 1 ? "s" : ""} mal rempli{edition.loaded.removed.length > 1 ? "s" : ""} non affiché{edition.loaded.removed.length > 1 ? "s" : ""}. <Link href="/admin" className="font-medium underline underline-offset-2">Voir lesquels</Link></p>
         ) : null}
       </Card>
   );

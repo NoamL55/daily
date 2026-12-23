@@ -115,11 +115,13 @@ export class GithubStore implements BriefingStore {
     const tree = await this.loadTree();
     const briefings: string[] = [];
     const updates: Record<string, string[]> = {};
-    for (const filePath of tree.entries.keys()) {
+    const revisions: Record<string, string> = {};
+    for (const [filePath, sha] of tree.entries) {
       const rel = filePath.slice(this.dataDir.length + 1);
       const b = /^briefings\/(\d{4}-\d{2}-\d{2})\.json$/.exec(rel);
       if (b) {
         briefings.push(b[1]);
+        revisions[b[1]] = sha;
         continue;
       }
       const u = /^updates\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/.exec(rel);
@@ -127,7 +129,7 @@ export class GithubStore implements BriefingStore {
     }
     briefings.sort().reverse();
     for (const list of Object.values(updates)) list.sort();
-    return { briefings, updates };
+    return { briefings, updates, revisions };
   }
 
   readBriefing(date: string) {
@@ -159,8 +161,24 @@ export class GithubStore implements BriefingStore {
   readProfile() {
     return this.readPath("PROFIL.md");
   }
+  readHardware() {
+    return this.readPath(`${this.dataDir}/materiel.json`);
+  }
   writeContext(json: string, message: string) {
     return this.writePath(`${this.dataDir}/contexte.json`, json, message);
+  }
+
+  writePublicationStatus(json: string) {
+    return this.writePath(`${this.dataDir}/etat-publication.json`, json, "État de la publication");
+  }
+
+  async strayEditions(date: string): Promise<string[]> {
+    if (!DATE_RE.test(date)) return [];
+    const res = await this.api("/branches?per_page=20");
+    if (!res.ok) return [];
+    const names = ((await res.json()) as Array<{ name: string }>).map((b) => b.name).filter((n) => n !== this.branch).slice(0, 10);
+    const found = await Promise.all(names.map(async (name) => ((await this.api(`/contents/${this.dataDir}/briefings/${date}.json?ref=${encodeURIComponent(name)}`)).ok ? name : null)));
+    return found.filter((n): n is string => n !== null);
   }
 
   async history(date: string): Promise<VersionInfo[]> {

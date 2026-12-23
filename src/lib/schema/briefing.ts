@@ -262,6 +262,10 @@ export const ArticleSchema = z.object({
   actions: z.array(ActionSchema).max(6).optional().describe("Suggestions d'actions concrètes pour le lecteur"),
   tags: z.array(z.string().max(40)).max(12).optional(),
   related: z.array(id).max(8).optional().describe("Identifiants d'articles associés"),
+  followUp: z
+    .object({ change: z.string().min(1).max(400), since: isoDate.optional(), articleId: id.optional() })
+    .optional()
+    .describe("Sujet déjà présenté qui revient : change = ce qui a changé depuis (obligatoire), since = date de l'édition précédente. Sans ce champ, un sujet déjà présenté n'est pas réaffiché."),
   sources: z.array(SourceSchema).min(1).describe("Au moins une source consultable"),
   publishedAt: isoDateTime.optional(),
   checkedAt: isoDateTime.optional(),

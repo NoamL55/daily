@@ -74,7 +74,8 @@ afterEach(() => {
 
 describe("GithubStore : lecture", () => {
   it("construit l'index à partir de l'arbre du dépôt, limité au dossier data/", async () => {
-    const index = await store().index();
+    const { revisions, ...index } = await store().index();
+    expect(Object.keys(revisions!).sort()).toEqual(["2026-12-19", "2026-12-21"]);
     expect(index).toEqual({ briefings: ["2026-12-21", "2026-12-19"], updates: { "2026-12-21": ["083000-aaaaaaaaaa.json", "093000-bbbbbbbbbb.json"] } });
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(`${API}/git/trees/main?recursive=1`);
@@ -156,7 +157,7 @@ describe("GithubStore : lecture", () => {
   it("dépôt ou branche vide (404 / 409) : index vide, sans erreur", async () => {
     for (const status of [404, 409]) {
       handler = repoHandler({ tree: () => new Response("{}", { status }) });
-      expect(await store().index()).toEqual({ briefings: [], updates: {} });
+      expect(await store().index()).toEqual({ briefings: [], updates: {}, revisions: {} });
     }
   });
 });

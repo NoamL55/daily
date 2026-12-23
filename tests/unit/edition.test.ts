@@ -19,7 +19,7 @@ afterEach(() => {
 describe("getEdition", () => {
   it("dossier vide (ou absent) : aucune édition, aucune erreur", async () => {
     const edition = await getEdition();
-    expect(edition).toEqual({ today: "2026-12-21", loaded: null, isToday: false, isArchive: false, failures: [], storeError: null, editions: [] });
+    expect(edition).toEqual({ today: "2026-12-21", loaded: null, isToday: false, isArchive: false, failures: [], repeats: [], storeError: null, editions: [] });
     expect(await listEditions()).toEqual([]);
     expect(await loadBriefing("2026-12-21")).toBeNull();
   });
