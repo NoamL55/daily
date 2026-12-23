@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/auth/guard";
 import { databaseConfigured } from "@/lib/db/client";
 import { ownerOnly } from "@/lib/notifications/api";
-import { byteRange } from "@/lib/voice/range";
+import { soundResponse } from "@/lib/voice/respond";
 import { speak, voiceInstalled } from "@/lib/voice/engine";
 import { voiceAudio } from "@/lib/voice/store";
 
@@ -26,14 +26,6 @@ export async function GET(request: Request) {
     return jsonError(500, "La voix n'a pas pu être préparée");
   }
   if (!voice) return jsonError(404, "Ce chapitre a expiré. Recharge la page.");
-  const headers = { "Cache-Control": "private, max-age=86400" };
-  if (params.get("reperes")) return NextResponse.json({ marks: voice.marks }, { headers });
-  const size = voice.mp3.length;
-  const range = byteRange(request.headers.get("range"), size);
-  if (range === "invalid") return new NextResponse(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
-  const body = new Uint8Array(range ? voice.mp3.subarray(range.start, range.end + 1) : voice.mp3);
-  return new NextResponse(body, {
-    status: range ? 206 : 200,
-    headers: { ...headers, "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes", "Content-Length": String(body.length), ...(range ? { "Content-Range": `bytes ${range.start}-${range.end}/${size}` } : {}) },
-  });
+  if (params.get("reperes")) return NextResponse.json({ marks: voice.marks }, { headers: { "Cache-Control": "private, max-age=86400" } });
+  return soundResponse(request, voice.mp3, "audio/mpeg");
 }

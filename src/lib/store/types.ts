@@ -21,6 +21,8 @@ export interface BriefingStore {
   writeInnovations(project: string, json: string, message: string): Promise<void>;
   /** PROFIL.md du propriétaire (lecture seule). */
   readProfile(): Promise<string | null>;
+  /** Fichier d'un enregistrement préproduit : data/audio/<date>/<nom> (manifest.json, mp3 ou m4a). */
+  readAudio(date: string, name: string): Promise<Buffer | null>;
   /** Appareils du propriétaire (data/materiel.json), valeurs de départ tant que rien n'est enregistré dans DAILY. */
   readHardware(): Promise<string | null>;
   /** Contexte quotidien déposé pour ChatGPT : data/contexte.json, remplacé à chaque fois. */
@@ -34,6 +36,7 @@ export interface BriefingStore {
 }
 
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const AUDIO_NAME_RE = /^(manifest\.json|[a-z0-9][a-z0-9-]{0,60}\.(mp3|m4a))$/;
 export const PROJECT_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
 export const UPDATE_NAME_RE = /^[a-z0-9][a-z0-9._-]{0,80}\.json$/i;
 

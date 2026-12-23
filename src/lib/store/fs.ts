@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { DATE_RE, PROJECT_RE, UPDATE_NAME_RE, StoreError, type BriefingStore, type FileIndex, type VersionInfo } from "./types";
+import { AUDIO_NAME_RE, DATE_RE, PROJECT_RE, UPDATE_NAME_RE, StoreError, type BriefingStore, type FileIndex, type VersionInfo } from "./types";
 
 /** Stockage local (développement, tests) : même arborescence que le dépôt GitHub. */
 export class FsStore implements BriefingStore {
@@ -75,6 +75,10 @@ export class FsStore implements BriefingStore {
     await fs.writeFile(file, json, "utf8");
   }
 
+  readAudio(date: string, name: string) {
+    if (!DATE_RE.test(date) || !AUDIO_NAME_RE.test(name)) return Promise.resolve(null);
+    return fs.readFile(path.join(this.root, "audio", date, name)).catch(() => null);
+  }
   readHardware() {
     return fs.readFile(path.join(this.root, "materiel.json"), "utf8").catch(() => null);
   }

@@ -381,3 +381,8 @@ input[type="range"].slider::-moz-range-thumb { width: 26px; height: 26px; border
   [data-mode="dark"] { --fg-2: rgb(255 255 255 / 0.9); --fg-3: rgb(255 255 255 / 0.78); --line: rgb(255 255 255 / 0.4); }
   [data-mode="light"] { --fg-2: rgb(12 16 32 / 0.9); --fg-3: rgb(12 16 32 / 0.78); --line: rgb(12 16 32 / 0.4); }
 }
+
+/* DAILY Vocal : le nouveau visuel apparaît par-dessus le précédent, calé sur la phrase lue. */
+@keyframes voice-visual { from { opacity: 0; } }
+.voice-visual { animation: voice-visual 600ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .voice-visual { animation-duration: 1ms; } }

@@ -1,13 +1,16 @@
 import type { Match } from "../football/types";
-import type { Briefing, Email, ScheduleEvent } from "../schema/briefing";
+import type { Article, Briefing, Email, ImageRef, ScheduleEvent } from "../schema/briefing";
 import { formatTime, weekdayOf } from "../time";
 
 /**
  * Texte lu par DAILY Vocal. Fonctions pures : seules les données déjà affichées par l'app sont dites,
  * et une rubrique sans donnée n'a pas de chapitre. Rien n'est inventé, rien n'est envoyé à un tiers.
  */
-export type VoiceChapterId = "accueil" | "journee" | "mails" | "meteo" | "transports" | "actualites" | "tech" | "football" | "chabbat" | "conclusion";
-export type VoiceChapter = { id: VoiceChapterId; title: string; sentences: string[] };
+export type VoiceChapterId = "accueil" | "journee" | "mails" | "meteo" | "transports" | "actualites" | "football" | "tech" | "jeux" | "decouvertes" | "chabbat" | "conclusion" | "anecdote";
+/** Visuel montré à partir de la phrase `at`, jusqu'au repère suivant. Absent d'un ancien enregistrement : le lecteur montre le titre du chapitre. */
+export type VoiceCue = { at: number; title: string; image?: ImageRef; href?: string };
+export type VoiceChapter = { id: VoiceChapterId; title: string; sentences: string[]; cues?: VoiceCue[] };
+export type Discovery = { name: string; project: string; summary: string; image?: ImageRef; href: string };
 
 export type VoiceInput = {
   date: string;
@@ -21,6 +24,8 @@ export type VoiceInput = {
   weather: { location: string; temperature: number; label: string; min: number; max: number } | null;
   psg: { next: Match | null; last: Match | null };
   tomorrow: string | null;
+  /** Fiches proposées aujourd'hui pour les projets. */
+  discoveries?: Discovery[];
 };
 
 const LETTERS: Array<[RegExp, string]> = [
@@ -117,9 +122,22 @@ function matchLine(m: Match, kind: "last" | "next"): string {
 export function buildVoiceScript(i: VoiceInput): VoiceChapter[] {
   const b = i.briefing;
   const out: VoiceChapter[] = [];
-  const add = (id: VoiceChapterId, title: string, sentences: string[]) => {
-    if (sentences.length) out.push({ id, title, sentences });
+  const add = (id: VoiceChapterId, title: string, sentences: string[], cues?: VoiceCue[]) => {
+    if (sentences.length) out.push({ id, title, sentences, ...(cues?.length ? { cues } : {}) });
   };
+  /** Un sujet = ses phrases + le visuel qui les accompagne, calés sur la même phrase. */
+  type Topic = { lines: Array<string | null | undefined | false>; cue?: Omit<VoiceCue, "at"> };
+  const addTopics = (id: VoiceChapterId, title: string, topics: Topic[]) => {
+    const sentences: string[] = [];
+    const cues: VoiceCue[] = [];
+    for (const t of topics) {
+      const lines = say(t.lines);
+      if (lines.length && (t.cue || cues.length)) cues.push({ at: sentences.length, ...(t.cue ?? { title }) });
+      sentences.push(...lines);
+    }
+    add(id, title, sentences, cues);
+  };
+  const story = (a: Article): Topic => ({ lines: [a.title, a.followUp ? `Ce qui a changé : ${a.followUp.change}` : null, ...sentencesOf(a.summary, 1)], cue: { title: a.title, image: a.cover, href: b ? `/article/${b.date}/${encodeURIComponent(a.id)}` : undefined } });
   const summary = (text: string) => sentencesOf(text, 2);
 
   add("accueil", "Bonjour", say([
@@ -151,19 +169,19 @@ export function buildVoiceScript(i: VoiceInput): VoiceChapter[] {
     const news = [...b.news.world, ...b.news.france, ...b.news.paris];
     const rank = { lead: 0, major: 1, standard: 2, brief: 3 } as const;
     const top = [...news].sort((x, y) => Number(y.id === b.headlineArticleId) - Number(x.id === b.headlineArticleId) || rank[x.importance ?? "standard"] - rank[y.importance ?? "standard"]).slice(0, 4);
-    add("actualites", "À la une", say(top.flatMap((a) => [a.title, ...sentencesOf(a.summary, 1)])));
-    const alerts = b.technology.securityAlerts.filter((a) => a.severity === "critical" || a.severity === "high").slice(0, 1);
-    add("tech", "Tech et IA", say([
-      ...alerts.map((a) => `Alerte de sécurité : ${a.title}`),
-      ...b.technology.articles.slice(0, 2).flatMap((a) => [a.title, ...sentencesOf(a.summary, 1)]),
-    ]));
+    addTopics("actualites", "À la une", top.map(story));
   }
   const psgNews = b?.psg.news[0];
-  add("football", "Paris Saint-Germain", say([
-    i.psg.last ? matchLine(i.psg.last, "last") : null,
-    i.psg.next ? matchLine(i.psg.next, "next") : null,
-    ...(psgNews ? [psgNews.title, ...sentencesOf(psgNews.summary, 1)] : []),
-  ]));
+  addTopics("football", "Paris Saint-Germain", [
+    { lines: [i.psg.last ? matchLine(i.psg.last, "last") : null, i.psg.next ? matchLine(i.psg.next, "next") : null], cue: { title: "Paris Saint-Germain", href: "/psg" } },
+    ...(psgNews ? [story(psgNews)] : []),
+  ]);
+  if (b) {
+    const alerts = b.technology.securityAlerts.filter((a) => a.severity === "critical" || a.severity === "high").slice(0, 1);
+    addTopics("tech", "Tech et IA", [...alerts.map((a) => ({ lines: [`Alerte de sécurité : ${a.title}`], cue: { title: a.title, href: "/tech" } })), ...b.technology.articles.slice(0, 2).map(story)]);
+    addTopics("jeux", "Jeux vidéo", b.gaming.articles.slice(0, 2).map(story));
+  }
+  addTopics("decouvertes", "Découvertes pour tes projets", (i.discoveries ?? []).slice(0, 3).map((d) => ({ lines: [`Pour ${d.project}, ${d.name}`, ...sentencesOf(d.summary, 1)], cue: { title: d.name, image: d.image, href: d.href } })));
   const sh = current?.shabbat;
   add("chabbat", "Chabbat", weekdayOf(i.date) === 5 && sh ? say([
     sh.candleLighting ? `Allumage des bougies à ${formatTime(sh.candleLighting)}` : null,
@@ -171,5 +189,6 @@ export function buildVoiceScript(i: VoiceInput): VoiceChapter[] {
     sh.parasha ? `La paracha est ${sh.parasha}` : null,
   ]) : []);
   if (current?.motivation) add("conclusion", "Pour bien démarrer", say([...sentencesOf(current.motivation.text, 3), current.motivation.tip ?? null]));
+  if (current?.anecdote) addTopics("anecdote", "L'anecdote", [{ lines: [current.anecdote.title, ...sentencesOf(current.anecdote.text, 3)], cue: { title: current.anecdote.title } }]);
   return out;
 }

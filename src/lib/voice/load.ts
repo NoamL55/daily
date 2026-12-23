@@ -7,7 +7,23 @@ import type { Briefing } from "../schema/briefing";
 import { getWeather } from "../services/weather";
 import { addDays, parisParts } from "../time";
 import { loadPlan } from "../trips/load";
-import { buildVoiceScript, type VoiceChapter } from "./script";
+import { loadInnovations } from "../innovations";
+import { buildVoiceScript, type Discovery, type VoiceChapter } from "./script";
+
+const PROJECTS = [["dars", "DARS", "/innovations/dars", "darsInnovations"], ["le-dernier-soleil", "Le Dernier Soleil", "/innovations/dernier-soleil", "lastSunInnovations"]] as const;
+/** Fiches citées par l'édition lue, avec leur nom réel ; une fiche introuvable est ignorée. */
+async function discoveries(b: Briefing | null): Promise<Discovery[]> {
+  if (!b) return [];
+  const lists = await Promise.all(PROJECTS.map(async ([key, project, href, field]) => {
+    if (!b[field].length) return [];
+    const items = (await loadInnovations(key).catch(() => null))?.file.items ?? [];
+    return b[field].flatMap((ref) => {
+      const f = items.find((x) => x.id === ref.id);
+      return f ? [{ name: f.name, project, summary: ref.note?.trim() || f.useCase, image: f.images?.find((x) => x.kind !== "logo"), href: `${href}?fiche=${encodeURIComponent(f.id)}` }] : [];
+    }).slice(0, 2);
+  }));
+  return lists.flat();
+}
 
 /** Rassemble ce que l'accueil affiche déjà. Une source en panne retire son chapitre, sans bloquer les autres. */
 export async function loadVoiceChapters(o: { briefing: Briefing | null; today: string; isToday: boolean; archiveDate: string | null }): Promise<VoiceChapter[]> {
@@ -30,5 +46,6 @@ export async function loadVoiceChapters(o: { briefing: Briefing | null; today: s
     weather: weather ? { location: weather.location, temperature: weather.current.temperature, label: weather.current.label, min: weather.today.min, max: weather.today.max } : null,
     psg: { next: football?.next.value.find((m) => m.status === "scheduled") ?? null, last: football?.last.value.find((m) => m.status === "finished" && m.score) ?? null },
     tomorrow: tomorrow?.message ?? null,
+    discoveries: await discoveries(o.isToday || archive ? briefing : null),
   });
 }

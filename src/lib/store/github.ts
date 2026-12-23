@@ -1,5 +1,5 @@
 import { recordRun } from "@/lib/service-runs";
-import { DATE_RE, PROJECT_RE, UPDATE_NAME_RE, StoreError, type BriefingStore, type FileIndex, type VersionInfo } from "./types";
+import { AUDIO_NAME_RE, DATE_RE, PROJECT_RE, UPDATE_NAME_RE, StoreError, type BriefingStore, type FileIndex, type VersionInfo } from "./types";
 
 type TreeEntry = { path: string; sha: string; type: string };
 type Tree = { entries: Map<string, string>; etag: string | null; fetchedAt: number };
@@ -16,6 +16,7 @@ export class GithubStore implements BriefingStore {
   readonly kind = "github" as const;
   private tree: Tree | null = null;
   private readonly blobs = new Map<string, string>();
+  private readonly sounds = new Map<string, Buffer>();
 
   constructor(
     private readonly repo: string,
@@ -160,6 +161,20 @@ export class GithubStore implements BriefingStore {
 
   readProfile() {
     return this.readPath("PROFIL.md");
+  }
+  async readAudio(date: string, name: string) {
+    if (!DATE_RE.test(date) || !AUDIO_NAME_RE.test(name)) return null;
+    const sha = (await this.loadTree()).entries.get(`${this.dataDir}/audio/${date}/${name}`);
+    if (!sha) return null;
+    const known = this.sounds.get(sha);
+    if (known) return known;
+    const res = await this.api(`/git/blobs/${sha}`, { raw: true });
+    if (!res.ok) throw new StoreError(`Lecture impossible (${res.status})`, "unavailable");
+    const data = Buffer.from(await res.arrayBuffer());
+    // Safari demande un même fichier en plusieurs morceaux : les derniers restent en mémoire.
+    if (this.sounds.size >= 4) this.sounds.delete(this.sounds.keys().next().value as string);
+    this.sounds.set(sha, data);
+    return data;
   }
   readHardware() {
     return this.readPath(`${this.dataDir}/materiel.json`);
