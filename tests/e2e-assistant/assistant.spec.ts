@@ -122,7 +122,7 @@ test("l'historique montre l'ancienne et la nouvelle salle", async ({ page }) => 
 test("l'accueil se réorganise, masque un bloc et revient à l'origine", async ({ page }) => {
   await page.goto("/reglages#accueil");
   await page.getByRole("button", { name: "Afficher Mails importants" }).click();
-  await page.getByRole("button", { name: "Monter Planning" }).click();
+  await page.getByRole("button", { name: "Descendre Planning" }).click();
   await page.getByRole("group", { name: "Taille de Planning" }).getByRole("button", { name: "Grand" }).click();
   await expect(page.getByText("Enregistré.", { exact: true })).toBeVisible();
   await page.goto("/");

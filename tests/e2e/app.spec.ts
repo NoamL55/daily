@@ -54,21 +54,22 @@ test.describe("accès et confidentialité", () => {
 test.describe("application", () => {
   test.beforeEach(async ({ page }) => login(page));
 
-  test("toutes les rubriques s'affichent sans erreur ni chevauchement", async ({ page }, info) => {
-    test.setTimeout(240_000);
+  // Un test par groupe de pages : un échec désigne tout de suite le groupe, et aucun délai n'est allongé.
+  for (let part = 0; part < 4; part++) test(`les rubriques s'affichent sans erreur ni chevauchement (${part + 1} sur 4)`, async ({ page }, info) => {
+    test.setTimeout(90_000);
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && !/Failed to load resource|upload\.wikimedia|net::ERR/.test(m.text()) && errors.push(`${page.url()} : ${m.text()}`));
     page.on("pageerror", (e) => errors.push(`${page.url()} : ${e.message}`));
     await fs.mkdir(SHOTS, { recursive: true });
     const overlaps: string[] = [];
-    for (const url of PAGES) {
+    for (const url of PAGES.filter((_, i) => i % 4 === part)) {
       const res = await page.goto(url, { waitUntil: "networkidle" });
       expect(res!.status(), url).toBe(200);
       expect(res!.headers()["cache-control"], url).toContain("no-store");
       await expect(page.locator("main h1").first(), url).toBeVisible();
       await page.waitForTimeout(700);
       for (const issue of await findOverlaps(page)) overlaps.push(`${url} : ${issue}`);
-      await page.screenshot({ path: path.join(SHOTS, `${info.project.name}-${url.replace(/[^a-z0-9]+/gi, "_") || "accueil"}.png`), fullPage: true });
+      await page.screenshot({ path: path.join(SHOTS, `${info.project.name}-${url.replace(/[^a-z0-9]+/gi, "_") || "accueil"}.png`), fullPage: true, scale: "css" });
     }
     expect(errors, "erreurs console").toEqual([]);
     expect(overlaps, "chevauchements").toEqual([]);
@@ -170,7 +171,7 @@ test.describe("application", () => {
     await page.goto("/recherche?q=d%C3%A9mo");
     await expect(page.locator("main").getByRole("link").filter({ hasText: /DÉMO/i }).first()).toBeVisible();
     await page.goto("/recherche?q=zzzzintrouvablezzzz");
-    await expect(page.locator("main")).toContainText(/Aucun résultat/i);
+    await expect(page.getByRole("main")).toContainText(/Aucun résultat/i);
   });
 
   test("actualisation partielle par l'API : visible sans redéploiement, sans écraser le reste", async ({ page, request }) => {

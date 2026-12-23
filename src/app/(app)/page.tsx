@@ -155,9 +155,13 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
     return `${className} ${size ? SIZE_CLASS[size] : (origin[id] ?? "")}`.trim();
   };
 
+  // Le résumé ne répète pas ce que les cartes de la journée montrent déjà ; une carte masquée y revient.
+  const hidden = new Set(layout?.blocks.filter((b) => b.hidden).map((b) => b.id));
+  const shownAbove = new Set<string>((["planning", "transports", "meteo", "mails"] as const).filter((id) => !hidden.has(id)));
+
   const blocks: Record<HomeBlockId, React.ReactNode> = {
     resume: (
-      <div className={place("resume", "min-w-0")}><BriefingDigest groups={digest} /></div>
+      <div className={place("resume", "min-w-0")}><BriefingDigest groups={digest.filter((g) => !shownAbove.has(g.id))} /></div>
     ),
     planning: !schedule.length ? (
       <EmptyCard index={1} tone="planning" icon={<CalendarDays size={17} />} title="Planning" href={link("/planning")} status="Rien de prévu" className={place("planning", "")}>Aucun événement connu pour cette journée.</EmptyCard>

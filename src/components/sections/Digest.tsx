@@ -32,7 +32,7 @@ export function BriefingDigest({ groups, className = "" }: { groups: DigestGroup
         {total ? <span className="num whitespace-nowrap text-[13px] text-fg3">{total} élément{total > 1 ? "s" : ""}<span className="max-md:hidden"> · {groups.length} rubrique{groups.length > 1 ? "s" : ""}</span></span> : null}
       </div>
       {groups.length ? (
-        <div className="gap-3 md:columns-2[&>*]:mb-3 [&>*:last-child]:mb-0">
+        <div className="gap-3 md:columns-2 [&>*]:mb-3">
           {groups.map((group) => {
             const Icon = ICONS[group.id];
             return (
