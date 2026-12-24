@@ -7,6 +7,7 @@ import { ArticleCard, SECTION_META, articleHref, readingMinutes } from "@/compon
 import { GameFacts, TrailerEmbed } from "@/components/sections/Gaming";
 import { Card, Chip } from "@/components/ui/Card";
 import { FavoriteButton } from "@/components/ui/FavoriteButton";
+import { OpinionButtons } from "@/components/ui/OpinionButtons";
 import { Gallery } from "@/components/ui/Gallery";
 import { ConfirmationBadge } from "@/components/ui/Meta";
 import { Photo } from "@/components/ui/Photo";
@@ -149,6 +150,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ date: 
               <span className="inline-flex items-center gap-1.5"><ShieldCheck size={14} aria-hidden />{article.checkedAt ? `Vérifié le ${formatDateTime(article.checkedAt)}` : "Dernière vérification non communiquée"}</span>
               {article.confirmation ? <ConfirmationBadge value={article.confirmation} /> : null}
             </div>
+            <OpinionButtons title={article.title} section={favorite.section} />
             <FavoriteButton item={favorite} withLabel />
           </div>
         </header>

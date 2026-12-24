@@ -362,6 +362,10 @@ export const MIGRATIONS: string[] = [
     retired_at TIMESTAMPTZ
   )`,
   `CREATE INDEX IF NOT EXISTS oauth_tokens_grant ON oauth_tokens (grant_id)`,
+  // D'où vient l'accès : l'application de l'ordinateur, ou ChatGPT dans le cloud. Avant cette colonne, seule l'application était connectée.
+  `ALTER TABLE oauth_grants ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'bureau'`,
+  // Une seule rédaction à la fois (src/lib/connector/lease.ts).
+  `CREATE TABLE IF NOT EXISTS writer_leases (key TEXT PRIMARY KEY, holder TEXT NOT NULL, kind TEXT NOT NULL, until TIMESTAMPTZ NOT NULL)`,
 ];
 
 /** Empreinte du schéma : une base déjà à jour se reconnaît en une seule requête, au lieu de rejouer chaque instruction. */

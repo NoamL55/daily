@@ -6,7 +6,7 @@ export type NavIcon =
   | "news" | "world" | "france" | "paris" | "tech" | "innovation" | "gaming" | "videos"
   | "psg" | "football" | "live" | "standings"
   | "dars" | "lastsun" | "github"
-  | "shabbat" | "favorites" | "archives" | "search" | "notifications" | "settings";
+  | "shabbat" | "favorites" | "archives" | "search" | "notifications" | "memory" | "settings";
 
 export type NavItem = {
   href: string;
@@ -92,6 +92,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/favoris", label: "Favoris", icon: "favorites" },
       { href: "/archives", label: "Archives", icon: "archives" },
       { href: "/recherche", label: "Recherche", icon: "search" },
+      { href: "/memoire", label: "Ma mémoire", icon: "memory", short: "Mémoire" },
       { href: "/reglages", label: "Réglages", icon: "settings" },
     ],
   },

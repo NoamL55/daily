@@ -17,6 +17,11 @@ N'invente aucune information, source, image ni score. Une rubrique sans nouveaut
 
 const patchOf = (m: { patch: object }) => m.patch;
 
+/** Ajout quand le propriétaire a aussi accordé la lecture de sa mémoire. */
+export const PROFILE_INSTRUCTIONS = `
+Juste après etat_daily, appelle lire_profil : c'est ce qui rend ce journal personnel. Choisis les sujets d'après lui et dis pourquoi ils le concernent, sans rien inventer sur lui.
+À la fin, si tu as appris quelque chose d'utile et de durable, propose-le avec proposer_memoire. Lui seul confirme.`;
+
 /** Formats exacts, tirés des modèles du guide de publication (docs/modele). */
 export const MODELS = {
   edition: { outil: "publier_edition", champ: "edition", exemple: { ...edition, note: undefined } },
@@ -35,5 +40,6 @@ export const RULES = [
   "Même id : l'article est mis à jour. Nouvel id : il est ajouté. Pour en retirer un : { \"id\": \"…\", \"_delete\": true }.",
   "Un sujet déjà présenté est masqué, sauf évolution réelle décrite dans followUp.change.",
   "Les textes [DÉMO] des modèles sont fictifs : ne les publie jamais.",
+  "Pour n'ajouter qu'à une rubrique vide : seulement_si_vide: true. DAILY vérifie lui-même et ne touche pas à ce qui existe.",
   "schemaVersion, generatedAt et updatedAt sont remplis par DAILY avec l'heure réelle : inutile de les calculer.",
 ];

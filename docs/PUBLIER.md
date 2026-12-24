@@ -7,6 +7,8 @@ Seule procédure à suivre. En cas de contradiction avec un autre document, cett
 - **Les outils de DAILY sont disponibles** (`etat_daily`, `publier_edition`, `completer_edition`, `verifier_visibilite`) : utilise-les, dans cet ordre, une rubrique à la fois. `modele_edition` donne chaque format. L'édition est en ligne aussitôt, et tu peux dire « publiée » quand la réponse contient `visible: true`. N'écris pas en plus dans GitHub : DAILY y dépose lui-même une copie.
 - **Ils manquent ou échouent deux fois de suite** : passe par GitHub, avec la procédure ci-dessous. Signale-le au propriétaire.
 
+- **`redactionEnCours` dans une réponse** : un autre ChatGPT remplit déjà cette édition. N'écris rien, ni par GitHub.
+
 Les règles de contenu de cette page valent pour les deux canaux.
 
 ## En bref, par GitHub
@@ -68,6 +70,7 @@ Domaines DARS : modèles IA locaux, quantification, inférence GPU, mémoire et 
 ## Contexte du propriétaire
 
 - `data/contexte.json` : agenda des 7 prochains jours, s'il a activé le partage. Au-delà de 24 h (`genereLe`), considère-le comme périmé.
+- `lire_profil`, juste après `etat_daily` : la mémoire du propriétaire. C'est elle qui rend le journal personnel. Sans cet outil : `data/profile/memoire.json`, s'il existe. Suis `confirme`, traite `aConfirmer` comme une piste, ignore `depasse`.
 - `PROFIL.md` : goûts et priorités, à suivre seulement s'il porte la ligne « Validé le ».
 - Absent ou périmé : n'invente rien sur sa journée. DAILY affiche déjà le planning, le réveil et les trajets.
 

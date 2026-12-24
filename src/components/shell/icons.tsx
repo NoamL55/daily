@@ -2,6 +2,7 @@ import {
   Archive,
   Bell,
   Bookmark,
+  Brain,
   BookOpen,
   CalendarClock,
   CalendarDays,
@@ -77,5 +78,6 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   archives: Archive,
   search: Search,
   notifications: Bell,
+  memory: Brain,
   settings: Settings2,
 };

@@ -3,7 +3,7 @@ import { databaseConfigured, db } from "./db/client";
 import { sanitizeRunText } from "./service-runs";
 
 /** D'où vient une publication. */
-export const CHANNELS = { connecteur: "Connecteur ChatGPT", api: "API", admin: "Administration", github: "Dépôt GitHub" } as const;
+export const CHANNELS = { connecteur: "ChatGPT sur l'ordinateur", cloud: "ChatGPT dans le cloud", api: "API", admin: "Administration", github: "Dépôt GitHub" } as const;
 export type Channel = keyof typeof CHANNELS;
 export type PublicationEvent = { at: string; channel: Channel; action: string; edition: string | null; ok: boolean; visible: boolean | null; ms: number | null; errors: string[] };
 /** Action notée pour un simple contrôle, à ne pas confondre avec une publication. */

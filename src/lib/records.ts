@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { MemoryEntrySchema } from "./memory";
 
 /**
  * Données personnelles partagées entre les appareils, une valeur par clé et la plus récente l'emporte.
  * Chaque réglage a sa propre clé : modifier une note ici et une priorité ailleurs garde les deux.
  * Module pur, commun au navigateur et au serveur.
  */
-export const SCOPES = ["favorites", "dars", "le-dernier-soleil", "materiel", "options"] as const;
+export const SCOPES = ["favorites", "dars", "le-dernier-soleil", "materiel", "options", "memoire"] as const;
 export type Scope = (typeof SCOPES)[number];
 export type Entry = { value: unknown; at: string };
 export type Records = Record<string, Entry>;
@@ -48,6 +49,8 @@ export const MachineSchema = z.object({
 export type Machine = z.infer<typeof MachineSchema>;
 
 export const AudioOptionsSchema = z.object({ speed: z.number().min(0.5).max(2), view: z.enum(["images", "texte", "audio"]) }).partial();
+/** Copie de la mémoire dans le dépôt privé, pour un ChatGPT qui ne peut lire que GitHub. Éteinte tant que le propriétaire ne l'a pas demandée. */
+export const MemoryOptionsSchema = z.object({ copy: z.boolean() });
 
 const ITEM = /^[a-z0-9][a-z0-9._-]{0,119}\|(note|priority|stage)$/i;
 
@@ -61,7 +64,8 @@ export function cleanValue(scope: Scope, key: string, value: unknown): unknown {
   };
   if (scope === "favorites") return key ? pick(FavoriteSchema) : undefined;
   if (scope === "materiel") return /^[a-z0-9-]{1,40}$/.test(key) ? pick(MachineSchema) : undefined;
-  if (scope === "options") return key === "audio" ? pick(AudioOptionsSchema) : undefined;
+  if (scope === "options") return key === "audio" ? pick(AudioOptionsSchema) : key === "memoire" ? pick(MemoryOptionsSchema) : undefined;
+  if (scope === "memoire") return /^[a-z0-9-]{1,60}$/.test(key) ? pick(MemoryEntrySchema) : undefined;
   if (!ITEM.test(key)) return undefined;
   const field = key.slice(key.indexOf("|") + 1);
   if (field === "note") return pick(z.string().max(8000));

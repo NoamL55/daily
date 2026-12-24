@@ -192,6 +192,12 @@ export class GithubStore implements BriefingStore {
   readHardware() {
     return this.readPath(`${this.dataDir}/materiel.json`);
   }
+  readMemoryStart() {
+    return this.readPath(`${this.dataDir}/profile/depart.json`);
+  }
+  writeMemory(json: string) {
+    return this.writePath(`${this.dataDir}/profile/memoire.json`, json, "Mémoire personnelle pour ChatGPT");
+  }
   writeContext(json: string, message: string) {
     return this.writePath(`${this.dataDir}/contexte.json`, json, message);
   }

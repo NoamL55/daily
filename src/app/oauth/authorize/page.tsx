@@ -25,7 +25,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
             <ul className="well mt-5 list-disc space-y-1.5 py-3.5 pl-8 pr-4 text-[14.5px]">
               {check.request.scopes.map((s) => <li key={s}>{SCOPES[s]}</li>)}
             </ul>
-            <p className="mt-3 text-[13.5px] text-fg2">Il ne verra ni ton agenda, ni tes notes, ni tes trajets, et ne pourra rien effacer : chaque version reste dans l&apos;historique. Tu peux couper cet accès dans Réglages, Administration.</p>
+            <p className="mt-3 text-[13.5px] text-fg2">Il ne verra ni ton agenda, ni tes notes, ni tes trajets, et ne pourra rien effacer : chaque version reste dans l&apos;historique. Cette connexion ne coupe pas celle de l&apos;autre ChatGPT (cloud ou ordinateur). Tu peux couper chaque accès dans Réglages, Administration.</p>
             {isDesktopRedirect(check.request.redirectUri) ? <p className="well mt-3 px-4 py-3 text-[13.5px]">Demande faite par une application de <strong>cet ordinateur</strong>. Accepte seulement si tu viens de cliquer sur la connexion dans l&apos;application ChatGPT.</p> : null}
             <ConsentForm params={raw} />
           </>

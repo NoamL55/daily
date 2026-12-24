@@ -4,11 +4,13 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { loadBriefing } from "@/lib/briefings";
 import { confirmPublication } from "@/lib/confirm";
-import type { Scope } from "@/lib/oauth/server";
+import { MEMORY_CATEGORIES, MEMORY_CATEGORY_KEYS, MEMORY_TEXT_MAX } from "@/lib/memory";
+import { profileForChatgpt, suggestMemory, syncMemoryCopy } from "@/lib/memory-store";
+import { KINDS, type GrantKind, type Scope } from "@/lib/oauth/server";
 import { pokeSoon } from "@/lib/notifications/loop";
 import { publicationState } from "@/lib/publication";
 import { CHECK, logPublication } from "@/lib/publication-log";
-import { publishBriefing, publishUpdate, type PublishResult } from "@/lib/publish";
+import { onlyEmpty, publishBriefing, publishUpdate, type PublishResult } from "@/lib/publish";
 import { reviewEdition } from "@/lib/review";
 import { SCHEMA_VERSION } from "@/lib/schema/briefing";
 import { parseLoose } from "@/lib/schema/salvage";
@@ -16,7 +18,8 @@ import { getStore, StoreError } from "@/lib/store";
 import { DATE_RE } from "@/lib/store/types";
 import { formatTime, todayParis } from "@/lib/time";
 import { checkVisible } from "@/lib/visibility";
-import { INSTRUCTIONS, MODELS, MODEL_NAMES, RULES } from "./guide";
+import { INSTRUCTIONS, MODELS, MODEL_NAMES, PROFILE_INSTRUCTIONS, RULES } from "./guide";
+import { alone, claimWriter, otherWriter, type Busy } from "./lease";
 
 type Json = Record<string, unknown>;
 
@@ -46,10 +49,18 @@ async function stamped(input: Json, date: string, now: Date): Promise<Json> {
   return { ...input, schemaVersion: SCHEMA_VERSION, date, status, generatedAt: at, updatedAt: at };
 }
 
-/** Outils offerts à ChatGPT. Aucun ne lit l'agenda, les notes, les trajets ni les réglages, et aucun ne supprime. */
-export function connectorServer(context: { scopes: Scope[]; origin: string }): McpServer {
-  const { origin } = context;
-  const server = new McpServer({ name: "DAILY", version: "2.0.0-beta.2" }, { instructions: INSTRUCTIONS });
+const busyMessage = (b: Busy) => `Une autre rédaction est en cours (${KINDS[b.kind]}), jusqu'à ${formatTime(b.until)} au plus tard. N'écris rien pour cette date : arrête-toi, ou relis etat_daily après cette heure.`;
+
+/**
+ * Outils offerts à ChatGPT. Aucun ne lit l'agenda, les notes, les trajets ni les réglages, et aucun ne supprime.
+ * Les outils de la mémoire n'apparaissent que si le propriétaire a accordé ce droit.
+ */
+export function connectorServer(context: { grant: string; kind: GrantKind; scopes: Scope[]; origin: string }): McpServer {
+  const { origin, grant, kind } = context;
+  const channel = kind === "cloud" ? "cloud" : "connecteur";
+  const canReadProfile = context.scopes.includes("profile:read");
+  const canSuggest = context.scopes.includes("profile:suggest");
+  const server = new McpServer({ name: "DAILY", version: "2.0.0-beta.3" }, { instructions: INSTRUCTIONS + (canReadProfile && canSuggest ? PROFILE_INSTRUCTIONS : "") });
 
   /** Droit exigé, erreurs lisibles, et trace de tout échec dans l'administration. */
   const guarded = <A>(scope: Scope, action: string, run: (args: A, startedAt: number) => Promise<CallToolResult>) => async (args: A): Promise<CallToolResult> => {
@@ -59,13 +70,19 @@ export function connectorServer(context: { scopes: Scope[]; origin: string }): M
       return await run(args, startedAt);
     } catch (error) {
       const message = error instanceof StoreError ? error.message : "Erreur interne de DAILY";
-      await logPublication({ channel: "connecteur", action, edition: null, ok: false, visible: null, ms: Date.now() - startedAt, errors: [message] });
+      await logPublication({ channel, action, edition: null, ok: false, visible: null, ms: Date.now() - startedAt, errors: [message] });
       return answer({ enregistree: false, visible: false, erreur: message, suite: "Réessaie dans une minute. Si l'échec se répète, dis-le au propriétaire : l'édition n'est pas en ligne." }, true);
     }
   };
   const read = (scope: Scope = "briefing:read") => ({ annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false, idempotentHint: true }, _meta: { securitySchemes: [{ type: "oauth2", scopes: [scope] }] } });
   // Écriture sans perte : chaque version précédente reste dans l'historique et se restaure depuis l'administration.
-  const write = { annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: true }, _meta: { securitySchemes: [{ type: "oauth2", scopes: ["briefing:publish"] }] } };
+  const write = (scope: Scope = "briefing:publish") => ({ annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: true }, _meta: { securitySchemes: [{ type: "oauth2", scopes: [scope] }] } });
+  /** Refus si l'autre ChatGPT remplit déjà cette date. */
+  const reserved = async (date: string): Promise<CallToolResult | null> => {
+    if (!DATE_RE.test(date)) return null;
+    const other = await claimWriter(date, grant, kind);
+    return other ? answer({ enregistree: false, visible: false, date, redactionEnCours: { par: KINDS[other.kind], jusqua: other.until }, erreur: busyMessage(other) }, true) : null;
+  };
 
   server.registerTool("etat_daily", {
     title: "État de DAILY",
@@ -75,10 +92,12 @@ export function connectorServer(context: { scopes: Scope[]; origin: string }): M
   }, guarded("briefing:read", "lecture de l'état", async ({ date }: { date?: string }) => {
     const now = new Date();
     const today = todayParis(now);
-    const state = await publicationState(date ?? today, now);
+    const [state, other] = await Promise.all([publicationState(date ?? today, now), otherWriter(date ?? today, grant, now)]);
     return answer({
-      aujourdhui: today, heureDeParis: formatTime(now.toISOString()), ...state,
-      suite: !state.edition.enregistree ? "Aucune édition pour cette date : commence par publier_edition." : state.edition.valide ? "Complète les rubriques vides avec completer_edition, puis verifier_visibilite." : "Édition illisible : renvoie-la avec publier_edition après correction.",
+      aujourdhui: today, heureDeParis: formatTime(now.toISOString()),
+      connexion: { origine: KINDS[kind], peutPublier: context.scopes.includes("briefing:publish"), peutLireLaMemoire: canReadProfile, peutProposerUnSouvenir: canSuggest },
+      redactionEnCours: other ? { par: KINDS[other.kind], jusqua: other.until } : null, ...state,
+      suite: other ? busyMessage(other) : !state.edition.enregistree ? "Aucune édition pour cette date : commence par publier_edition." : state.edition.valide ? "Complète les rubriques vides avec completer_edition, puis verifier_visibilite." : "Édition illisible : renvoie-la avec publier_edition après correction.",
     });
   }));
 
@@ -106,7 +125,7 @@ export function connectorServer(context: { scopes: Scope[]; origin: string }): M
   /** Publie, réveille la notification du matin, puis constate le résultat. */
   const finish = async (result: PublishResult, date: string, action: string, startedAt: number) => {
     if (result.ok && result.status !== "unchanged") pokeSoon();
-    const done = await confirmPublication(result, { date, channel: "connecteur", action, origin, startedAt });
+    const done = await confirmPublication(result, { date, channel, action, origin, startedAt });
     return answer(done, !result.ok);
   };
 
@@ -118,11 +137,13 @@ export function connectorServer(context: { scopes: Scope[]; origin: string }): M
       date: DateInput,
       accepter_partiel: z.boolean().optional().describe("true : publie en écartant les éléments mal remplis, listés dans la réponse. À n'utiliser qu'après une première erreur impossible à corriger."),
     },
-    ...write,
+    ...write(),
   }, guarded("briefing:publish", "édition", async (args: { edition: z.infer<typeof JsonInput>; date?: string; accepter_partiel?: boolean }, startedAt) => {
     const now = new Date();
     const input = objectOf(args.edition);
     const date = args.date ?? (input.ok && typeof input.data.date === "string" && DATE_RE.test(input.data.date) ? input.data.date : todayParis(now));
+    const refused = input.ok ? await reserved(date) : null;
+    if (refused) return refused;
     const result: PublishResult = input.ok ? await publishBriefing(await stamped(input.data, date, now), "connecteur", { tolerant: args.accepter_partiel }) : { ok: false, status: "invalid", errors: input.errors };
     return finish(result, date, "édition", startedAt);
   }));
@@ -133,14 +154,32 @@ export function connectorServer(context: { scopes: Scope[]; origin: string }): M
     inputSchema: {
       rubriques: JsonInput.describe("Seulement les rubriques à modifier, au format donné par modele_edition."),
       date: DateInput,
+      seulement_si_vide: z.boolean().optional().describe("true : n'écrit que dans les rubriques encore vides. DAILY le vérifie au moment d'écrire et laisse le reste intact."),
       note: z.string().max(200).optional().describe("Ce que contient cet envoi, en quelques mots"),
     },
-    ...write,
-  }, guarded("briefing:publish", "rubrique", async (args: { rubriques: z.infer<typeof JsonInput>; date?: string; note?: string }, startedAt) => {
+    ...write(),
+  }, guarded("briefing:publish", "rubrique", async (args: { rubriques: z.infer<typeof JsonInput>; date?: string; seulement_si_vide?: boolean; note?: string }, startedAt) => {
     const date = args.date ?? todayParis();
     const input = objectOf(args.rubriques);
     // Un fichier d'actualisation entier est accepté : seule sa partie `patch` compte.
     const patch = input.ok && input.data.patch && typeof input.data.patch === "object" ? (input.data.patch as Json) : input.ok ? input.data : null;
+    const refused = patch ? await reserved(date) : null;
+    if (refused) return refused;
+    if (patch && args.seulement_si_vide) {
+      const done = await alone(`vide:${date}`, kind, async () => {
+        getStore().refresh?.(); // une autre instance vient peut-être d'écrire
+        const shown = await loadBriefing(date);
+        if (!shown?.ok) return { skipped: [], result: null };
+        const free = onlyEmpty(shown.value.briefing, patch);
+        return { skipped: free.skipped, result: Object.keys(free.patch).length ? await publishUpdate(date, free.patch, "connecteur", { note: args.note }) : null };
+      });
+      if (!done) return answer({ enregistree: false, visible: false, date, erreur: "Un ajout identique est en cours. Relis etat_daily avant de réessayer." }, true);
+      if (done.skipped.length && !done.result) return answer({ date, modifiee: false, dejaRemplies: done.skipped, suite: "Rien n'a été changé : ces rubriques avaient déjà du contenu." });
+      if (done.result) {
+        const confirmed = await finish(done.result, date, args.note ? `rubrique : ${args.note}` : "rubrique", startedAt);
+        return done.skipped.length ? answer({ ...confirmed.structuredContent, dejaRemplies: done.skipped }, Boolean(confirmed.isError)) : confirmed;
+      }
+    }
     let result: PublishResult = patch ? await publishUpdate(date, patch, "connecteur", { note: args.note }) : { ok: false, status: "invalid", errors: input.ok ? [] : input.errors };
     if (!result.ok && result.status === "not-found") result = { ...result, errors: [`Aucune édition pour le ${date} : appelle d'abord publier_edition.`] };
     return finish(result, date, args.note ? `rubrique : ${args.note}` : "rubrique", startedAt);
@@ -155,9 +194,36 @@ export function connectorServer(context: { scopes: Scope[]; origin: string }): M
     const day = date ?? todayParis();
     const loaded = await loadBriefing(day);
     const seen = await checkVisible(day, origin);
-    await logPublication({ channel: "connecteur", action: CHECK, edition: day, ok: seen.visible, visible: seen.visible, ms: Date.now() - startedAt, errors: seen.reason ? [seen.reason] : [] });
+    await logPublication({ channel, action: CHECK, edition: day, ok: seen.visible, visible: seen.visible, ms: Date.now() - startedAt, errors: seen.reason ? [seen.reason] : [] });
     return answer({ date: day, enregistree: loaded !== null, valide: Boolean(loaded?.ok), visible: seen.visible, controle: { fait: seen.checkedAt, page: seen.page, essais: seen.attempts, raison: seen.reason } });
   }));
+
+  if (canReadProfile) {
+    server.registerTool("lire_profil", {
+      title: "Mémoire du propriétaire",
+      description: "À appeler juste après etat_daily. Goûts, sujets à éviter, projets, appareils, avis sur les innovations et titres gardés, tels que le propriétaire les a confirmés. Sert à choisir les sujets et à expliquer pourquoi ils le concernent.",
+      inputSchema: {},
+      ...read("profile:read"),
+    }, guarded("profile:read", "lecture de la mémoire", async () => answer(await profileForChatgpt())));
+  }
+  if (canSuggest) {
+    server.registerTool("proposer_memoire", {
+      title: "Proposer un souvenir",
+      description: "Propose des informations durables sur le propriétaire, déduites d'un fait précis. Elles restent « à confirmer » jusqu'à son accord. Ne modifie ni n'efface rien. Jamais de donnée de santé, d'adresse, d'identifiant ni d'information sur une autre personne.",
+      inputSchema: {
+        elements: z.array(z.object({
+          categorie: z.enum(MEMORY_CATEGORY_KEYS).describe(Object.entries(MEMORY_CATEGORIES).map(([k, v]) => `${k} : ${v}`).join(", ")),
+          texte: z.string().min(2).max(MEMORY_TEXT_MAX),
+          raison: z.string().min(2).max(300).describe("Le fait précis qui te le fait penser"),
+        })).min(1).max(5),
+      },
+      ...write("profile:suggest"),
+    }, guarded("profile:suggest", "proposition de souvenir", async ({ elements }: { elements: Parameters<typeof suggestMemory>[0] }) => {
+      const result = await suggestMemory(elements);
+      if (result.ajoutees.length) await syncMemoryCopy().catch(() => {});
+      return answer({ ...result, suite: "Le propriétaire les verra dans DAILY, page Ma mémoire. Ne les traite pas comme confirmées." });
+    }));
+  }
 
   return server;
 }

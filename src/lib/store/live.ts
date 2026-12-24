@@ -246,6 +246,8 @@ export class LiveStore implements BriefingStore {
   readProfile() { return this.base.readProfile(); }
   readAudio(date: string, name: string) { return this.base.readAudio(date, name); }
   readHardware() { return this.base.readHardware(); }
+  readMemoryStart() { return this.base.readMemoryStart(); }
+  writeMemory(json: string) { return this.base.writeMemory(json); }
   writeContext(json: string, message: string) { return this.base.writeContext(json, message); }
   writePublicationStatus(json: string) { return this.base.writePublicationStatus(json); }
   strayEditions(date: string) { return this.base.strayEditions(date); }

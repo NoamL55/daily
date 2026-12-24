@@ -1,7 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { clientIp, rateLimit } from "@/lib/auth/ratelimit";
 import { connectorServer } from "@/lib/connector/tools";
-import { verifyAccess } from "@/lib/oauth/server";
+import { SCOPES, verifyAccess } from "@/lib/oauth/server";
 import { publicOrigin } from "@/lib/public-origin";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ async function handle(request: Request): Promise<Response> {
   const origin = publicOrigin(request);
   const ip = clientIp(request.headers);
   const token = /^Bearer (.+)$/i.exec(request.headers.get("authorization") ?? "")?.[1]?.trim();
-  const challenge = { "WWW-Authenticate": `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp", scope="briefing:read briefing:publish"${token ? ', error="invalid_token"' : ""}` };
+  const challenge = { "WWW-Authenticate": `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp", scope="${Object.keys(SCOPES).join(" ")}"${token ? ', error="invalid_token"' : ""}` };
   if (token && !rateLimit(`mcp:${ip}`, 240, 10 * 60_000).allowed) return failure(429, "Trop de requêtes", { "Retry-After": "60" });
   let access;
   try {
@@ -30,7 +30,7 @@ async function handle(request: Request): Promise<Response> {
   if (request.method !== "POST") return failure(405, "Méthode non prise en charge", { Allow: "POST" });
   const text = await request.text();
   if (text.length > MAX_BODY) return failure(413, "Contenu trop volumineux (2 Mo maximum)");
-  const server = connectorServer({ scopes: access.scopes, origin });
+  const server = connectorServer({ ...access, origin });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   const response = await transport.handleRequest(new Request(request.url, { method: "POST", headers: request.headers, body: text }));

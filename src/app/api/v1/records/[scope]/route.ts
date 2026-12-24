@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { dbFailure } from "@/lib/api-db";
 import { jsonError, readJsonBody } from "@/lib/auth/guard";
 import { databaseConfigured } from "@/lib/db/client";
 import { ownerOnly } from "@/lib/notifications/api";
 import { SCOPES, type Scope } from "@/lib/records";
+import { syncMemoryCopy } from "@/lib/memory-store";
+import { findSecrets } from "@/lib/schema/validate";
 import { itemHistory, readRecords, writeRecords } from "@/lib/records-store";
 
 export const dynamic = "force-dynamic";
@@ -42,8 +44,11 @@ export async function PUT(request: Request, { params }: Ctx) {
   if (!body.ok) return body.response;
   const parsed = ChangesSchema.safeParse(body.data);
   if (!parsed.success) return jsonError(422, "Changements invalides");
+  if (scope === "memoire" && findSecrets(JSON.stringify(parsed.data.changes)).length) return jsonError(422, "Ce texte ressemble à un mot de passe ou à un jeton : il n'a rien à faire dans ta mémoire");
   try {
-    return NextResponse.json({ available: true, ...(await writeRecords(scope, parsed.data.changes)) }, { headers });
+    const written = await writeRecords(scope, parsed.data.changes);
+    if (scope !== "favorites") after(() => syncMemoryCopy().catch(() => {})); // nouvel essai au changement suivant
+    return NextResponse.json({ available: true, ...written }, { headers });
   } catch (error) {
     return dbFailure(error);
   }

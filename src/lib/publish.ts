@@ -50,6 +50,22 @@ export function droppedSections(previous: unknown, input: unknown): string[] {
   return dropped;
 }
 
+/** Retire d'une actualisation tout ce qui a déjà du contenu en ligne. `skipped` nomme ce qui a été laissé de côté. */
+export function onlyEmpty(shown: unknown, patch: Record<string, unknown>): { patch: Record<string, unknown>; skipped: string[] } {
+  const current = isRecord(shown) ? shown : {};
+  const kept: Record<string, unknown> = {};
+  const skipped: string[] = [];
+  for (const [key, value] of Object.entries(patch)) {
+    if ((GUARDED_GROUPS as readonly string[]).includes(key) && isRecord(value)) {
+      const before = isRecord(current[key]) ? (current[key] as Record<string, unknown>) : {};
+      const rest = Object.entries(value).filter(([sub]) => !nonEmpty(before[sub]) || (skipped.push(`${key}.${sub}`), false));
+      if (rest.length) kept[key] = Object.fromEntries(rest);
+    } else if (nonEmpty(current[key])) skipped.push(key);
+    else kept[key] = value;
+  }
+  return { patch: kept, skipped };
+}
+
 /** Publication complète. Idempotente : republier le même contenu ne crée aucune nouvelle version. */
 export async function publishBriefing(input: unknown, actor: string, options: { tolerant?: boolean } = {}): Promise<PublishResult> {
   const strict = validateBriefing(input);

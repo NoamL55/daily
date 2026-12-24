@@ -44,7 +44,7 @@ test("un client MCP se connecte, publie, constate l'affichage, puis perd son acc
 
   const client = new Client({ name: "essai", version: "1" });
   await client.connect(new StreamableHTTPClientTransport(url, { authProvider: provider }));
-  expect((await client.listTools()).tools).toHaveLength(6);
+  expect((await client.listTools()).tools).toHaveLength(8);
   const call = async (name: string, args: Record<string, unknown> = {}) => (await client.callTool({ name, arguments: args })).structuredContent as Record<string, never>;
 
   // Une page déjà ouverte se met à jour quand l'édition change.
@@ -59,6 +59,31 @@ test("un client MCP se connecte, publie, constate l'affichage, puis perd son acc
   await expect.poll(async () => { await page.evaluate(() => window.dispatchEvent(new Event("online"))); return page.locator("[data-daily-version]").getAttribute("data-daily-version"); }, { timeout: 40_000, intervals: [2000] }).not.toBe(before);
   await page.goto("/actus");
   await expect(page.getByText(title).first()).toBeVisible();
+
+  // Mémoire : ChatGPT propose, le propriétaire confirme, ChatGPT relit la version confirmée.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/memoire");
+  await page.getByRole("textbox", { name: "Information" }).fill("Collectionne des phares miniatures");
+  await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(page.getByText("Collectionne des phares miniatures")).toBeVisible();
+  const idea = "Préfère les explications avec un schéma";
+  expect(await call("proposer_memoire", { elements: [{ categorie: "redaction", texte: idea, raison: "A gardé deux articles illustrés" }] })).toMatchObject({ ajoutees: [idea] });
+  await expect.poll(async () => (await call("lire_profil")).confirme, { timeout: 15_000 }).toEqual({ interets: ["Collectionne des phares miniatures"] });
+  await page.reload();
+  await page.getByRole("button", { name: "C'est vrai" }).click();
+  await expect.poll(async () => (await call("lire_profil")).confirme, { timeout: 15_000 }).toMatchObject({ redaction: [idea] });
+  for (const w of [390, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: path.join(__dirname, "..", "e2e", ".screenshots", `memoire-${w}.png`), fullPage: true });
+    expect(await findOverlaps(page)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole("button", { name: "Copier pour ChatGPT" }).click();
+  await expect(page.locator("pre")).toContainText("phares miniatures");
+  await page.getByRole("button", { name: "Supprimer : Collectionne" }).click();
+  await page.getByRole("button", { name: "Confirmer la suppression" }).click();
+  await expect.poll(async () => JSON.stringify(await call("lire_profil")), { timeout: 15_000 }).not.toContain("phares miniatures");
 
   // L'administration montre l'échange, puis coupe l'accès.
   for (const [w, h] of [[430, 932], [1440, 900]]) {

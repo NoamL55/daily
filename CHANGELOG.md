@@ -2,6 +2,20 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 2.0.0-beta.3 — 2026-12-24
+
+### ChatGPT dans le cloud
+- Deux accès indépendants au connecteur, cloud et ordinateur : une nouvelle connexion ne remplace plus que celle de même origine. L'administration les montre et les coupe séparément.
+- Une seule rédaction à la fois pour une date ; la seconde tâche est refusée avec l'heure de fin.
+- `completer_edition` accepte `seulement_si_vide`. `etat_daily` indique l'origine de la connexion et ses droits.
+- Guide, limites officielles et essais : `docs/CHATGPT-CLOUD.md`.
+
+### Ma mémoire
+- Nouvelle page : goûts, sujets à éviter, projets, contraintes… Chaque information est confirmée, à confirmer ou dépassée, et se modifie ou se supprime.
+- Outils `lire_profil` et `proposer_memoire`, avec leurs propres droits. ChatGPT ne confirme, ne modifie et n'efface rien.
+- « Plus comme ça » et « Moins comme ça » sur chaque article.
+- Version courte à copier, et copie facultative dans le dépôt privé (éteinte au départ).
+
 ## 2.0.0-beta.2 — 2026-12-24
 
 ### Planning

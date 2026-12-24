@@ -1,14 +1,23 @@
 import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { db } from "@/lib/db/client";
-import { clientAllows } from "./clients";
+import { clientAllows, isDesktopRedirect } from "./clients";
 
 /**
  * Autorisation du connecteur ChatGPT : OAuth 2.1, code + PKCE S256, un seul propriétaire.
+ * Deux accès au plus, indépendants : un pour ChatGPT dans le cloud, un pour l'application de l'ordinateur.
  * Seules les empreintes des codes et des jetons sont gardées : lire la base ne donne aucun accès.
  */
-export const SCOPES = { "briefing:read": "Lire l'état des éditions et la liste des sujets déjà présentés", "briefing:publish": "Publier et compléter une édition" } as const;
+export const SCOPES = {
+  "briefing:read": "Lire l'état des éditions et la liste des sujets déjà présentés",
+  "briefing:publish": "Publier et compléter une édition",
+  "profile:read": "Lire ta mémoire personnelle : goûts, projets, appareils, avis sur les innovations, titres des favoris",
+  "profile:suggest": "Proposer des ajouts à ta mémoire, que toi seul peux confirmer",
+} as const;
 export type Scope = keyof typeof SCOPES;
+/** Origine d'un accès. */
+export const KINDS = { cloud: "ChatGPT dans le cloud", bureau: "Application sur l'ordinateur" } as const;
+export type GrantKind = keyof typeof KINDS;
 export const ACCESS_SECONDS = 3600;
 const REFRESH_DAYS = 90;
 const CODE_SECONDS = 300;
@@ -50,7 +59,7 @@ export function returnUrl(request: AuthorizeRequest, origin: string, answer: { c
 export async function issueCode(request: AuthorizeRequest, now = new Date()): Promise<string> {
   const d = await db();
   const [grant, code] = [randomUUID(), secret()];
-  await d.query(`INSERT INTO oauth_grants (id, client_id, scope, created_at) VALUES ($1, $2, $3, $4)`, [grant, request.clientId, request.scopes.join(" "), now.toISOString()]);
+  await d.query(`INSERT INTO oauth_grants (id, client_id, scope, created_at, kind) VALUES ($1, $2, $3, $4, $5)`, [grant, request.clientId, request.scopes.join(" "), now.toISOString(), isDesktopRedirect(request.redirectUri) ? "bureau" : "cloud"]);
   await d.query(`INSERT INTO oauth_codes (hash, grant_id, redirect_uri, challenge, expires_at) VALUES ($1, $2, $3, $4, $5)`, [hash(code), grant, request.redirectUri, request.challenge, later(CODE_SECONDS, now)]);
   return code;
 }
@@ -71,8 +80,8 @@ export async function revokeGrant(id: string): Promise<void> {
   await d.query(`DELETE FROM oauth_tokens WHERE grant_id = $1`, [id]);
 }
 
-export async function revokeAll(): Promise<number> {
-  const rows = await (await db()).query(`SELECT id FROM oauth_grants WHERE revoked_at IS NULL`);
+export async function revokeAll(kind?: GrantKind): Promise<number> {
+  const rows = await (await db()).query(`SELECT id FROM oauth_grants WHERE revoked_at IS NULL AND ($1::text IS NULL OR kind = $1)`, [kind ?? null]);
   for (const r of rows) await revokeGrant(String(r.id));
   return rows.length;
 }
@@ -91,11 +100,11 @@ export async function exchange(form: Record<string, string | undefined>, origin:
       if (reused) await revokeGrant(String(reused.grant_id));
       return { ok: false, error: "invalid_grant" };
     }
-    const [grant] = await d.query(`SELECT client_id, scope FROM oauth_grants WHERE id = $1 AND revoked_at IS NULL`, [row.grant_id]);
+    const [grant] = await d.query(`SELECT client_id, scope, kind FROM oauth_grants WHERE id = $1 AND revoked_at IS NULL`, [row.grant_id]);
     const challenge = createHash("sha256").update(form.code_verifier).digest("base64url");
     if (!grant || grant.client_id !== form.client_id || row.redirect_uri !== form.redirect_uri || row.challenge !== challenge || new Date(row.expires_at as string) < now) return { ok: false, error: "invalid_grant" };
-    // Une nouvelle connexion remplace les précédentes : un seul accès actif, celui que le propriétaire vient d'accorder.
-    const old = await d.query(`SELECT id FROM oauth_grants WHERE revoked_at IS NULL AND id <> $1`, [row.grant_id]);
+    // Une nouvelle connexion remplace la précédente de même origine : brancher le cloud ne coupe pas la tâche de l'ordinateur.
+    const old = await d.query(`SELECT id FROM oauth_grants WHERE revoked_at IS NULL AND id <> $1 AND kind = $2`, [row.grant_id, grant.kind]);
     for (const g of old) await revokeGrant(String(g.id));
     return issueTokens(String(row.grant_id), String(grant.scope), null, now);
   }
@@ -125,23 +134,28 @@ async function retireParent(used: string, now: Date) {
   await (await db()).query(`UPDATE oauth_tokens SET retired_at = $2 WHERE hash = (SELECT parent FROM oauth_tokens WHERE hash = $1) AND retired_at IS NULL`, [used, now.toISOString()]);
 }
 
-export type Access = { grant: string; scopes: Scope[] };
+export type Access = { grant: string; kind: GrantKind; scopes: Scope[] };
 
 export async function verifyAccess(token: string, now = new Date()): Promise<Access | null> {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const h = hash(token);
   const d = await db();
-  const [row] = await d.query(`SELECT t.grant_id, t.expires_at, g.scope FROM oauth_tokens t JOIN oauth_grants g ON g.id = t.grant_id WHERE t.hash = $1 AND t.kind = 'access' AND g.revoked_at IS NULL`, [h]);
+  const [row] = await d.query(`SELECT t.grant_id, t.expires_at, g.scope, g.kind FROM oauth_tokens t JOIN oauth_grants g ON g.id = t.grant_id WHERE t.hash = $1 AND t.kind = 'access' AND g.revoked_at IS NULL`, [h]);
   if (!row || new Date(row.expires_at as string) < now) return null;
   await d.query(`UPDATE oauth_grants SET last_used_at = $2 WHERE id = $1`, [row.grant_id, now.toISOString()]);
   await retireParent(h, now);
-  return { grant: String(row.grant_id), scopes: String(row.scope).split(" ") as Scope[] };
+  return { grant: String(row.grant_id), kind: row.kind === "cloud" ? "cloud" : "bureau", scopes: String(row.scope).split(" ") as Scope[] };
 }
 
-/** Connexion active, pour l'administration. */
-export async function connectionState(): Promise<{ since: string; lastUsedAt: string | null; canPublish: boolean } | null> {
-  const [r] = await (await db()).query(`SELECT g.created_at, g.last_used_at, g.scope FROM oauth_grants g WHERE g.revoked_at IS NULL AND EXISTS (SELECT 1 FROM oauth_tokens t WHERE t.grant_id = g.id AND t.expires_at > now()) ORDER BY g.created_at DESC LIMIT 1`);
-  return r ? { since: new Date(r.created_at as string).toISOString(), lastUsedAt: r.last_used_at ? new Date(r.last_used_at as string).toISOString() : null, canPublish: String(r.scope).includes("briefing:publish") } : null;
+export type Connection = { kind: GrantKind; since: string; lastUsedAt: string | null; canPublish: boolean; canReadProfile: boolean };
+
+/** Connexions actives, pour l'administration : une par origine au plus. */
+export async function connections(): Promise<Connection[]> {
+  const rows = await (await db()).query(`SELECT DISTINCT ON (g.kind) g.kind, g.created_at, g.last_used_at, g.scope FROM oauth_grants g WHERE g.revoked_at IS NULL AND EXISTS (SELECT 1 FROM oauth_tokens t WHERE t.grant_id = g.id AND t.expires_at > now()) ORDER BY g.kind DESC, g.created_at DESC`);
+  return rows.map((r) => ({
+    kind: r.kind === "cloud" ? "cloud" : "bureau", since: new Date(r.created_at as string).toISOString(), lastUsedAt: r.last_used_at ? new Date(r.last_used_at as string).toISOString() : null,
+    canPublish: String(r.scope).includes("briefing:publish"), canReadProfile: String(r.scope).includes("profile:read"),
+  }));
 }
 
 export function serverMetadata(origin: string) {

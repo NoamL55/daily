@@ -19,7 +19,7 @@ Si « Add custom MCP server » n'apparaît pas, l'abonnement ou l'espace de trav
 1. Plugins, Ajouter, « Ajouter un serveur MCP ». Nom : DAILY. Type : HTTP (Streamable HTTP). Coller l'adresse, enregistrer, redémarrer si l'application le propose.
 2. « S'authentifier », puis accepter dans DAILY. L'écran signale que la demande vient de cet ordinateur.
 
-Une tâche programmée dans l'application tourne sur l'ordinateur : il doit être allumé et l'application ouverte. Sinon, garder le canal GitHub.
+Une tâche programmée dans l'application tourne sur l'ordinateur : il doit être allumé et l'application ouverte. Pour s'en passer : [ChatGPT dans le cloud](CHATGPT-CLOUD.md).
 
 ## La tâche de 8 h
 
@@ -37,6 +37,8 @@ Une tâche programmée dans l'application tourne sur l'ordinateur : il doit êtr
 | `publier_edition` | Enregistre l'édition et la met en ligne |
 | `completer_edition` | Ajoute ou corrige des rubriques, sans toucher aux autres |
 | `verifier_visibilite` | Ouvre la page et vérifie ce qu'elle montre |
+| `lire_profil` | Donne la mémoire du propriétaire (droit à part) |
+| `proposer_memoire` | Propose un souvenir, à confirmer par le propriétaire (droit à part) |
 
 Aucun outil ne lit l'agenda, les notes, les trajets ou les réglages, et aucun ne supprime. Chaque version remplacée reste dans l'historique de l'administration.
 
@@ -55,7 +57,7 @@ Aucun outil ne lit l'agenda, les notes, les trajets ou les réglages, et aucun n
 - OAuth 2.1, code à usage unique et PKCE. Le code ne part que vers chatgpt.com ou, pour l'application de bureau, vers l'ordinateur même où le propriétaire a donné son accord.
 - Jetons d'une heure, renouvelés sans intervention. Sans aucune utilisation pendant 90 jours, il faut reconnecter.
 - La base ne garde que des empreintes. Un code ou un ancien jeton rejoué coupe l'accès.
-- « Couper l'accès » dans l'administration agit immédiatement. Une nouvelle connexion remplace la précédente.
+- « Couper l'accès » dans l'administration agit immédiatement. Une nouvelle connexion remplace la précédente de même origine (cloud ou ordinateur), jamais l'autre.
 
 ## Quand quelque chose manque
 

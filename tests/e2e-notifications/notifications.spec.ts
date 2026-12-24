@@ -19,8 +19,8 @@ test.beforeAll(async ({ baseURL }) => {
   page = await context.newPage();
   // Première page de cette suite : la base temporaire est créée à ce moment-là.
   await login(page, 30_000);
-  // Les essais tournent à toute heure : ni silence ni Chabbat, et aucune source externe.
-  const prefs = { quiet: { enabled: false }, shabbat: { enabled: false }, categories: { psg: false, github: false, myges: false } };
+  // Les essais tournent à toute heure : ni silence ni Chabbat, ni annonce du lendemain (envoyée le soir), et aucune source externe.
+  const prefs = { quiet: { enabled: false }, shabbat: { enabled: false }, categories: { psg: false, github: false, myges: false, trajet: false } };
   expect((await call("/notifications/prefs", "PUT", prefs)).status).toBe(200);
 });
 test.afterAll(async () => context.close());

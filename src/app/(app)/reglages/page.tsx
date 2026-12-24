@@ -5,6 +5,7 @@ import { HomeLayoutEditor } from "@/components/sections/HomeLayoutEditor";
 import { loadMachines } from "@/lib/hardware";
 import { loadHomeLayout } from "@/lib/home-layout-store";
 import { TripSettingsForm } from "@/components/sections/trips/TripSettingsForm";
+import Link from "next/link";
 import { UserRound } from "lucide-react";
 import { Card, CardHeader, PageTitle } from "@/components/ui/Card";
 import { requireSession } from "@/lib/auth/guard";
@@ -56,6 +57,7 @@ export default async function ReglagesPage() {
       <Card tone="transport" className="mt-3 pb-5" label="Profil">
         <CardHeader icon={<UserRound size={17} />} title="Profil éditorial" />
         <p className="px-5 pt-2 text-[14px] text-fg2">{PROFILE_TEXT[profile.status]}{profile.status === "valide" ? ` Validé le ${profile.validatedOn}.` : ""}</p>
+        <p className="px-5 pt-3"><Link href="/memoire" className="pressable inline-flex min-h-11 items-center rounded-full bg-fill2 px-4 text-[14px] font-semibold">Ouvrir Ma mémoire</Link></p>
       </Card>
     </div>
   );

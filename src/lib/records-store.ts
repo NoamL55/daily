@@ -46,8 +46,11 @@ export async function writeRecords(scope: Scope, changes: Change[], now = Date.n
        WHERE user_records.at <= EXCLUDED.at AND user_records.value IS DISTINCT FROM EXCLUDED.value RETURNING key`,
       [scope, change.key, json, at],
     );
-    if (rows.length) await logChange(scope, change.key, value, at);
-    else {
+    if (rows.length && scope === "memoire" && value === null) {
+      // Une information personnelle supprimée l'est vraiment : son texte quitte aussi l'historique. Seule reste la marque de retrait.
+      await d.query(`DELETE FROM user_record_log WHERE scope=$1 AND key=$2`, [scope, change.key]);
+    } else if (rows.length) await logChange(scope, change.key, value, at);
+    else if (scope !== "memoire") {
       const same = await d.query(`SELECT 1 FROM user_records WHERE scope=$1 AND key=$2 AND value IS NOT DISTINCT FROM $3::jsonb`, [scope, change.key, json]);
       if (!same.length) await logChange(scope, change.key, value, at, false);
     }

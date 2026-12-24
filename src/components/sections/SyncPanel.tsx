@@ -1,6 +1,7 @@
 import { ArrowLeftRight, CircleAlert, CircleCheck, CircleDashed } from "lucide-react";
 import { ConnectorAccess } from "@/components/sections/ConnectorAccess";
 import { Card, CardHeader, Chip } from "@/components/ui/Card";
+import { KINDS } from "@/lib/oauth/server";
 import { CHANNELS, CHECK } from "@/lib/publication-log";
 import type { SyncState } from "@/lib/sync-state";
 import { formatDateTime, formatShortDate } from "@/lib/time";
@@ -16,9 +17,11 @@ const MARK = {
 function rowsOf(s: SyncState): Row[] {
   const last = s.events.find((e) => e.ok && e.channel !== "github" && e.action !== CHECK);
   return [
-    s.connector
-      ? { label: "Connecteur ChatGPT", state: s.connector.canPublish ? "ok" : "wait", text: s.connector.lastUsedAt ? `Dernier appel le ${formatDateTime(s.connector.lastUsedAt)}` : `Autorisé le ${formatDateTime(s.connector.since)}, pas encore utilisé` }
-      : { label: "Connecteur ChatGPT", state: "wait", text: "Pas encore connecté" },
+    ...(["cloud", "bureau"] as const).map((kind): Row => {
+      const c = s.connections.find((x) => x.kind === kind);
+      if (!c) return { label: KINDS[kind], state: "wait", text: "Pas encore connecté" };
+      return { label: KINDS[kind], state: c.canPublish ? "ok" : "wait", text: `${c.lastUsedAt ? `Dernier appel le ${formatDateTime(c.lastUsedAt)}` : `Autorisé le ${formatDateTime(c.since)}, pas encore utilisé`}. ${c.canReadProfile ? "Lit ta mémoire." : "Ne lit pas ta mémoire."}` };
+    }),
     last ? { label: "Dernière publication directe", state: last.visible === false ? "bad" : "ok", text: `${formatDateTime(last.at)}, ${CHANNELS[last.channel]}` } : { label: "Dernière publication directe", state: "wait", text: "Aucune pour l'instant" },
     s.repo ? { label: "Dernière lecture du dépôt", state: "ok", text: `${formatDateTime(s.repo.at)}, ${s.repo.by === "signal" ? "sur signal de GitHub" : "lecture régulière"}` } : { label: "Dernière lecture du dépôt", state: "wait", text: "Pas encore notée" },
     { label: "Signal de GitHub", state: s.signal ? "ok" : "wait", text: s.signal ? "Reçu à chaque dépôt de fichier" : "Non activé : lecture régulière seulement" },
@@ -49,7 +52,7 @@ export function SyncPanel({ state, connectorUrl }: { state: SyncState | null; co
               </li>
             ))}
           </ul>
-          <div className="px-4 pt-3 md:px-5"><ConnectorAccess url={connectorUrl} connected={state.connector !== null} /></div>
+          <div className="px-4 pt-3 md:px-5"><ConnectorAccess url={connectorUrl} connected={state.connections.map((c) => ({ kind: c.kind, label: KINDS[c.kind] }))} /></div>
           <div className="px-4 pt-4 md:px-5">
             <h3 className="text-[14.5px] font-semibold">Dernières publications et vérifications</h3>
             {state.events.length ? (

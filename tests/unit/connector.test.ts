@@ -8,10 +8,12 @@ import { POST as register } from "@/app/oauth/register/route";
 import { loadBriefing } from "@/lib/briefings";
 import { setDatabase } from "@/lib/db/client";
 import { redirectAllowed } from "@/lib/oauth/clients";
-import { checkAuthorize, exchange, issueCode, returnUrl, revokeAll, serverMetadata, verifyAccess, type AuthorizeRequest, type Scope } from "@/lib/oauth/server";
+import { checkAuthorize, exchange, issueCode, returnUrl, connections, revokeAll, serverMetadata, verifyAccess, type AuthorizeRequest, type Scope } from "@/lib/oauth/server";
 import { recentPublications } from "@/lib/publication-log";
 import { publicOrigin } from "@/lib/public-origin";
 import { shownVersion } from "@/lib/visibility";
+import { memoryKey } from "@/lib/memory";
+import { writeRecords } from "@/lib/records-store";
 import { todayParis } from "@/lib/time";
 import { article, useTempData as tempData } from "./_helpers";
 
@@ -36,7 +38,7 @@ beforeEach(async () => {
   data?.cleanup();
   data = tempData();
   await revokeAll();
-  await pg.exec("DELETE FROM oauth_grants; DELETE FROM edition_files; DELETE FROM publication_events");
+  await pg.exec("DELETE FROM oauth_grants; DELETE FROM edition_files; DELETE FROM publication_events; DELETE FROM writer_leases; DELETE FROM user_records; DELETE FROM user_record_log");
   await new Promise((r) => setTimeout(r, 0));
 });
 
@@ -47,6 +49,8 @@ const request = async (o: Record<string, string> = {}): Promise<AuthorizeRequest
 const swap = (code: string, o: Record<string, string> = {}, now?: Date) => exchange({ grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: CALLBACK, client_id: CLIENT, resource: `${ORIGIN}/mcp`, ...o }, ORIGIN, now);
 const renew = (refresh_token: string, now?: Date) => exchange({ grant_type: "refresh_token", refresh_token, client_id: CLIENT }, ORIGIN, now);
 const tokens = async (scope?: string) => { const r = await swap(await issueCode(await request(scope ? { scope } : {}))); if (!r.ok) throw new Error(r.error); return r.body; };
+const DESKTOP = { client_id: "https://chatgpt.com/oauth/codex/client.json", redirect_uri: "http://127.0.0.1:53121/callback" };
+const desktopTokens = async (scope?: string) => { const r = await swap(await issueCode(await request({ ...DESKTOP, ...(scope ? { scope } : {}) })), DESKTOP); if (!r.ok) throw new Error(r.error); return r.body; };
 const inMinutes = (m: number) => new Date(Date.now() + m * 60_000);
 
 describe("autorisation du connecteur", () => {
@@ -90,7 +94,7 @@ describe("autorisation du connecteur", () => {
   it("un code sert une fois ; rejoué, il coupe l'accès", async () => {
     const code = await issueCode(await request());
     const first = await swap(code);
-    expect(first.ok && (await verifyAccess(first.body.access_token))?.scopes).toEqual(["briefing:read", "briefing:publish"]);
+    expect(first.ok && (await verifyAccess(first.body.access_token))?.scopes).toEqual(["briefing:read", "briefing:publish", "profile:read", "profile:suggest"]);
     expect((await swap(code)).ok).toBe(false);
     expect(first.ok && (await verifyAccess(first.body.access_token))).toBeNull();
   });
@@ -141,6 +145,17 @@ describe("autorisation du connecteur", () => {
     expect((await renew(b.refresh_token)).ok).toBe(false);
   });
 
+  it("brancher le cloud ne coupe pas l'ordinateur, et chacun se coupe à part", async () => {
+    const bureau = await desktopTokens();
+    const cloud = await tokens();
+    expect((await verifyAccess(bureau.access_token))?.kind).toBe("bureau");
+    expect((await verifyAccess(cloud.access_token))?.kind).toBe("cloud");
+    expect((await connections()).map((c) => c.kind)).toEqual(["cloud", "bureau"]);
+    expect(await revokeAll("cloud")).toBe(1);
+    expect(await verifyAccess(cloud.access_token)).toBeNull();
+    expect(await verifyAccess(bureau.access_token)).toBeTruthy();
+  });
+
   it("adresse publique fixe, jamais tirée de l'en-tête Host", async () => {
     expect(publicOrigin(new Request("https://x", { headers: { host: "evil.example" } }))).toBe(ORIGIN);
     const at = (path: string[]) => resourceMeta(new Request(ORIGIN), { params: Promise.resolve({ path }) });
@@ -172,7 +187,61 @@ describe("outils du connecteur", () => {
   it("annonce ses outils avec leurs effets réels", async () => {
     const { access_token } = await tokens();
     const { tools } = (await (await call(access_token, "tools/list")).json()).result as { tools: Array<{ name: string; annotations: { readOnlyHint: boolean; destructiveHint: boolean; openWorldHint: boolean } }> };
-    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([["etat_daily", true], ["modele_edition", true], ["valider_edition", true], ["publier_edition", false], ["completer_edition", false], ["verifier_visibilite", true]]);
+    expect(tools.map((t) => [t.name, t.annotations.readOnlyHint])).toEqual([["etat_daily", true], ["modele_edition", true], ["valider_edition", true], ["publier_edition", false], ["completer_edition", false], ["verifier_visibilite", true], ["lire_profil", true], ["proposer_memoire", false]]);
+    // Un accès accordé avant la mémoire garde exactement les mêmes outils.
+    const old = await tokens("briefing:read briefing:publish");
+    const before = (await (await call(old.access_token, "tools/list")).json()).result.tools as Array<{ name: string }>;
+    expect(before.map((t) => t.name)).toEqual(["etat_daily", "modele_edition", "valider_edition", "publier_edition", "completer_edition", "verifier_visibilite"]);
+  });
+
+  it("deux tâches en même temps : une seule écrit, l'autre est prévenue", async () => {
+    const [bureau, cloud] = [(await desktopTokens()).access_token, (await tokens()).access_token];
+    const both = await Promise.all([bureau, cloud].map((t) => tool(t, "publier_edition", { edition: { greeting: "Bonjour" } })));
+    expect(both.map((r) => r.structuredContent.enregistree).sort()).toEqual([false, true]);
+    const [winner, loser] = both[0].structuredContent.enregistree ? [bureau, cloud] : [cloud, bureau];
+    expect((await tool(loser, "completer_edition", { rubriques: { news: { world: [article("double")] } } })).structuredContent.erreur).toMatch(/Une autre rédaction est en cours/);
+    expect((await tool(loser, "etat_daily")).structuredContent.redactionEnCours).toBeTruthy();
+    expect((await tool(winner, "etat_daily")).structuredContent.redactionEnCours).toBeNull();
+    // Le verrou tombe seul après un silence.
+    await pg.exec("UPDATE writer_leases SET until = now() - interval '1 minute'");
+    expect((await tool(loser, "completer_edition", { rubriques: { news: { world: [article("suite")] } } })).structuredContent.enregistree).toBe(true);
+  });
+
+  it("seulement_si_vide : remplit une fois, même demandé deux fois en même temps", async () => {
+    const { access_token: t } = await tokens();
+    await tool(t, "publier_edition", { edition: { greeting: "Bonjour" } });
+    const send = (id: string) => tool(t, "completer_edition", { seulement_si_vide: true, rubriques: { news: { world: [article(id)] } } });
+    await Promise.all([send("un"), send("deux")]);
+    const again = (await send("trois")).structuredContent;
+    expect(again).toMatchObject({ modifiee: false, dejaRemplies: ["news.world"] });
+    const now = await loadBriefing(todayParis());
+    expect(now?.ok && now.value.briefing.news.world).toHaveLength(1);
+    // Une rubrique vide à côté d'une pleine : seule la vide est écrite.
+    const mixed = (await tool(t, "completer_edition", { seulement_si_vide: true, rubriques: { news: { world: [article("quatre")], france: [article("cinq")] } } })).structuredContent;
+    expect(mixed).toMatchObject({ enregistree: true, dejaRemplies: ["news.world"], rubriques: { news: 2 } });
+  });
+
+  it("mémoire : ChatGPT lit ce qui est confirmé, propose sans confirmer, et un refus est définitif", async () => {
+    const { access_token: t } = await tokens();
+    const at = () => new Date().toISOString();
+    await writeRecords("memoire", [{ key: "goût-1".normalize("NFD").replace(/[^a-z0-9-]/g, ""), value: { category: "interets", text: "Aime l'astronomie fictive", status: "confirme", source: "moi" }, at: at() }]);
+    const element = { categorie: "sport", texte: "Suit une équipe imaginaire", raison: "A gardé trois articles dessus" };
+    const first = (await tool(t, "proposer_memoire", { elements: [element, { ...element, texte: "mot de passe: Azerty123456!" }] })).structuredContent;
+    expect(first.ajoutees).toEqual([element.texte]);
+    const profile = (await tool(t, "lire_profil")).structuredContent;
+    expect(profile.confirme).toEqual({ interets: ["Aime l'astronomie fictive"] });
+    expect(profile.aConfirmer).toEqual({ sport: [element.texte] });
+    await writeRecords("memoire", [{ key: memoryKey("sport", element.texte), value: null, at: at() }]);
+    const second = (await tool(t, "proposer_memoire", { elements: [{ ...element, texte: "suit une ÉQUIPE imaginaire." }] })).structuredContent;
+    expect([second.ajoutees, second.ignorees[0].raison]).toEqual([[], "déjà refusée par le propriétaire"]);
+    // Supprimé pour de bon : le texte n'est plus nulle part en base.
+    expect(JSON.stringify([(await pg.query("SELECT * FROM user_records")).rows, (await pg.query("SELECT * FROM user_record_log")).rows])).not.toContain("imaginaire");
+  });
+
+  it("la mémoire exige son propre droit", async () => {
+    const { access_token: t } = await tokens("briefing:read briefing:publish");
+    const res = await (await call(t, "tools/call", { name: "lire_profil", arguments: {} })).json();
+    expect(JSON.stringify(res)).toMatch(/not found/i);
   });
 
   it("matin complet : édition, rubrique, contrôle", async () => {
@@ -187,7 +256,7 @@ describe("outils du connecteur", () => {
     const more = (await tool(t, "completer_edition", { rubriques: { news: { world: [article("a")] } }, note: "monde" })).structuredContent;
     expect(more).toMatchObject({ enregistree: true, visible: true, rubriques: { news: 1 } });
     expect((await tool(t, "verifier_visibilite")).structuredContent.visible).toBe(true);
-    expect((await recentPublications()).map((e) => [e.channel, e.ok, e.visible])).toContainEqual(["connecteur", true, true]);
+    expect((await recentPublications()).map((e) => [e.channel, e.ok, e.visible])).toContainEqual(["cloud", true, true]);
   });
 
   it("enregistrée mais pas à l'écran : la réponse ne dit jamais visible", { timeout: 20_000 }, async () => {

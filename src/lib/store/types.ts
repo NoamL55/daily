@@ -27,6 +27,10 @@ export interface BriefingStore {
   readAudio(date: string, name: string): Promise<Buffer | null>;
   /** Appareils du propriétaire (data/materiel.json), valeurs de départ tant que rien n'est enregistré dans DAILY. */
   readHardware(): Promise<string | null>;
+  /** Mémoire personnelle de départ : data/profile/depart.json (lecture seule). */
+  readMemoryStart(): Promise<string | null>;
+  /** Copie de la mémoire pour ChatGPT, si le propriétaire l'a activée : data/profile/memoire.json. */
+  writeMemory(json: string): Promise<void>;
   /** Contexte quotidien déposé pour ChatGPT : data/contexte.json, remplacé à chaque fois. */
   writeContext(json: string, message: string): Promise<void>;
   /** État réel de la publication, déposé pour ChatGPT : data/etat-publication.json, remplacé à chaque changement. */

@@ -1,5 +1,17 @@
 # DAILY — rapport de tests 
 
+## Version 2.0.0-beta.3, 24 décembre 2026 : cloud et mémoire
+
+| Essai | Résultat |
+| --- | --- |
+| Tests unitaires et d'intégration | 824 réussis, 1 ignoré |
+| Client MCP officiel : connexion, publication, mémoire proposée puis confirmée dans la page, relue, supprimée, accès coupé | réussi en local |
+| Deux accès qui publient au même instant | un seul écrit |
+| Deux ajouts « seulement si vide » au même instant | un seul enregistré |
+| Interface, ordinateur et iPhone émulé ; aucun texte coupé à 390 px, page Ma mémoire comprise | réussi |
+| Connexion du plugin sur le site de ChatGPT | **pas encore faite** |
+| Tâche programmée dans le cloud, ordinateur éteint | **pas encore faite** |
+
 ## Version 2.0.0-beta.2, 24 décembre 2026 : lisibilité et planning hors ligne
 
 - `tests/e2e/lisibilite.spec.ts` : aucun texte raccourci sur les pages principales (données fictives) à 390, 430, 768 et 1440 px. 60 cas relevés avant correction à 390 px.
