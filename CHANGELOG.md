@@ -11,6 +11,7 @@ Le canal GitHub reste en service. La version finale attend un essai réel depuis
 - Une édition est enregistrée en base et visible aussitôt, sans attendre GitHub. Une copie part ensuite dans le dépôt privé.
 - Chaque publication répond séparément : enregistrée, valide, visible. La visibilité est constatée en ouvrant la page.
 - Une republication qui effacerait une rubrique ajoutée par une actualisation est refusée.
+- L'application ChatGPT pour ordinateur peut aussi se connecter ; l'écran d'accord indique alors que la demande vient de cet ordinateur.
 
 ### Actualisation
 - Une page restée ouverte se met à jour quand une édition arrive.

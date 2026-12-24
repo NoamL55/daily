@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LogoMark } from "@/components/glass/Logo";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { isDesktopRedirect } from "@/lib/oauth/clients";
 import { checkAuthorize, SCOPES } from "@/lib/oauth/server";
 import { publicOrigin } from "@/lib/public-origin";
 import { ConsentForm } from "./ConsentForm";
@@ -25,6 +26,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
               {check.request.scopes.map((s) => <li key={s}>{SCOPES[s]}</li>)}
             </ul>
             <p className="mt-3 text-[13.5px] text-fg2">Il ne verra ni ton agenda, ni tes notes, ni tes trajets, et ne pourra rien effacer : chaque version reste dans l&apos;historique. Tu peux couper cet accès dans Réglages, Administration.</p>
+            {isDesktopRedirect(check.request.redirectUri) ? <p className="well mt-3 px-4 py-3 text-[13.5px]">Demande faite par une application de <strong>cet ordinateur</strong>. Accepte seulement si tu viens de cliquer sur la connexion dans l&apos;application ChatGPT.</p> : null}
             <ConsentForm params={raw} />
           </>
         ) : (

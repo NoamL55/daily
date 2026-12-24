@@ -14,6 +14,13 @@ DAILY offre à ChatGPT un serveur MCP, la seule façon prévue par OpenAI pour q
 
 Si « Add custom MCP server » n'apparaît pas, l'abonnement ou l'espace de travail ne l'autorise pas : garde le canal GitHub, qui fonctionne sans cela. L'aide d'OpenAI lue le 24 décembre 2026 cite Business, Enterprise et Edu, avec création par un administrateur en Business, et ne dit rien des autres offres.
 
+## Depuis l'application de bureau
+
+1. Plugins, Ajouter, « Ajouter un serveur MCP ». Nom : DAILY. Type : HTTP (Streamable HTTP). Coller l'adresse, enregistrer, redémarrer si l'application le propose.
+2. « S'authentifier », puis accepter dans DAILY. L'écran signale que la demande vient de cet ordinateur.
+
+Une tâche programmée dans l'application tourne sur l'ordinateur : il doit être allumé et l'application ouverte. Sinon, garder le canal GitHub.
+
 ## La tâche de 8 h
 
 - D'après OpenAI, une tâche programmée peut utiliser les plugins de la conversation, et une action qui modifie des données **peut demander une approbation : la tâche attend alors**. Le réglage des autorisations de DAILY dans ChatGPT décide de ce point.
@@ -45,7 +52,7 @@ Aucun outil ne lit l'agenda, les notes, les trajets ou les réglages, et aucun n
 
 ## Sécurité
 
-- OAuth 2.1, code à usage unique et PKCE. Seules les adresses de rappel de chatgpt.com sont admises.
+- OAuth 2.1, code à usage unique et PKCE. Le code ne part que vers chatgpt.com ou, pour l'application de bureau, vers l'ordinateur même où le propriétaire a donné son accord.
 - Jetons d'une heure, renouvelés sans intervention. Sans aucune utilisation pendant 90 jours, il faut reconnecter.
 - La base ne garde que des empreintes. Un code ou un ancien jeton rejoué coupe l'accès.
 - « Couper l'accès » dans l'administration agit immédiatement. Une nouvelle connexion remplace la précédente.

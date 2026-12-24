@@ -7,7 +7,7 @@ import { findOverlaps, login } from "../e2e/helpers";
 
 /** Parcours complet de ChatGPT avec le client MCP officiel : découverte, enregistrement, accord du propriétaire, publication, coupure. */
 test("un client MCP se connecte, publie, constate l'affichage, puis perd son accès", async ({ page, baseURL }) => {
-  const redirectUrl = `${baseURL}/retour`;
+  const redirectUrl = "http://127.0.0.1:45871/callback";
   const saved: Record<string, unknown> = {};
   let asked: URL | null = null;
   const provider: OAuthClientProvider = {
@@ -33,6 +33,7 @@ test("un client MCP se connecte, publie, constate l'affichage, puis perd son acc
   await page.getByLabel("Mot de passe").fill(process.env.E2E_PASSWORD!);
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page.getByRole("heading", { name: /Autoriser ChatGPT/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("cet ordinateur")).toBeVisible();
   await page.setViewportSize({ width: 430, height: 932 });
   await page.screenshot({ path: path.join(__dirname, "..", "e2e", ".screenshots", "autoriser-430.png") });
   const back = page.waitForRequest((r) => r.url().startsWith(redirectUrl));

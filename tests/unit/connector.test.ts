@@ -52,12 +52,23 @@ const inMinutes = (m: number) => new Date(Date.now() + m * 60_000);
 describe("autorisation du connecteur", () => {
   it("n'accepte que les adresses de rappel de ChatGPT", async () => {
     expect([CALLBACK, "https://chatgpt.com/connector/oauth/abc_1"].every(redirectAllowed)).toBe(true);
-    for (const bad of ["https://evil.example/x", "https://chatgpt.com.evil.example/connector/oauth/a", "https://chatgpt.com/connector/oauth/a/../../x", "http://chatgpt.com/connector_platform_oauth_redirect", "http://localhost:3000/retour", `${CALLBACK}?x=1`, "javascript:alert(1)"]) expect(redirectAllowed(bad), bad).toBe(false);
+    for (const bad of ["https://evil.example/x", "https://chatgpt.com.evil.example/connector/oauth/a", "https://chatgpt.com/connector/oauth/a/../../x", "http://chatgpt.com/connector_platform_oauth_redirect", "http://localhost:3000/retour", "http://127.0.0.1/callback", "http://127.0.0.1:80@evil.example/callback", "http://127.0.0.1.evil.example:80/callback", "https://127.0.0.1:99/callback", "http://192.168.1.2:99/callback", "http://127.0.0.1:99/callback/a/b", `${CALLBACK}?x=1`, "javascript:alert(1)"]) expect(redirectAllowed(bad), bad).toBe(false);
     expect((await ask({ redirect_uri: "https://evil.example" })).ok).toBe(false);
     expect((await ask({ client_id: "https://evil.example/client.json" })).ok).toBe(false);
     expect((await ask({ code_challenge_method: "plain" })).ok).toBe(false);
     expect((await ask({ resource: "https://autre.example/mcp" })).ok).toBe(false);
     expect((await ask()).ok).toBe(true);
+  });
+
+  it("application de bureau : seulement vers cet ordinateur, jamais avec la fiche du site", async () => {
+    const DESKTOP = "https://chatgpt.com/oauth/codex/client.json";
+    const local = "http://127.0.0.1:53121/callback";
+    expect((await ask({ client_id: DESKTOP, redirect_uri: local })).ok).toBe(true);
+    expect((await ask({ client_id: "https://chatgpt.com/oauth/codex/AbCdEf123456/client.json", redirect_uri: `${local}/AbCdEf123456` })).ok).toBe(true);
+    expect((await ask({ client_id: DESKTOP })).ok).toBe(false);
+    expect((await ask({ redirect_uri: local })).ok).toBe(false);
+    const r = await swap(await issueCode(await request({ client_id: DESKTOP, redirect_uri: local })), { client_id: DESKTOP, redirect_uri: local });
+    expect(r.ok && (await verifyAccess(r.body.access_token))?.scopes).toContain("briefing:publish");
   });
 
   it("enregistrement dynamique : identifiant signé, limité à ses adresses", async () => {

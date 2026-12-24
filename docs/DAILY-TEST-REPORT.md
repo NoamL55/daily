@@ -5,6 +5,7 @@
 | Essai | Résultat |
 | --- | --- |
 | Client MCP officiel contre le vrai serveur : découverte, enregistrement, accord dans le navigateur, publication, preuve d'affichage, coupure de l'accès | réussi en local |
+| Moteur réel de l'application de bureau, profil jetable sans compte | connexion, liste des outils et publication réussies en local |
 | Page restée ouverte pendant une publication | mise à jour seule |
 | GitHub coupé, puis base coupée | publication réussie dans les deux cas (test automatique) |
 | 200 jours d'utilisation quotidienne simulés | aucune reconnexion demandée |
