@@ -44,8 +44,8 @@ test("l'application de bureau se connecte, liste les outils et publie", async ({
     const status = JSON.stringify(await call("mcpServerStatus/list", {}));
     for (const tool of ["etat_daily", "publier_edition", "completer_edition", "verifier_visibilite"]) expect(status).toContain(tool);
     const { thread } = (await call("thread/start", { cwd: home })) as unknown as { thread: { id: string } };
-    const use = async (tool: string, args: object = {}) => JSON.stringify(await call("mcpServer/tool/call", { threadId: thread.id, server: "DAILY", tool, arguments: args }));
-    const published = await use("completer_edition", { note: "essai", rubriques: { news: { world: [{ id: "essai-application", title: "Pont fictif rouvert", summary: "Résumé fictif.", sources: [{ name: "Source fictive", url: "https://example.org/pont" }] }] } } });
+    const runTool = async (tool: string, args: object = {}) => JSON.stringify(await call("mcpServer/tool/call", { threadId: thread.id, server: "DAILY", tool, arguments: args }));
+    const published = await runTool("completer_edition", { note: "essai", rubriques: { news: { world: [{ id: "essai-application", title: "Pont fictif rouvert", summary: "Résumé fictif.", sources: [{ name: "Source fictive", url: "https://example.org/pont" }] }] } } });
     expect(published).toMatch(/visible\\*":\s*true/);
   } finally {
     app.kill();
