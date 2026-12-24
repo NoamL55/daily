@@ -2,12 +2,19 @@
 
 Seule procédure à suivre. En cas de contradiction avec un autre document, cette page l'emporte.
 
-## En bref
+## Quel canal
+
+- **Les outils de DAILY sont disponibles** (`etat_daily`, `publier_edition`, `completer_edition`, `verifier_visibilite`) : utilise-les, dans cet ordre, une rubrique à la fois. `modele_edition` donne chaque format. L'édition est en ligne aussitôt, et tu peux dire « publiée » quand la réponse contient `visible: true`. N'écris pas en plus dans GitHub : DAILY y dépose lui-même une copie.
+- **Ils manquent ou échouent deux fois de suite** : passe par GitHub, avec la procédure ci-dessous. Signale-le au propriétaire.
+
+Les règles de contenu de cette page valent pour les deux canaux.
+
+## En bref, par GitHub
 
 1. Lis `data/etat-publication.json` : ce que le site a réellement affiché, et les sujets à ne pas reprendre.
 2. Crée **tôt** un petit fichier `data/briefings/AAAA-MM-JJ.json` : l'édition du jour est en ligne tout de suite.
 3. Ajoute chaque rubrique dès qu'elle est prête, dans son propre fichier `data/updates/AAAA-MM-JJ/HHMMSS-rubrique.json`.
-4. Relis `data/etat-publication.json` quelques minutes plus tard et corrige ce qu'il signale.
+4. Relis `data/etat-publication.json` plus tard (voir les délais plus bas) et corrige ce qu'il signale.
 
 Si tu dois t'arrêter en route, ce qui est déjà enregistré reste en ligne. N'attends jamais la fin de la recherche pour créer le fichier de l'étape 2.
 
@@ -72,9 +79,9 @@ Domaines DARS : modèles IA locaux, quantification, inférence GPU, mémoire et 
 | `valide` | DAILY sait le lire ; `elementsEcartes` liste ce qu'il a retiré, avec la raison |
 | `enLigne` | L'édition est visible. La notification du matin ne part qu'à ce moment |
 
-`verifieLe` date le contrôle. Le fichier est écrit par DAILY quand quelque chose change, ne le modifie pas. Ne dis « publié » que si `enLigne` vaut `true` pour la date du jour ; sinon dis « enregistré, contrôle en attente ».
+`verifieLe` date le dernier **changement**, pas la dernière lecture : une heure ancienne n'est pas une panne. DAILY relit le dépôt toutes les 5 minutes de 7 h à midi tant que l'édition manque, sinon toutes les 30 minutes, ou aussitôt si le signal GitHub est activé. Ne modifie pas ce fichier. Ne dis « publié » que si `enLigne` vaut `true` pour la date du jour ; sinon dis « enregistré, contrôle en attente ».
 
-Il n'y a ni GitHub Action à attendre, ni adresse du site à appeler, ni déploiement à demander.
+Il n'y a ni GitHub Action à attendre, ni déploiement à demander.
 
 ## Audio préparé, facultatif
 

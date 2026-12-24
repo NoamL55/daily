@@ -9,7 +9,10 @@ import { listCourseNotes } from "@/lib/school/notes";
 import { accountStatus, storedCourses, storedData, syncMyges, type CourseFilesPayload } from "@/lib/myges/sync";
 import { listItems } from "@/lib/planner/repo";
 import { publicationStatusFile } from "@/lib/publication";
-import { getStore } from "@/lib/store";
+import { logPublication } from "@/lib/publication-log";
+import { publicOrigin } from "@/lib/public-origin";
+import { checkVisible } from "@/lib/visibility";
+import { getBaseStore, getLiveStore, getStore } from "@/lib/store";
 import { sanitizeRunText } from "@/lib/service-runs";
 import { buildContext } from "@/lib/context";
 import { addDays, formatTime, parisParts, todayParis } from "@/lib/time";
@@ -43,10 +46,11 @@ export type TickResult = { stop: boolean; next: string; hint: TickHint };
 
 const isDue = (at: string | undefined, now: Date) => !at || Date.parse(at) <= now.getTime();
 
-/** Signature de l'édition du jour (fichier et actualisations), lue sur GitHub sans toucher à la base. */
-async function briefingSignature(today: string): Promise<string | null> {
-  const index = await getStore().index();
-  return index.briefings.includes(today) ? [today, index.revisions?.[today], ...(index.updates[today] ?? [])].filter(Boolean).join(",") : null;
+/** Signature de l'édition du jour (fichier et actualisations). Avec le dépôt seul, elle se lit sans réveiller la base. */
+async function briefingSignature(today: string, store = getStore()): Promise<string | null> {
+  const index = await store.index();
+  const files = (index.updates[today] ?? []).map((name) => `${name}:${index.revisions?.[`${today}/${name}`] ?? ""}`);
+  return index.briefings.includes(today) ? [today, index.revisions?.[today], ...files].filter(Boolean).join(",") : null;
 }
 
 async function checkBriefing(prefs: Prefs, now: Date): Promise<string | null> {
@@ -74,7 +78,8 @@ async function checkBriefing(prefs: Prefs, now: Date): Promise<string | null> {
   if (state && tr?.sources.length && ["disrupted", "interrupted", "works"].includes(tr.status) && now.getTime() - Date.parse(tr.checkedAt) < 3 * HOUR)
     for (const x of tr.disruptions) if (x.impactOnTrip !== "none") await emit({ dedupeKey: `transport:${today}:${x.id}`, category: "transports", title: `Ligne ${tr.line} : ${x.title}`, body: disruptionText(x, tr.alternatives), href: "/transports", expiresAt: new Date(now.getTime() + 3 * HOUR).toISOString() }, prefs, now);
   await setState("briefing", { announced: today, signature, invalid: null } satisfies BriefingState);
-  return signature;
+  // La boucle compare ensuite le dépôt à lui-même : une publication en base la réveille directement.
+  return briefingSignature(today, getBaseStore());
 }
 
 /**
@@ -87,6 +92,23 @@ export async function reportPublication(now: Date): Promise<void> {
   if ((await getState<{ hash: string }>("publication-status"))?.hash === hash) return;
   await getStore().writePublicationStatus(json);
   await setState("publication-status", { hash, at: now.toISOString() });
+}
+
+/** Dernière lecture du dépôt par la boucle ou par un signal de GitHub, pour l'administration. */
+export type RepoSync = { at: string; by: "signal" | "boucle"; signature: string | null };
+
+/** Compare le dépôt à la dernière lecture. Une édition du jour nouvelle ou modifiée est contrôlée à l'écran puis notée. */
+export async function noteRepoSync(now: Date, by: RepoSync["by"], origin: string): Promise<boolean> {
+  const today = todayParis(now);
+  const signature = await briefingSignature(today, getBaseStore());
+  const before = await getState<RepoSync>("depot");
+  await setState("depot", { at: now.toISOString(), by, signature } satisfies RepoSync);
+  if (!signature || before?.signature === signature) return false;
+  // Les copies de ce que DAILY a lui-même publié changent aussi le dépôt : elles sont déjà dans le journal.
+  if (await getLiveStore()?.onlyCopies(today)) return false;
+  const [loaded, seen] = [await loadBriefing(today), await checkVisible(today, origin, now)];
+  await logPublication({ channel: "github", action: "dépôt lu", edition: today, ok: Boolean(loaded?.ok), visible: seen.visible, ms: null, errors: [...(loaded && !loaded.ok ? loaded.errors : []), ...(seen.reason ? [seen.reason] : [])] });
+  return true;
 }
 
 /** Rappels dus, et heure du prochain. */
@@ -300,6 +322,8 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
   }
   const shabbat = (await readShabbat()).windows;
   let signature: string | null = null;
+  if (wants("briefing")) await attempt("copie dans le dépôt", async () => void (await getLiveStore()?.copyPending()), undefined);
+  if (wants("briefing") && schedulerEnabled()) await attempt("lecture du dépôt", async () => void (await noteRepoSync(now, "boucle", publicOrigin())), undefined);
   if (wants("briefing")) await attempt("état de publication", () => reportPublication(now), undefined);
   let nextReminder: Date | null = null;
   let nextTrip: Date | null = null;
@@ -343,7 +367,7 @@ export async function tick(generation: number, hint: TickHint): Promise<TickResu
   try {
     // Réveil prévu, base non nécessaire : simple regard sur GitHub.
     if (hint && now.getTime() >= Date.parse(hint.plannedAt) - 2000 && now.getTime() < Date.parse(hint.dbAt) - 1000) {
-      const signature = await briefingSignature(todayParis(now));
+      const signature = await briefingSignature(todayParis(now), getBaseStore());
       if (signature === hint.signature || !signature) {
         const next = new Date(Math.min(Date.parse(hint.dbAt), nextBriefingPoll(signature, now).getTime())).toISOString();
         return { stop: false, next, hint: { plannedAt: next, dbAt: hint.dbAt, signature: signature } };

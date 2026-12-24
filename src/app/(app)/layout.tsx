@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { Suspense } from "react";
 import { Shell, type LiveStatus } from "@/components/shell/Shell";
 import { PwaRegister } from "@/components/shell/PwaRegister";
+import { EditionWatcher } from "@/components/shell/EditionWatcher";
 import { RecordsSync } from "@/components/shell/RecordsSync";
 import { requireSession } from "@/lib/auth/guard";
 import { databaseConfigured } from "@/lib/db/client";
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Shell status={{ today, todayLabel: formatLongDate(today), live: liveStatus() }} notifications={databaseConfigured()}>{children}</Shell>
       <PwaRegister />
       <RecordsSync />
+      <EditionWatcher />
     </Suspense>
   );
 }

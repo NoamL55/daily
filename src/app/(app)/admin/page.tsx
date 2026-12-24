@@ -6,7 +6,11 @@ import { Card, Empty, PageTitle } from "@/components/ui/Card";
 import { requireSession } from "@/lib/auth/guard";
 import { listEditions } from "@/lib/briefings";
 import { PublicationPanel } from "@/components/sections/PublicationPanel";
+import { SyncPanel } from "@/components/sections/SyncPanel";
+import { publicOrigin } from "@/lib/public-origin";
+import { syncState } from "@/lib/sync-state";
 import { publicationReport } from "@/lib/publication";
+import { databaseConfigured } from "@/lib/db/client";
 import { StoreError, getStore } from "@/lib/store";
 import { todayParis } from "@/lib/time";
 
@@ -21,8 +25,10 @@ export default async function AdminPage() {
   } catch (error) {
     failure = error instanceof StoreError ? error.message : "Stockage des briefings indisponible";
   }
+  const sync = await syncState();
   const report = failure ? null : await publicationReport().catch(() => null);
   const storeLabel = getStore().kind === "github" ? "dépôt GitHub privé" : "fichiers locaux";
+  const fullLabel = databaseConfigured() ? `base de DAILY, copie dans : ${storeLabel}` : storeLabel;
 
   return (
     <div>
@@ -35,7 +41,8 @@ export default async function AdminPage() {
         </Card>
       ) : null}
       {report ? <PublicationPanel report={report} /> : null}
-      <AdminClient editions={editions.slice(0, 400)} today={todayParis()} storeLabel={storeLabel} />
+      <SyncPanel state={sync} connectorUrl={`${publicOrigin()}/mcp`} />
+      <AdminClient editions={editions.slice(0, 400)} today={todayParis()} storeLabel={fullLabel} />
     </div>
   );
 }

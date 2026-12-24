@@ -13,7 +13,7 @@ export function authConfigured(): boolean {
   return secret() !== null && !!process.env.DAILY_PASSWORD_HASH;
 }
 
-export async function createSessionToken(): Promise<string> {
+export async function createSessionToken(lifetime = `${SESSION_DAYS}d`): Promise<string> {
   const key = secret();
   if (!key) throw new Error("DAILY_SESSION_SECRET manquant ou trop court (32 caractères minimum)");
   return new SignJWT({ role: "owner" })
@@ -21,7 +21,7 @@ export async function createSessionToken(): Promise<string> {
     .setSubject("owner")
     .setIssuer("daily")
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_DAYS}d`)
+    .setExpirationTime(lifetime)
     .sign(key);
 }
 

@@ -90,16 +90,22 @@ const short = (memory: SubjectMemory, since: string) =>
   memory.subjects.filter((s) => s.date >= since).map((s) => ({ date: s.date, rubrique: s.section, id: s.id, titre: s.title, sources: s.urls.slice(0, 2) }));
 
 /**
- * Fichier déposé dans le dépôt privé (data/etat-publication.json) : le seul retour que ChatGPT peut lire,
- * puisqu'il n'a accès ni au site ni aux vérifications automatiques. Aucune donnée d'agenda, de trajet ou de décision.
+ * Fichier déposé dans le dépôt privé (data/etat-publication.json) : le retour lu par ChatGPT quand il passe par GitHub.
+ * Aucune donnée d'agenda, de trajet ou de décision.
  */
 export async function publicationStatusFile(now = new Date()): Promise<{ key: string; json: string }> {
+  const body = { explication: "Écrit par DAILY après lecture réelle de l'édition, seulement quand quelque chose change : une heure ancienne ne signale donc pas une panne. Ne pas modifier.", ...(await publicationState(todayParis(now), now)) };
+  const key = JSON.stringify(body);
+  return { key, json: `${JSON.stringify({ verifieLe: now.toISOString(), ...body }, null, 2)}\n` };
+}
+
+/** État d'une édition et mémoire des sujets, sans rien de personnel : ce que ChatGPT peut lire, par le dépôt ou le connecteur. */
+export async function publicationState(date = todayParis(), now = new Date()) {
   const today = todayParis(now);
-  const [report, index] = await Promise.all([publicationReport(today, now), getStore().index()]);
+  const [report, index] = await Promise.all([publicationReport(date, now), getStore().index()]);
   // Mémoire arrêtée à aujourd'hui inclus : ce que la prochaine édition ne doit pas répéter.
   const memory = await subjectMemory(addDays(today, 1), await listEditions(), index.updates);
-  const body = {
-    explication: "Écrit par DAILY après lecture réelle de l'édition. Ne pas modifier.",
+  return {
     edition: {
       date: report.date,
       fichier: report.file,
@@ -122,6 +128,4 @@ export async function publicationStatusFile(now = new Date()): Promise<{ key: st
       blagues: memory.extras.flatMap((e) => (e.joke ? [{ date: e.date, id: e.joke.id, texte: e.joke.text }] : [])),
     },
   };
-  const key = JSON.stringify(body);
-  return { key, json: `${JSON.stringify({ verifieLe: now.toISOString(), ...body }, null, 2)}\n` };
 }

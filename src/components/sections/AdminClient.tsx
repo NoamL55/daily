@@ -12,7 +12,7 @@ import { formatDateTime, formatLongDate } from "@/lib/time";
 type ApiResult = { ok: boolean; status: number; data: unknown };
 type Feedback = { tone: "ok" | "info" | "bad"; title: string; details?: string[] };
 type VersionInfo = { version: string; date: string; message: string };
-type PublishOk = { ok: true; status: "created" | "updated" | "unchanged"; date: string; updatedAt: string; file: string };
+type PublishOk = { ok: true; status: "created" | "updated" | "unchanged"; date: string; updatedAt: string; file: string; seen: { visible: boolean; reason: string | null } | null };
 
 const MAX_CHARS = 2_000_000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -62,7 +62,17 @@ function publishOk(result: ApiResult): PublishOk | null {
   if (!result.ok || !data || data.ok !== true) return null;
   if (data.status !== "created" && data.status !== "updated" && data.status !== "unchanged") return null;
   if (typeof data.date !== "string" || typeof data.updatedAt !== "string") return null;
-  return { ok: true, status: data.status, date: data.date, updatedAt: data.updatedAt, file: typeof data.file === "string" ? data.file : "" };
+  const proof = record(data.publication);
+  const reason = record(proof?.controle)?.raison;
+  const seen = proof ? { visible: proof.visible === true, reason: typeof reason === "string" ? reason : null } : null;
+  return { ok: true, status: data.status, date: data.date, updatedAt: data.updatedAt, file: typeof data.file === "string" ? data.file : "", seen };
+}
+
+/** Ajoute au message ce qui a été constaté en ouvrant la page, sans jamais le déduire de l'enregistrement. */
+function withProof(feedback: Feedback, { seen }: PublishOk): Feedback {
+  if (!seen) return feedback;
+  if (seen.visible) return { ...feedback, details: ["Contrôle fait : cette version s'affiche sur le site.", ...(feedback.details ?? [])] };
+  return { ...feedback, tone: "info", details: [`Enregistrée, mais pas encore constatée à l'écran${seen.reason ? ` : ${seen.reason}` : ""}.`, ...(feedback.details ?? [])] };
 }
 
 function parseLocal(text: string): { ok: true; data: unknown } | { ok: false; error: string } {
@@ -272,13 +282,14 @@ function ImportPanel({ onPublished }: { onPublished: (date: string) => void }) {
       return;
     }
     const label = editionLabel(done.date);
-    setPublished(
+    setPublished(withProof(
       done.status === "created"
         ? { tone: "ok", title: `Édition du ${label} créée.`, details: done.file ? [`Fichier écrit : ${done.file}`] : undefined }
         : done.status === "updated"
           ? { tone: "ok", title: `Édition du ${label} mise à jour.`, details: ["La version précédente reste disponible dans l'historique.", ...(done.file ? [`Fichier écrit : ${done.file}`] : [])] }
           : { tone: "info", title: `Aucun changement : ce contenu est déjà celui de l'édition du ${label}.`, details: ["Rien n'a été écrit et aucune nouvelle version n'a été créée."] },
-    );
+      done,
+    ));
     onPublished(done.date);
   }
 
@@ -418,11 +429,12 @@ function PatchPanel({ defaultDate, today }: { defaultDate: string; today: string
       return;
     }
     const label = editionLabel(done.date);
-    setFeedback(
+    setFeedback(withProof(
       done.status === "unchanged"
         ? { tone: "info", title: `Aucun changement : cette actualisation a déjà été appliquée à l'édition du ${label}.` }
         : { tone: "ok", title: `Actualisation appliquée à l'édition du ${label}.`, details: ["Les autres rubriques n'ont pas été touchées.", ...(done.file ? [`Fichier écrit : ${done.file}`] : [])] },
-    );
+      done,
+    ));
   }
 
   return (

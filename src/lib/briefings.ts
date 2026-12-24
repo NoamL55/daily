@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import type { Briefing } from "./schema/briefing";
 import { mergePatch, sanitizePatch } from "./schema/merge";
 import { findRepeats, repeatedExtras, subjectsOf, withoutRepeats, type PastExtras, type Repeat, type Subject } from "./novelty";
@@ -13,6 +14,8 @@ export type LoadedBriefing = { briefing: Briefing; appliedUpdates: AppliedUpdate
   removed: Removed[];
   /** Actualisations antérieures au fichier complet, donc déjà remplacées par lui. */
   ignoredUpdates: string[];
+  /** Empreinte du contenu, écrite dans la page d'accueil : prouve quelle version est réellement affichée. */
+  fingerprint: string;
 };
 export type LoadOutcome = { ok: true; value: LoadedBriefing } | { ok: false; errors: string[] } | null;
 
@@ -68,7 +71,7 @@ export async function loadBriefing(date: string, updateNames?: string[]): Promis
     removed.push(...check.removed.map((r) => ({ ...r, path: `${update.name} › ${r.path}` })));
     appliedUpdates.push({ name: update.name, updatedAt: update.updatedAt, note: update.note });
   }
-  return { ok: true, value: { briefing: current, appliedUpdates, rejectedUpdates, removed, ignoredUpdates } };
+  return { ok: true, value: { briefing: current, appliedUpdates, rejectedUpdates, removed, ignoredUpdates, fingerprint: createHash("sha256").update(JSON.stringify(current)).digest("hex").slice(0, 16) } };
 }
 
 export type Edition = {
@@ -145,7 +148,8 @@ let memoryCache: { key: string; at: number; value: Promise<SubjectMemory> } | nu
 /** Sujets, anecdotes et blagues des éditions antérieures à `date`. Une panne donne une mémoire vide : l'édition reste affichée. */
 export async function subjectMemory(date: string, editions: string[], updates: Record<string, string[]>): Promise<SubjectMemory> {
   const dates = editions.filter((d) => d < date).slice(0, MEMORY_EDITIONS);
-  const key = [date, ...dates.map((d) => `${d}:${(updates[d] ?? []).length}`)].join("|");
+  const revisions = (await getStore().index().catch(() => null))?.revisions ?? {};
+  const key = [date, ...dates.map((d) => `${d}:${revisions[d] ?? ""}:${(updates[d] ?? []).length}`)].join("|");
   if (memoryCache?.key === key && Date.now() - memoryCache.at < 10 * 60_000 && getStore().kind === "github") return memoryCache.value;
   const value = Promise.all(dates.map(async (d) => ({ d, outcome: await loadBriefing(d, updates[d] ?? []).catch(() => null) }))).then((past) => {
     const memory: SubjectMemory = { subjects: [], extras: [] };

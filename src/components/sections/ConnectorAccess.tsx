@@ -1,0 +1,46 @@
+"use client";
+
+import { Copy, Unplug } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+const BUTTON = "pressable inline-flex h-11 items-center justify-center gap-2 rounded-full bg-fill2 px-4 text-[14px] font-medium disabled:opacity-50";
+
+/** Adresse à donner à ChatGPT, et coupure immédiate de son accès. */
+export function ConnectorAccess({ url, connected }: { url: string; connected: boolean }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function copy() {
+    const ok = await navigator.clipboard.writeText(url).then(() => true, () => false);
+    setMessage(ok ? "Adresse copiée." : "Copie impossible : sélectionne l'adresse à la main.");
+  }
+  async function cut() {
+    setBusy(true);
+    const res = await fetch("/api/v1/connector", { method: "DELETE", credentials: "same-origin" }).catch(() => null);
+    setBusy(false);
+    setConfirming(false);
+    setMessage(res?.ok ? "Accès coupé. ChatGPT ne peut plus publier directement." : "L'accès n'a pas pu être coupé. Réessaie.");
+    if (res?.ok) router.refresh();
+  }
+
+  return (
+    <div className="well px-3.5 py-3">
+      <p className="text-[13.5px] text-fg2">Adresse du connecteur, à ajouter dans ChatGPT. Elle ne contient aucun secret.</p>
+      <p className="mt-1 select-all font-mono text-[13px] [overflow-wrap:anywhere]">{url}</p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        <button type="button" onClick={() => void copy()} className={BUTTON}><Copy size={15} aria-hidden />Copier l&apos;adresse</button>
+        {connected && !confirming ? <button type="button" onClick={() => setConfirming(true)} className={BUTTON}><Unplug size={15} aria-hidden />Couper l&apos;accès</button> : null}
+        {confirming ? (
+          <>
+            <button type="button" disabled={busy} onClick={() => void cut()} className={`${BUTTON} !bg-bad font-semibold !text-white`}>Couper maintenant</button>
+            <button type="button" disabled={busy} onClick={() => setConfirming(false)} className={BUTTON}>Annuler</button>
+          </>
+        ) : null}
+      </div>
+      {message ? <p role="status" className="mt-2 text-[13px] text-fg2">{message}</p> : null}
+    </div>
+  );
+}

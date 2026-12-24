@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { DATE, NOW, article, loadExample, minimalBriefing, useTempData, writeBriefingFile } from "./_helpers";
 
 // Les routes lisent le cookie de session avec next/headers, indisponible hors d'une requête Next.js.
@@ -26,6 +27,9 @@ import { GET as health } from "@/app/api/v1/health/route";
 import { POST as validate } from "@/app/api/v1/validate/route";
 import { hashPassword } from "@/lib/auth/password";
 import { SESSION_COOKIE, createSessionToken } from "@/lib/auth/session";
+
+// Aucun site ne tourne ici : le contrôle réel de l'affichage est éprouvé dans connector.test.ts et de bout en bout.
+vi.mock("@/lib/visibility", () => ({ checkVisible: async () => ({ visible: false, checkedAt: "", page: "/", reason: null, attempts: 1 }) }));
 
 const ORIGIN = "https://daily.example.test";
 // Jeton de publication propre aux tests ; le serveur n'en connaît que l'empreinte SHA-256.
@@ -167,7 +171,7 @@ describe("POST /api/v1/briefings (jeton de publication)", () => {
     const first = await postBriefing(req("/api/v1/briefings", { body: loadExample(), token: PUBLISH_TOKEN }));
     expect(first.status).toBe(201);
     expect(first.headers.get("cache-control")).toBe("private, no-store");
-    expect(await json(first)).toEqual({ ok: true, status: "created", date: DATE, updatedAt: "2026-12-21T08:00:00+01:00", file: `data/briefings/${DATE}.json` });
+    expect(await json(first)).toEqual({ ok: true, status: "created", date: DATE, updatedAt: "2026-12-21T08:00:00+01:00", file: `data/briefings/${DATE}.json`, publication: expect.objectContaining({ enregistree: true, valide: true, visible: false }) });
 
     const second = await postBriefing(req("/api/v1/briefings", { body: loadExample(), token: PUBLISH_TOKEN }));
     expect(second.status).toBe(200);

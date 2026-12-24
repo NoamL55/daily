@@ -2,6 +2,23 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 2.0.0-beta.1 — 2026-12-24
+
+Le canal GitHub reste en service. La version finale attend un essai réel depuis ChatGPT, puis plusieurs matins à 8 h.
+
+### Publication directe
+- Connecteur pour ChatGPT (serveur MCP, OAuth 2.1) : lire l'état, valider, publier, compléter, vérifier. Voir `docs/CONNECTEUR.md`.
+- Une édition est enregistrée en base et visible aussitôt, sans attendre GitHub. Une copie part ensuite dans le dépôt privé.
+- Chaque publication répond séparément : enregistrée, valide, visible. La visibilité est constatée en ouvrant la page.
+- Une republication qui effacerait une rubrique ajoutée par une actualisation est refusée.
+
+### Actualisation
+- Une page restée ouverte se met à jour quand une édition arrive.
+- Signal GitHub facultatif : un fichier déposé est lu tout de suite, et l'état réécrit aussitôt.
+
+### Administration
+- Panneau Synchronisation : connecteur, dernière publication, lecture du dépôt, copies en attente, tâches de fond, erreurs. L'accès de ChatGPT s'y coupe en un geste.
+
 ## 0.12.1 — 2026-12-23
 
 - Accueil : la date affichée est celle du jour, même quand le dernier briefing est plus ancien. La date de ce briefing reste indiquée juste dessous.

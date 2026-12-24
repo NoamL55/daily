@@ -1,6 +1,6 @@
 # DAILY — problèmes connus et limites
 
-Mis à jour le 23 décembre 2026 (version 0.12.0).
+Mis à jour le 24 décembre 2026 (version 2.0.0-beta.1).
 
 ## Dépendent d'une action de l'utilisateur
 
@@ -54,3 +54,8 @@ Mis à jour le 23 décembre 2026 (version 0.12.0).
 - **Notes modifiées sur deux appareils hors connexion** : le dernier changement l'emporte, l'ancien reste dans l'historique de la fiche.
 - **Propres à chaque appareil, volontairement** : brouillon d'un résumé pas encore enregistré, décalage de diffusion d'un match, groupes repliés du menu.
 - **Voix** : aucune comparaison à l'oreille n'a été faite.
+
+## Version 2.0.0-beta.1
+
+- **Connecteur non essayé depuis ChatGPT** : le parcours complet a réussi avec le client MCP officiel, pas avec un vrai compte ChatGPT. L'abonnement peut ne pas autoriser les connecteurs personnalisés, et une tâche programmée peut attendre une approbation avant d'écrire. Le canal GitHub reste donc en service.
+- **Tests chargés** : lancées à deux, les suites de bout en bout peuvent échouer sur des délais ; rejouer seul le test en cause.

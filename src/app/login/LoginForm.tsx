@@ -3,7 +3,7 @@
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 
-export function LoginForm() {
+export function LoginForm({ next = "/" }: { next?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -16,7 +16,7 @@ export function LoginForm() {
     try {
       const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ password }) });
       if (res.ok) {
-        window.location.assign("/");
+        window.location.assign(next);
         return;
       }
       const body = (await res.json().catch(() => null)) as { error?: string } | null;

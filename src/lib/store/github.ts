@@ -85,6 +85,16 @@ export class GithubStore implements BriefingStore {
     return this.tree;
   }
 
+  /** Oublie la dernière vue du dépôt : la lecture suivante demande à GitHub ce qui a changé. */
+  refresh() {
+    if (this.tree) this.tree.fetchedAt = 0;
+  }
+
+  /** Heure de la dernière lecture réussie du dépôt par ce serveur. */
+  get lastReadAt(): string | null {
+    return this.tree?.fetchedAt ? new Date(this.tree.fetchedAt).toISOString() : null;
+  }
+
   private async readPath(filePath: string): Promise<string | null> {
     const tree = await this.loadTree();
     const sha = tree.entries.get(filePath);
@@ -126,7 +136,10 @@ export class GithubStore implements BriefingStore {
         continue;
       }
       const u = /^updates\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/.exec(rel);
-      if (u && UPDATE_NAME_RE.test(u[2])) (updates[u[1]] ??= []).push(u[2]);
+      if (u && UPDATE_NAME_RE.test(u[2])) {
+        (updates[u[1]] ??= []).push(u[2]);
+        revisions[`${u[1]}/${u[2]}`] = sha;
+      }
     }
     briefings.sort().reverse();
     for (const list of Object.values(updates)) list.sort();

@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { loadBriefing } from "./briefings";
 import { ArticleSchema, SCHEMA_VERSION } from "./schema/briefing";
+import { salvageBriefing } from "./schema/salvage";
 import { mergePatch, sanitizePatch } from "./schema/merge";
 import { parseJson, validateBriefing, validateUpdate } from "./schema/validate";
 import { getStore, DATE_RE } from "./store";
@@ -50,9 +51,11 @@ export function droppedSections(previous: unknown, input: unknown): string[] {
 }
 
 /** Publication complète. Idempotente : republier le même contenu ne crée aucune nouvelle version. */
-export async function publishBriefing(input: unknown, actor: string): Promise<PublishResult> {
-  const checked = validateBriefing(input);
-  if (!checked.ok) return { ok: false, status: "invalid", errors: checked.errors };
+export async function publishBriefing(input: unknown, actor: string, options: { tolerant?: boolean } = {}): Promise<PublishResult> {
+  const strict = validateBriefing(input);
+  // Mode tolérant : les éléments mal remplis seront écartés à la lecture, comme pour un fichier déposé dans le dépôt.
+  const checked = strict.ok || !options.tolerant ? strict : salvageBriefing(input);
+  if (!checked.ok) return { ok: false, status: "invalid", errors: strict.ok ? checked.errors : [...new Set([...checked.errors, ...strict.errors])] };
   const briefing = checked.data;
   const store = getStore();
   const file = `data/briefings/${briefing.date}.json`;
@@ -62,7 +65,9 @@ export async function publishBriefing(input: unknown, actor: string): Promise<Pu
     if (previous.ok && canonical(previous.data) === canonical(input)) {
       return { ok: true, status: "unchanged", date: briefing.date, updatedAt: briefing.updatedAt, file };
     }
-    const dropped = previous.ok && validateBriefing(previous.data).ok ? droppedSections(previous.data, input) : [];
+    // Comparé à ce qui est affiché, actualisations comprises : le nouveau fichier les remplacera toutes.
+    const shown = await loadBriefing(briefing.date).catch(() => null);
+    const dropped = shown?.ok ? droppedSections(shown.value.briefing, input) : [];
     if (dropped.length) {
       return {
         ok: false,

@@ -1,4 +1,17 @@
-# DAILY — rapport de tests (version 0.12.0, 23 décembre 2026)
+# DAILY — rapport de tests 
+
+## Version 2.0.0-beta.1, 24 décembre 2026 : publication directe
+
+| Essai | Résultat |
+| --- | --- |
+| Client MCP officiel contre le vrai serveur : découverte, enregistrement, accord dans le navigateur, publication, preuve d'affichage, coupure de l'accès | réussi en local |
+| Page restée ouverte pendant une publication | mise à jour seule |
+| GitHub coupé, puis base coupée | publication réussie dans les deux cas (test automatique) |
+| 200 jours d'utilisation quotidienne simulés | aucune reconnexion demandée |
+| Connexion depuis un vrai compte ChatGPT | **pas encore faite** |
+| Tâche programmée de 8 h par le connecteur | **pas encore faite** |
+
+## Ensemble des suites (version 0.12.0, 23 décembre 2026)
 
 | Vérification | Résultat |
 | --- | --- |

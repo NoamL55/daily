@@ -3,7 +3,7 @@ export type FileIndex = {
   briefings: string[];
   /** Fichiers d'actualisation partielle par date, triés par nom (ordre d'application). */
   updates: Record<string, string[]>;
-  /** Empreinte de chaque édition (GitHub) : change quand le fichier est corrigé sous le même nom. */
+  /** Empreinte de chaque édition (« date ») et actualisation (« date/nom ») : change quand le fichier est corrigé sous le même nom. */
   revisions?: Record<string, string>;
 };
 
@@ -11,6 +11,8 @@ export type VersionInfo = { version: string; date: string; message: string };
 
 export interface BriefingStore {
   readonly kind: "fs" | "github";
+  /** Force la prochaine lecture à vérifier le dépôt distant. */
+  refresh?(): void;
   index(): Promise<FileIndex>;
   readBriefing(date: string): Promise<string | null>;
   readUpdate(date: string, name: string): Promise<string | null>;

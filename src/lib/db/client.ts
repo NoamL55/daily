@@ -305,6 +305,63 @@ export const MIGRATIONS: string[] = [
     marks JSONB,
     seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`,
+  // Éditions publiées directement dans DAILY (src/lib/store/live.ts). Une ligne par version, jamais modifiée ni effacée.
+  // `name` vide : fichier du jour ; sinon, nom de l'actualisation. `sha` : empreinte git, pour reconnaître la copie du dépôt.
+  `CREATE TABLE IF NOT EXISTS edition_files (
+    id BIGSERIAL PRIMARY KEY,
+    date TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    content TEXT NOT NULL,
+    sha TEXT NOT NULL,
+    base_sha TEXT,
+    updated_at TIMESTAMPTZ NOT NULL,
+    message TEXT NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    copied_at TIMESTAMPTZ,
+    copy_error TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS edition_files_key ON edition_files (date, name, id DESC)`,
+  `CREATE INDEX IF NOT EXISTS edition_files_pending ON edition_files (id) WHERE copied_at IS NULL`,
+  // Journal des publications et de leurs contrôles (administration). Aucun contenu d'édition.
+  `CREATE TABLE IF NOT EXISTS publication_events (
+    id BIGSERIAL PRIMARY KEY,
+    at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    channel TEXT NOT NULL,
+    action TEXT NOT NULL,
+    edition TEXT,
+    ok BOOLEAN NOT NULL,
+    visible BOOLEAN,
+    ms INTEGER,
+    errors JSONB NOT NULL DEFAULT '[]'::jsonb
+  )`,
+  `CREATE INDEX IF NOT EXISTS publication_events_at ON publication_events (at DESC)`,
+  // Accès accordés au connecteur (src/lib/oauth). Codes et jetons : empreinte SHA-256 seulement.
+  `CREATE TABLE IF NOT EXISTS oauth_grants (
+    id TEXT PRIMARY KEY,
+    client_id TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_used_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ
+  )`,
+  `CREATE TABLE IF NOT EXISTS oauth_codes (
+    hash TEXT PRIMARY KEY,
+    grant_id TEXT NOT NULL REFERENCES oauth_grants(id) ON DELETE CASCADE,
+    redirect_uri TEXT NOT NULL,
+    challenge TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ
+  )`,
+  `CREATE TABLE IF NOT EXISTS oauth_tokens (
+    hash TEXT PRIMARY KEY,
+    grant_id TEXT NOT NULL REFERENCES oauth_grants(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    parent TEXT,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    retired_at TIMESTAMPTZ
+  )`,
+  `CREATE INDEX IF NOT EXISTS oauth_tokens_grant ON oauth_tokens (grant_id)`,
 ];
 
 /** Empreinte du schéma : une base déjà à jour se reconnaît en une seule requête, au lieu de rejouer chaque instruction. */

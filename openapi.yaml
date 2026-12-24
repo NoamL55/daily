@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API DAILY
-  version: 0.2.0
+  version: 2.0.0-beta.1
   summary: API privée du tableau de bord personnel DAILY.
   description: |
     Décrit les routes présentes sous `src/app/api`.
@@ -660,6 +660,15 @@ components:
         date: { $ref: "#/components/schemas/IsoDate" }
         updatedAt: { type: string, format: date-time }
         file: { type: string, description: "Chemin du fichier écrit, par exemple `data/briefings/2026-12-21.json`." }
+        publication:
+          type: object
+          description: Constats séparés. `visible` n'est vrai que si la page publique a été ouverte et montre cette version.
+          properties:
+            enregistree: { type: boolean }
+            valide: { type: boolean }
+            visible: { type: boolean }
+            erreurs: { type: array, items: { type: string } }
+            controle: { type: object, additionalProperties: true }
     AppliedUpdate:
       type: object
       required: [name, updatedAt]

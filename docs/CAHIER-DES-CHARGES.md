@@ -1,6 +1,6 @@
 # DAILY — cahier des charges
 
-Version 1.2, 23 décembre 2026. Décrit l'application 0.12.0 et la suite du travail.
+Version 2.0, 24 décembre 2026. Décrit l'application 2.0.0-beta.1 et la suite du travail.
 
 **État** : ✅ fait et vérifié · 🟡 fait, à confirmer en usage réel · 🔒 fait, attend une action du propriétaire · ⬜ à faire
 
@@ -53,6 +53,8 @@ Si ChatGPT ne publie pas, DAILY reste utile : agenda, école, météo, football 
 - ✅ Une édition imparfaite s'affiche sans l'élément mal rempli, qui est signalé.
 - ✅ Un sujet déjà publié ne revient qu'avec une évolution expliquée.
 - ✅ Archives, recherche, comparaison d'éditions. Favoris communs à tous les appareils.
+- 🔒 Publication directe par le connecteur ChatGPT, sans commit, avec preuve d'affichage : attend la connexion du propriétaire et un essai réel. Le canal GitHub reste en service d'ici là.
+- ✅ Administration : dernière synchronisation, erreurs, copies en attente, accès de ChatGPT.
 - 🔒 Publication quotidienne : attend plusieurs jours de publications réelles par ChatGPT.
 
 ### 4.3 Écoute

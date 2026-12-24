@@ -6,7 +6,7 @@ Vue d'ensemble détaillée : [`ARCHITECTURE.md`](../ARCHITECTURE.md). Ce fichier
 
 | Famille | Qui l'écrit | Où elle vit | Exemples |
 | --- | --- | --- | --- |
-| A. Éditorial | ChatGPT | dépôt privé `daily-data` (`data/briefings`, `data/updates`) | actualités, PSG, mails importants, propositions |
+| A. Éditorial | ChatGPT | base Neon (`edition_files`), réunie avec le dépôt privé `daily-data` (`data/briefings`, `data/updates`) | actualités, PSG, mails importants, propositions |
 | B. Automatique | DAILY | appels serveur + cache (mémoire et base) | météo, football, illustrations, prochains passages |
 | C. Manuel | l'utilisateur | base Neon | tâches, congés, périodes, notes saisies |
 | D. Synchronisé | DAILY depuis un service | base Neon | MyGES (cours, notes, supports) |
@@ -22,5 +22,6 @@ Une synchronisation (D) ne supprime jamais une donnée manuelle (C). Les service
 - **Tâches** : `src/lib/planner/quick.ts` (saisie naturelle), `src/components/sections/tasks/*`.
 - **Trajet** : `src/lib/commute.ts`, `src/lib/services/prim.ts`, `src/lib/commute-load.ts`, route `/api/v1/transports/commute`.
 - **Football** : `src/lib/football/*`, cache persistant `provider_cache`, rapprochement `reconcile.ts`.
-- **Publication** : `src/lib/publish.ts` (refus d'effacement), validateur `src/lib/quality.ts`.
+- **Publication** : `src/lib/publish.ts` (refus d'effacement), validateur `src/lib/quality.ts`, stockage réuni `src/lib/store/live.ts`, preuve d'affichage `src/lib/visibility.ts` et `confirm.ts`.
+- **Connecteur ChatGPT** : `src/app/mcp`, outils `src/lib/connector/*`, autorisation `src/lib/oauth/*` et `src/app/oauth/*`. Voir `CONNECTEUR.md`.
 - **Navigation** : `src/lib/nav.ts` (groupes), `src/components/shell/*`, service worker `public/sw.js`.

@@ -51,6 +51,8 @@ function defaultGreeting(): string {
 export default async function HomePage({ searchParams }: { searchParams: PageSearch }) {
   const { edition, briefing, archiveDate } = await pageEdition(searchParams);
   const date = briefing?.date ?? edition.today;
+  // Lu par le contrôle de visibilité (src/lib/visibility.ts).
+  const proof = briefing ? { "data-daily-edition": date, "data-daily-version": edition.loaded!.fingerprint } : {};
   const isFriday = weekdayOf(date) === 5;
   const [weather, liveShabbat, football, commute, layout] = await Promise.all([
     archiveDate ? null : getWeather(),
@@ -380,7 +382,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
 
   if (layout) {
     return (
-      <div className="space-y-3 pt-1 xl:space-y-4">
+      <div className="space-y-3 pt-1 xl:space-y-4" {...proof}>
         {hero}
         <div className="grid grid-flow-row-dense grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12 xl:gap-4">
           {layout.blocks.filter((b) => !b.hidden).map((b) => <Fragment key={b.id}>{blocks[b.id]}</Fragment>)}
@@ -390,7 +392,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
   }
 
   return (
-    <div className="space-y-3 pt-1 xl:space-y-4">
+    <div className="space-y-3 pt-1 xl:space-y-4" {...proof}>
       {hero}
       {/* D'abord ma journée, ensuite les nouvelles, puis les découvertes. */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12 xl:gap-4">
