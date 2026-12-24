@@ -8,6 +8,7 @@ Format inspiré de « Keep a Changelog ». Les versions suivent le champ `versio
 - Deux accès indépendants au connecteur, cloud et ordinateur : une nouvelle connexion ne remplace plus que celle de même origine. L'administration les montre et les coupe séparément.
 - Une seule rédaction à la fois pour une date ; la seconde tâche est refusée avec l'heure de fin.
 - `completer_edition` accepte `seulement_si_vide`. `etat_daily` indique l'origine de la connexion et ses droits.
+- Dépôt privé relu toutes les 5 minutes de 7 h à 10 h, pour qu'une rédaction par GitHub voie la réponse de DAILY.
 - Guide, limites officielles et essais : `docs/CHATGPT-CLOUD.md`.
 
 ### Ma mémoire

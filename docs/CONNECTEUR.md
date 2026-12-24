@@ -65,4 +65,4 @@ Aucun outil ne lit l'agenda, les notes, les trajets ou les réglages, et aucun n
 - **GitHub arrêté** : la publication réussit ; la copie part plus tard, l'administration montre ce qui attend.
 - **Fichier déposé par GitHub** : lu comme avant. S'il est au moins aussi récent que la version en base, il l'emporte.
 
-Signal facultatif : un webhook du dépôt privé (événement push vers `/api/webhooks/github`, secret `DAILY_GITHUB_SIGNAL_SECRET`) fait lire un fichier dès son dépôt. Sans lui, la boucle relit le dépôt toutes les 5 minutes de 7 h à midi tant que l'édition manque, puis toutes les 30 minutes jusqu'à 22 h. La nuit, il n'est pas relu.
+Signal facultatif : un webhook du dépôt privé (événement push vers `/api/webhooks/github`, secret `DAILY_GITHUB_SIGNAL_SECRET`) fait lire un fichier dès son dépôt. Sans lui, la boucle relit le dépôt toutes les 5 minutes de 7 h à 10 h (jusqu'à midi tant que l'édition manque), puis toutes les 30 minutes jusqu'à 22 h. La nuit, il n'est pas relu.

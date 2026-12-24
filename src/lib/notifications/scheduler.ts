@@ -290,10 +290,13 @@ async function checkGithub(prefs: Prefs, now: Date): Promise<string> {
   return new Date(now.getTime() + 3 * HOUR).toISOString();
 }
 
-/** Prochaine lecture de GitHub pour le briefing : toutes les 5 min le matin tant qu'il manque, toutes les 30 min ensuite. */
+/**
+ * Prochaine lecture de GitHub pour le briefing : toutes les 5 min le matin tant qu'il manque, et jusqu'à 10 h dans tous les cas
+ * (ChatGPT y dépose ses rubriques une à une et attend la réponse de DAILY), toutes les 30 min ensuite.
+ */
 export function nextBriefingPoll(signature: string | null, now: Date): Date {
   const { hour, minute } = parisParts(now);
-  if (hour >= 7 && hour < 12 && !signature) return new Date(now.getTime() + 5 * MIN);
+  if (hour >= 7 && (hour < 10 || (hour < 12 && !signature))) return new Date(now.getTime() + 5 * MIN);
   if (hour >= 7 && hour < 22) return new Date(now.getTime() + 30 * MIN);
   const minutes = ((7 - hour + 24) % 24) * 60 - minute;
   return new Date(now.getTime() + Math.max(30, minutes) * MIN);

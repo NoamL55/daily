@@ -185,7 +185,10 @@ describe("GitHub et rythme de lecture", () => {
   it("cherche le briefing toutes les 5 min le matin, dort la nuit", () => {
     const minutes = (s: string, sig: string | null) => (nextBriefingPoll(sig, at(s)).getTime() - at(s).getTime()) / 60_000;
     expect(minutes("2026-12-22T08:00:00+01:00", null)).toBe(5);
-    expect(minutes("2026-12-22T08:00:00+01:00", "x")).toBe(30);
+    // Édition déjà commencée : ChatGPT ajoute encore ses rubriques.
+    expect(minutes("2026-12-22T08:00:00+01:00", "x")).toBe(5);
+    expect(minutes("2026-12-22T10:30:00+01:00", "x")).toBe(30);
+    expect(minutes("2026-12-22T10:30:00+01:00", null)).toBe(5);
     expect(minutes("2026-12-22T23:00:00+01:00", "x")).toBe(480);
     expect(minutes("2026-12-22T06:50:00+01:00", null)).toBe(30);
   });

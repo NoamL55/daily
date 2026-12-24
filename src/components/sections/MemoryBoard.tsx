@@ -46,8 +46,8 @@ function Line({ entry, save, remove }: { entry: MemoryEntry; save: (e: MemoryEnt
     <li className="well px-3.5 py-3">
       <p className={`text-[15px] [overflow-wrap:anywhere] ${entry.status === "perime" ? "text-fg2" : ""}`}>{entry.text}</p>
       {entry.reason ? <p className="mt-1 text-[13px] text-fg2 [overflow-wrap:anywhere]">Pourquoi : {entry.reason}</p> : null}
+      <p className="mt-1.5 text-[12.5px] text-fg3">{pending ? `${MEMORY_CATEGORIES[entry.category]} · ` : ""}{SOURCE[entry.source]}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="mr-auto text-[12.5px] text-fg3">{pending ? `${MEMORY_CATEGORIES[entry.category]} · ` : ""}{SOURCE[entry.source]}</span>
         {pending ? <button type="button" className={`${BUTTON} !bg-accent !text-white`} onClick={() => save({ ...entry, status: "confirme" })}><Check size={15} aria-hidden />C&apos;est vrai</button> : null}
         {pending ? <button type="button" className={BUTTON} onClick={remove}><X size={15} aria-hidden />Non</button> : null}
         <button type="button" className={BUTTON} aria-label={`Modifier : ${entry.text}`} onClick={() => setDraft(entry)}><Pencil size={15} aria-hidden /></button>

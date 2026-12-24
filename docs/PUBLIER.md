@@ -35,6 +35,10 @@ Si tu dois t'arrêter en route, ce qui est déjà enregistré reste en ligne. N'
 - Si tu n'as pas le droit d'écrire, dis-le clairement et donne le JSON complet au propriétaire : il le colle dans DAILY, Réglages, Publication. N'annonce jamais une publication que tu n'as pas faite.
 - Ne modifie pas et ne supprime pas une édition passée.
 
+## Avant d'écrire par GitHub
+
+Regarde `data/updates/AAAA-MM-JJ/` et `data/briefings/AAAA-MM-JJ.json`. Un fichier que tu n'as pas écrit et daté de moins de 15 minutes veut dire qu'un autre ChatGPT rédige : arrête-toi. Après une interruption, ne remplis que les rubriques encore à zéro dans `etat-publication.json`.
+
 ## Étape 2 : le fichier du jour
 
 Copie `docs/modele/edition.json`, change la date, les heures et la salutation. C'est tout. Les listes peuvent rester vides.
@@ -70,7 +74,7 @@ Domaines DARS : modèles IA locaux, quantification, inférence GPU, mémoire et 
 ## Contexte du propriétaire
 
 - `data/contexte.json` : agenda des 7 prochains jours, s'il a activé le partage. Au-delà de 24 h (`genereLe`), considère-le comme périmé.
-- `lire_profil`, juste après `etat_daily` : la mémoire du propriétaire. C'est elle qui rend le journal personnel. Sans cet outil : `data/profile/memoire.json`, s'il existe. Suis `confirme`, traite `aConfirmer` comme une piste, ignore `depasse`.
+- `lire_profil`, juste après `etat_daily` : la mémoire du propriétaire. C'est elle qui rend le journal personnel. Sans cet outil : `data/profile/memoire.json` ; s'il n'existe pas, `data/profile/depart.json`. Suis `confirme`, traite `aConfirmer` comme une piste, ignore `depasse`.
 - `PROFIL.md` : goûts et priorités, à suivre seulement s'il porte la ligne « Validé le ».
 - Absent ou périmé : n'invente rien sur sa journée. DAILY affiche déjà le planning, le réveil et les trajets.
 
@@ -82,7 +86,7 @@ Domaines DARS : modèles IA locaux, quantification, inférence GPU, mémoire et 
 | `valide` | DAILY sait le lire ; `elementsEcartes` liste ce qu'il a retiré, avec la raison |
 | `enLigne` | L'édition est visible. La notification du matin ne part qu'à ce moment |
 
-`verifieLe` date le dernier **changement**, pas la dernière lecture : une heure ancienne n'est pas une panne. DAILY relit le dépôt toutes les 5 minutes de 7 h à midi tant que l'édition manque, sinon toutes les 30 minutes jusqu'à 22 h, puis plus avant 7 h, ou aussitôt si le signal GitHub est activé. Ne modifie pas ce fichier. Ne dis « publié » que si `enLigne` vaut `true` pour la date du jour ; sinon dis « enregistré, contrôle en attente ».
+`verifieLe` date le dernier **changement**, pas la dernière lecture : une heure ancienne n'est pas une panne. DAILY relit le dépôt toutes les 5 minutes de 7 h à 10 h (jusqu'à midi tant que l'édition manque), puis toutes les 30 minutes jusqu'à 22 h, puis plus avant 7 h, ou aussitôt si le signal GitHub est activé. Ne modifie pas ce fichier. Ne dis « publié » que si `enLigne` vaut `true` pour la date du jour ; sinon dis « enregistré, contrôle en attente ».
 
 Il n'y a ni GitHub Action à attendre, ni déploiement à demander.
 

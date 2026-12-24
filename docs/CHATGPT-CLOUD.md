@@ -26,7 +26,7 @@ Aucune page lue ne confirme ni n'exclut l'appel d'un serveur MCP personnalisé d
 | Solution | Coût | PC éteint | Décision |
 | --- | --- | --- | --- |
 | A et B. Serveur MCP de DAILY, ajouté comme plugin sur le site | 0 € | oui, si le compte l'accepte | **Retenue** |
-| C. GitHub | 0 € | oui, si l'écriture est permise | Secours, déjà lu par DAILY |
+| C. Plugin GitHub du catalogue | 0 € | oui, si l'écriture est permise | **À essayer en premier quand on ne peut pas se connecter au site** : il se règle depuis le téléphone |
 | D. Drive, Gmail ou Agenda comme boîte de dépôt | 0 € | possible | Écartée pour l'instant : DAILY devrait recevoir un accès au compte Google, et les écritures programmées y sont aussi bloquées chez certains |
 | E. ChatGPT écrit, le propriétaire colle dans DAILY | 0 € | oui | Dernier recours : un geste chaque matin (Réglages, Administration) |
 | F. API, autre modèle, navigateur piloté | payant ou interdit | | Exclues par le cahier des charges |
@@ -41,7 +41,17 @@ Aucune page lue ne confirme ni n'exclut l'appel d'un serveur MCP personnalisé d
 
 Ces deux derniers outils n'apparaissent que si le droit a été accordé. Un accès plus ancien garde exactement ses outils : la tâche locale n'est pas modifiée.
 
-## Brancher le cloud
+## Sans se connecter au site : par GitHub, depuis le téléphone
+
+Pour un compte déjà ouvert sur le téléphone, mais dont on n'a plus l'adresse mail. ChatGPT écrit un petit fichier par rubrique dans le dépôt privé ; DAILY le lit comme le reste. Rien à installer dans DAILY.
+
+1. Application ChatGPT du téléphone : Plugins, GitHub, connecter, avec accès au seul dépôt privé des données.
+2. Dans une **nouvelle conversation du téléphone** (elle tourne dans le cloud), demander à ChatGPT de lire `PUBLIER.md`, puis d'écrire un fichier d'essai.
+3. S'il écrit : refaire l'essai avec une tâche programmée, ordinateur éteint. S'il ne sait que lire, ou si la tâche attend un accord à chaque fois, ce chemin est fermé pour ce compte.
+
+L'aide d'OpenAI décrit cette application comme une lecture seule, alors que des utilisateurs du forum y écrivent depuis une conversation : seul l'essai tranche.
+
+## Brancher le connecteur sur le site
 
 1. Sur ordinateur, ouvrir le site de ChatGPT (pas l'application), page Plugins, bouton plus, « Add custom MCP server ».
 2. Nom : DAILY. Adresse : Réglages, Administration, « Copier l'adresse ». Authentification : OAuth.
