@@ -79,7 +79,7 @@ Domaines DARS : modèles IA locaux, quantification, inférence GPU, mémoire et 
 | `valide` | DAILY sait le lire ; `elementsEcartes` liste ce qu'il a retiré, avec la raison |
 | `enLigne` | L'édition est visible. La notification du matin ne part qu'à ce moment |
 
-`verifieLe` date le dernier **changement**, pas la dernière lecture : une heure ancienne n'est pas une panne. DAILY relit le dépôt toutes les 5 minutes de 7 h à midi tant que l'édition manque, sinon toutes les 30 minutes, ou aussitôt si le signal GitHub est activé. Ne modifie pas ce fichier. Ne dis « publié » que si `enLigne` vaut `true` pour la date du jour ; sinon dis « enregistré, contrôle en attente ».
+`verifieLe` date le dernier **changement**, pas la dernière lecture : une heure ancienne n'est pas une panne. DAILY relit le dépôt toutes les 5 minutes de 7 h à midi tant que l'édition manque, sinon toutes les 30 minutes jusqu'à 22 h, puis plus avant 7 h, ou aussitôt si le signal GitHub est activé. Ne modifie pas ce fichier. Ne dis « publié » que si `enLigne` vaut `true` pour la date du jour ; sinon dis « enregistré, contrôle en attente ».
 
 Il n'y a ni GitHub Action à attendre, ni déploiement à demander.
 
