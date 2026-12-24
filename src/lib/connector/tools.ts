@@ -7,7 +7,7 @@ import { confirmPublication } from "@/lib/confirm";
 import type { Scope } from "@/lib/oauth/server";
 import { pokeSoon } from "@/lib/notifications/loop";
 import { publicationState } from "@/lib/publication";
-import { logPublication } from "@/lib/publication-log";
+import { CHECK, logPublication } from "@/lib/publication-log";
 import { publishBriefing, publishUpdate, type PublishResult } from "@/lib/publish";
 import { reviewEdition } from "@/lib/review";
 import { SCHEMA_VERSION } from "@/lib/schema/briefing";
@@ -155,7 +155,7 @@ export function connectorServer(context: { scopes: Scope[]; origin: string }): M
     const day = date ?? todayParis();
     const loaded = await loadBriefing(day);
     const seen = await checkVisible(day, origin);
-    await logPublication({ channel: "connecteur", action: "contrôle d'affichage", edition: day, ok: seen.visible, visible: seen.visible, ms: Date.now() - startedAt, errors: seen.reason ? [seen.reason] : [] });
+    await logPublication({ channel: "connecteur", action: CHECK, edition: day, ok: seen.visible, visible: seen.visible, ms: Date.now() - startedAt, errors: seen.reason ? [seen.reason] : [] });
     return answer({ date: day, enregistree: loaded !== null, valide: Boolean(loaded?.ok), visible: seen.visible, controle: { fait: seen.checkedAt, page: seen.page, essais: seen.attempts, raison: seen.reason } });
   }));
 

@@ -71,6 +71,8 @@ test("un client MCP se connecte, publie, constate l'affichage, puis perd son acc
     expect(await findOverlaps(page)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
+  await page.getByRole("button", { name: "Vérifier l'affichage" }).click();
+  await expect(page.getByText("l'édition du jour s'affiche sur le site")).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Couper l'accès" }).click();
   await page.getByRole("button", { name: "Couper maintenant" }).click();
   await expect(page.getByText(/Accès coupé/)).toBeVisible();

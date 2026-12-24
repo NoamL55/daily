@@ -1,7 +1,7 @@
 import { ArrowLeftRight, CircleAlert, CircleCheck, CircleDashed } from "lucide-react";
 import { ConnectorAccess } from "@/components/sections/ConnectorAccess";
 import { Card, CardHeader, Chip } from "@/components/ui/Card";
-import { CHANNELS } from "@/lib/publication-log";
+import { CHANNELS, CHECK } from "@/lib/publication-log";
 import type { SyncState } from "@/lib/sync-state";
 import { formatDateTime, formatShortDate } from "@/lib/time";
 
@@ -14,7 +14,7 @@ const MARK = {
 };
 
 function rowsOf(s: SyncState): Row[] {
-  const last = s.events.find((e) => e.ok && e.channel !== "github");
+  const last = s.events.find((e) => e.ok && e.channel !== "github" && e.action !== CHECK);
   return [
     s.connector
       ? { label: "Connecteur ChatGPT", state: s.connector.canPublish ? "ok" : "wait", text: s.connector.lastUsedAt ? `Dernier appel le ${formatDateTime(s.connector.lastUsedAt)}` : `Autorisé le ${formatDateTime(s.connector.since)}, pas encore utilisé` }
@@ -27,7 +27,7 @@ function rowsOf(s: SyncState): Row[] {
       : { label: "Copie dans le dépôt", state: s.copy?.pending ? "wait" : "ok", text: s.copy?.pending ? `${s.copy.pending} en attente` : s.copy?.lastCopyAt ? `À jour, ${formatDateTime(s.copy.lastCopyAt)}` : "Rien à copier" },
     { label: "État laissé à ChatGPT", state: s.statusWrittenAt ? "ok" : "wait", text: s.statusWrittenAt ? `Dernier changement le ${formatDateTime(s.statusWrittenAt)}` : "Pas encore écrit" },
     s.loop
-      ? { label: "Tâches de fond", state: s.loop.lastError ? "bad" : "ok", text: s.loop.lastError ?? `Passage le ${formatDateTime(s.loop.lastTickAt)}, prochain le ${formatDateTime(s.loop.nextAt)}` }
+      ? { label: "Tâches de fond", state: s.loop.lastError ? "bad" : "ok", text: s.loop.lastError ?? `Passage complet le ${formatDateTime(s.loop.lastTickAt)}, suivant le ${formatDateTime(s.loop.nextAt)}. Le dépôt est regardé entre-temps.` }
       : { label: "Tâches de fond", state: "wait", text: "Pas encore démarrées" },
   ];
 }
@@ -60,7 +60,7 @@ export function SyncPanel({ state, connectorUrl }: { state: SyncState | null; co
                       <span className="num font-semibold">{formatDateTime(e.at)}</span>
                       <span className="min-w-0 text-fg2 [overflow-wrap:anywhere]">{CHANNELS[e.channel]}, {e.action}{e.edition ? `, édition du ${formatShortDate(e.edition)}` : ""}</span>
                       <span className="ml-auto flex gap-1.5">
-                        <Chip color={e.ok ? "var(--ok)" : "var(--bad)"}>{e.ok ? "Acceptée" : "Échec"}</Chip>
+                        <Chip color={e.ok ? "var(--ok)" : "var(--bad)"}>{e.ok ? e.action === CHECK ? "Contrôlée" : "Acceptée" : "Échec"}</Chip>
                         {e.visible === null ? null : <Chip color={e.visible ? "var(--ok)" : "var(--warn)"}>{e.visible ? "Vue à l'écran" : "Non vue à l'écran"}</Chip>}
                       </span>
                     </div>

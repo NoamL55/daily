@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Unplug } from "lucide-react";
+import { Copy, Eye, Unplug } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -17,6 +17,15 @@ export function ConnectorAccess({ url, connected }: { url: string; connected: bo
     const ok = await navigator.clipboard.writeText(url).then(() => true, () => false);
     setMessage(ok ? "Adresse copiée." : "Copie impossible : sélectionne l'adresse à la main.");
   }
+  async function check() {
+    setBusy(true);
+    setMessage("Ouverture de la page en cours…");
+    const res = await fetch("/api/v1/edition", { method: "POST", credentials: "same-origin" }).catch(() => null);
+    const seen = (res?.ok ? await res.json().catch(() => null) : null) as { visible: boolean; reason: string | null } | null;
+    setBusy(false);
+    setMessage(!seen ? "Le contrôle n'a pas pu être fait. Réessaie." : seen.visible ? "Contrôle fait : l'édition du jour s'affiche sur le site." : `L'édition du jour ne s'affiche pas : ${seen.reason ?? "raison inconnue"}`);
+    router.refresh();
+  }
   async function cut() {
     setBusy(true);
     const res = await fetch("/api/v1/connector", { method: "DELETE", credentials: "same-origin" }).catch(() => null);
@@ -32,6 +41,7 @@ export function ConnectorAccess({ url, connected }: { url: string; connected: bo
       <p className="mt-1 select-all font-mono text-[13px] [overflow-wrap:anywhere]">{url}</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         <button type="button" onClick={() => void copy()} className={BUTTON}><Copy size={15} aria-hidden />Copier l&apos;adresse</button>
+        <button type="button" disabled={busy} onClick={() => void check()} className={BUTTON}><Eye size={15} aria-hidden />Vérifier l&apos;affichage</button>
         {connected && !confirming ? <button type="button" onClick={() => setConfirming(true)} className={BUTTON}><Unplug size={15} aria-hidden />Couper l&apos;accès</button> : null}
         {confirming ? (
           <>

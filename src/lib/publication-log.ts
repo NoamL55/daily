@@ -3,9 +3,11 @@ import { databaseConfigured, db } from "./db/client";
 import { sanitizeRunText } from "./service-runs";
 
 /** D'où vient une publication. */
-export const CHANNELS = { connecteur: "Connecteur ChatGPT", api: "API", admin: "Import manuel", github: "Dépôt GitHub" } as const;
+export const CHANNELS = { connecteur: "Connecteur ChatGPT", api: "API", admin: "Administration", github: "Dépôt GitHub" } as const;
 export type Channel = keyof typeof CHANNELS;
 export type PublicationEvent = { at: string; channel: Channel; action: string; edition: string | null; ok: boolean; visible: boolean | null; ms: number | null; errors: string[] };
+/** Action notée pour un simple contrôle, à ne pas confondre avec une publication. */
+export const CHECK = "contrôle d'affichage";
 const KEEP_DAYS = 90;
 
 /** Note une publication ou un contrôle. Ne fait jamais échouer l'action. Les messages sont nettoyés et limités. */

@@ -17,7 +17,7 @@ Le canal GitHub reste en service. La version finale attend un essai réel depuis
 - Signal GitHub facultatif : un fichier déposé est lu tout de suite, et l'état réécrit aussitôt.
 
 ### Administration
-- Panneau Synchronisation : connecteur, dernière publication, lecture du dépôt, copies en attente, tâches de fond, erreurs. L'accès de ChatGPT s'y coupe en un geste.
+- Panneau Synchronisation : connecteur, dernière publication, lecture du dépôt, copies en attente, tâches de fond, erreurs. L'accès de ChatGPT s'y coupe en un geste, et « Vérifier l'affichage » ouvre réellement la page du jour.
 
 ## 0.12.1 — 2026-12-23
 
