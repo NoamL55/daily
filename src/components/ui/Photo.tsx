@@ -92,11 +92,11 @@ export function Photo({ image, fallbacks, className = "", credit = true, creditL
           ) : null}
           {credit && shown.credit ? (
             creditLinks && (sourceLink || license) ? (
-              <span className={`absolute right-2 top-2 flex ${shown.kind === "illustration" ? "max-w-[calc(100%-6.25rem)]" : "max-w-[75%]"} items-center gap-1 truncate rounded-full bg-black/45 px-2 py-0.5 text-[10.5px] text-white/90 backdrop-blur-sm`}>
+              <span className={`absolute right-2 top-2 flex ${shown.kind === "illustration" ? "max-w-[calc(100%-6.25rem)]" : "max-w-[75%]"} flex-wrap items-center justify-end gap-x-1 break-words rounded-xl bg-black/55 px-2 py-0.5 text-[10.5px] text-white/90 backdrop-blur-sm`}>
                 {sourceLink ? (
-                  <a href={sourceLink} target="_blank" rel="noopener noreferrer" className="truncate underline-offset-2 hover:underline" aria-label={`Source de l'image : ${shown.credit}`}>© {shown.credit}</a>
+                  <a href={sourceLink} target="_blank" rel="noopener noreferrer" className="min-w-0 break-words underline-offset-2 hover:underline" aria-label={`Source de l'image : ${shown.credit}`}>© {shown.credit}</a>
                 ) : (
-                  <span className="truncate">© {shown.credit}</span>
+                  <span className="min-w-0 break-words">© {shown.credit}</span>
                 )}
                 {shown.license ? (
                   license ? (
@@ -107,7 +107,7 @@ export function Photo({ image, fallbacks, className = "", credit = true, creditL
                 ) : null}
               </span>
             ) : (
-              <span className={`absolute right-2 top-2 ${shown.kind === "illustration" ? "max-w-[calc(100%-6.25rem)]" : "max-w-[70%]"} truncate rounded-full bg-black/45 px-2 py-0.5 text-[10.5px] text-white/90 backdrop-blur-sm`} title={[shown.credit, shown.license].filter(Boolean).join(" — ")}>
+              <span className={`absolute right-2 top-2 ${shown.kind === "illustration" ? "max-w-[calc(100%-6.25rem)]" : "max-w-[70%]"} break-words rounded-xl bg-black/55 px-2 py-0.5 text-[10.5px] text-white/90 backdrop-blur-sm`} title={[shown.credit, shown.license].filter(Boolean).join(" — ")}>
                 © {shown.credit}{shown.license ? ` · ${shown.license}` : ""}
               </span>
             )

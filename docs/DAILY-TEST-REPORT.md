@@ -1,5 +1,11 @@
 # DAILY — rapport de tests 
 
+## Version 2.0.0-beta.2, 24 décembre 2026 : lisibilité et planning hors ligne
+
+- `tests/e2e/lisibilite.spec.ts` : aucun texte raccourci sur les pages principales (données fictives) à 390, 430, 768 et 1440 px. 60 cas relevés avant correction à 390 px.
+- `tests/e2e-assistant/hors-connexion.spec.ts` : réseau coupé, semaine suivante, couleurs de deux campus, fiche d'un cours, fond plein des notifications.
+- Non vérifié sur un iPhone réel : ces contrôles utilisent Chromium aux dimensions d'un téléphone.
+
 ## Version 2.0.0-beta.1, 24 décembre 2026 : publication directe
 
 | Essai | Résultat |

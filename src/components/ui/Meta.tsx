@@ -33,7 +33,7 @@ export function FreshnessChip({ checkedAt, freshMinutes = 180, staleMinutes = 72
 export function SourceLink({ source }: { source: Source }) {
   const content = (
     <>
-      <span className="truncate">{source.name}</span>
+      <span className="min-w-0 break-words">{source.name}</span>
       {source.url ? <ExternalLink size={12} className="flex-none" aria-hidden /> : null}
     </>
   );

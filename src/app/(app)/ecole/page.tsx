@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Database } from "lucide-react";
-import { Legend } from "@/components/sections/agenda/AgendaBoard";
 import { DATE_RE, MONTHS, mondayOf } from "@/components/sections/agenda/shared";
 import { OVERVIEW_SLOTS, OverviewGrid } from "@/components/sections/school/Overview";
 import { BannerSkeleton, CardSkeleton, NowSkeleton } from "@/components/sections/school/Skeletons";
@@ -89,7 +88,6 @@ function PlanningView({ date }: { date: string | null }) {
               <Link href={`/ecole?vue=planning&date=${addDays(monday, 7)}`} aria-label="Semaine suivante" className="pressable grid size-9 place-items-center rounded-full bg-fill2"><ChevronRight size={17} /></Link>
             </div>
           </div>
-          <div className="mt-2"><Legend /></div>
           <div className="mt-4">
             <Suspense fallback={<div className="skeleton h-[420px] md:h-[740px]" aria-busy="true" aria-label="Chargement : semaine" />}>
               <PlanningBoardSection date={date} />

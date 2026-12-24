@@ -52,8 +52,8 @@ function appearanceIn(match: MatchDetail, p: SquadPlayer): Appearance | null {
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="well min-w-0 px-3.5 py-3">
-      <dt className="truncate text-[12.5px] text-fg3">{label}</dt>
-      <dd className="mt-0.5 truncate text-[16px] font-semibold">{value ?? <span className="text-[13.5px] font-normal text-fg3">Non fourni</span>}</dd>
+      <dt className="min-w-0 break-words text-[12.5px] text-fg3">{label}</dt>
+      <dd className="mt-0.5 min-w-0 break-words text-[16px] font-semibold">{value ?? <span className="text-[13.5px] font-normal text-fg3">Non fourni</span>}</dd>
     </div>
   );
 }
@@ -128,7 +128,7 @@ export default async function PlayerPage({ params }: Props) {
                   <li key={m.id}>
                     <Link href={`/psg/match/${m.id}`} className="pressable well hover-fill flex items-center gap-3 px-3 py-2.5 text-[13.5px]">
                       <CalendarDays size={14} className="flex-none text-fg3" aria-hidden />
-                      <span className="min-w-0 flex-1 truncate">
+                      <span className="min-w-0 flex-1 break-words">
                         {m.home.name} {m.score ? <span className="num font-bold">{m.score.home} – {m.score.away}</span> : "–"} {m.away.name}
                         <span className="text-fg3"> · {m.competition.name}</span>
                       </span>

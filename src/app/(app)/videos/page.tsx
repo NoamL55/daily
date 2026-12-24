@@ -105,7 +105,7 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
                       <YouTubeEmbed videoId={id} title={v.title} caption={caption(v)} />
                     </div>
                     <div className="mt-1.5 flex items-center justify-between gap-2 px-0.5">
-                      <span className="truncate text-[12.5px] text-fg3">{caption(v)}</span>
+                      <span className="min-w-0 break-words text-[12.5px] text-fg3">{caption(v)}</span>
                       <Link href={href(state, { selected: selected.filter((s) => s !== id) })} className="pressable flex-none text-[12.5px] font-semibold text-fg2 underline underline-offset-2">Retirer</Link>
                     </div>
                   </div>
@@ -134,7 +134,7 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
                 <YouTubeEmbed videoId={v.id} title={v.title} />
                 <div className="flex items-start justify-between gap-2 px-3.5 py-3">
                   <div className="min-w-0">
-                    <h3 className="clamp-2 text-[14px] font-semibold leading-snug">{v.title}</h3>
+                    <h3 className="text-[14px] font-semibold leading-snug">{v.title}</h3>
                     <p className="mt-0.5 text-[12px] text-fg3">
                       <time dateTime={v.published}>{caption(v)}</time>
                     </p>

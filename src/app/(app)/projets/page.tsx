@@ -27,7 +27,7 @@ function total(repos: Repo[], key: "commits" | "openPullRequests" | "openIssues"
 function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: number | undefined }) {
   return (
     <div className="well min-w-0 px-3 py-2.5">
-      <div className="flex items-center gap-1.5 text-[12px] text-fg3"><span aria-hidden>{icon}</span><span className="truncate">{label}</span></div>
+      <div className="flex items-center gap-1.5 text-[12px] text-fg3"><span aria-hidden>{icon}</span><span className="min-w-0 break-words">{label}</span></div>
       <div className={`num mt-0.5 text-[22px] font-semibold tracking-tight ${value === undefined ? "text-fg3" : ""}`}>{value ?? "—"}</div>
     </div>
   );
@@ -82,7 +82,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
             <div className="grid grid-cols-3 gap-2 p-4 md:p-5">
               {([["Commits", totals.commits, <GitCommitHorizontal key="c" size={15} />], ["Demandes de fusion ouvertes", totals.prs, <GitPullRequest key="p" size={15} />], ["Tickets ouverts", totals.issues, <CircleDot key="i" size={15} />]] as const).map(([label, value, icon]) => (
                 <div key={label} className="well min-w-0 px-3.5 py-3">
-                  <div className="flex items-center gap-1.5 text-[12.5px] text-fg3"><span className="flex-none" aria-hidden>{icon}</span><span className="clamp-2">{label}</span></div>
+                  <div className="flex items-center gap-1.5 text-[12.5px] text-fg3"><span className="flex-none" aria-hidden>{icon}</span><span className="">{label}</span></div>
                   <div className={`display num mt-1 text-[34px] md:text-[42px] ${value === null ? "text-fg3" : ""}`}>{value ?? "—"}</div>
                   {value === null ? <div className="text-[12px] text-fg3">Non communiqué</div> : null}
                 </div>
@@ -116,7 +116,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
                   <div className="flex h-full flex-col gap-3 p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="title flex items-center gap-2 text-[19px]"><FolderGit2 size={18} className="flex-none text-fg3" aria-hidden /><span className="truncate">{repo.name}</span></h2>
+                        <h2 className="title flex items-center gap-2 text-[19px]"><FolderGit2 size={18} className="flex-none text-fg3" aria-hidden /><span className="min-w-0 break-words">{repo.name}</span></h2>
                         {repo.lastActivity ? <p className="mt-1 text-[14px] text-fg2">{repo.lastActivity}</p> : <p className="mt-1 text-[13.5px] text-fg3">Dernière activité non communiquée</p>}
                       </div>
                       {repo.url ? (

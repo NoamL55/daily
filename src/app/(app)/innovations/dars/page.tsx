@@ -86,13 +86,13 @@ export default async function DarsInnovationsPage({ searchParams }: { searchPara
         <section aria-labelledby="domaines">
           <InnovationSectionHeading id="domaines" icon={<Layers size={17} />} title="Domaines suivis" />
           <ul className="flex flex-wrap gap-2">
-            {covered.map((c) => (
+            {covered.filter((c) => c.count).map((c) => (
               <li key={c.label}>
-                {c.count ? <Link href={`/innovations/dars?cat=${encodeURIComponent(c.label)}#bibliotheque`} className="glass-clear pressable inline-flex h-11 items-center gap-2 !rounded-full px-4 text-[14px] font-medium">{c.label}<span className="num text-[12.5px] text-fg3">{c.count}</span></Link>
-                  : <span className="inline-flex h-11 items-center px-4 text-[14px] text-fg3">{c.label}, pas encore de fiche</span>}
+                <Link href={`/innovations/dars?cat=${encodeURIComponent(c.label)}#bibliotheque`} className="glass-clear pressable inline-flex h-11 items-center gap-2 !rounded-full px-4 text-[14px] font-medium">{c.label}<span className="num text-[12.5px] text-fg3">{c.count}</span></Link>
               </li>
             ))}
           </ul>
+          {covered.some((c) => !c.count) ? <p className="mt-3 px-1 text-[13.5px] text-fg3">Pas encore de fiche : {covered.filter((c) => !c.count).map((c) => c.label.toLowerCase().replace(/\b(ia|gpu|rag)\b/g, (x) => x.toUpperCase())).join(", ")}.</p> : null}
         </section>
 
         <section aria-labelledby="bibliotheque">

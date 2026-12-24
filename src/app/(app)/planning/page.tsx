@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { CalendarDays, CalendarRange, CalendarX2, Info, ListChecks } from "lucide-react";
 import { MygesSyncWatcher } from "@/components/sections/agenda/MygesSyncWatcher";
+import { PlanningWeeks } from "@/components/sections/agenda/PlanningWeeks";
 import { entriesToSchedule } from "@/components/sections/agenda/shared";
 import { ScheduleTimeline } from "@/components/sections/Schedule";
 import { Card, CardHeader, Chip, Empty, PageTitle, Stat } from "@/components/ui/Card";
 import { DataStateBadge } from "@/components/ui/DataStateBadge";
 import { briefingSectionState } from "@/lib/data-state";
-import { withEdition } from "@/lib/nav";
 import { pageEdition, type PageSearch } from "@/lib/page";
-import { CATEGORY_META, STATUS_LABEL, eventDuration, sortEvents } from "@/lib/schedule";
+import { CATEGORY_META, eventDuration, sortEvents } from "@/lib/schedule";
 import type { DayType } from "@/lib/planner/daytype";
 import { loadDays, type DayPlan } from "@/lib/planner/day";
 import type { ScheduleEvent } from "@/lib/schema/briefing";
@@ -30,20 +30,18 @@ const DAY_STYLE: Record<DayType["kind"], { label: string; color: string }> = {
   rest: { label: "Repos", color: "#94a3b8" },
 };
 
+const dayNote = (day: DayType) => ({
+  color: DAY_STYLE[day.kind].color,
+  label: `${day.kind === "holiday" || day.kind === "leave" || day.kind === "vacation" ? day.label : DAY_STYLE[day.kind].label}${day.presumed && day.kind === "school" ? " (présumée)" : ""}${day.conflict ? " ⚠" : ""}`,
+  title: [day.label, ...day.reasons, day.conflict].filter(Boolean).join(" · "),
+});
+
 /** Type de la journée selon la règle du planning (férié, congé, école, travail, vacances, repos). */
 function DayBadge({ day }: { day: DayType }) {
-  const style = DAY_STYLE[day.kind];
-  return (
-    <Chip color={style.color} title={[day.label, ...day.reasons, day.conflict].filter(Boolean).join(" · ")}>
-      {day.kind === "holiday" || day.kind === "leave" || day.kind === "vacation" ? day.label : style.label}{day.presumed && day.kind === "school" ? " (présumée)" : ""}
-      {day.conflict ? " ⚠" : ""}
-    </Chip>
-  );
+  const note = dayNote(day);
+  return <Chip color={note.color} title={note.title}>{note.label}</Chip>;
 }
 
-const weekdayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "UTC" });
-const dayNumber = (date: string) => Number(date.slice(8, 10));
-const weekdayShort = (date: string) => weekdayFmt.format(new Date(`${date}T12:00:00Z`)).replace(".", "");
 
 export default async function Page({ searchParams }: { searchParams: PageSearch }) {
   const { edition, briefing, archiveDate } = await pageEdition(searchParams);
@@ -55,8 +53,13 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
   const monday = addDays(date, -((weekdayOf(date) + 6) % 7));
   const weekDates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   // Source commune (cours MyGES, planificateur, briefing, journée par défaut) : la même que l'agenda.
-  const agenda = await loadDays(monday, addDays(monday, 6));
-  const week = agenda.days.map(toView);
+  // Toutes les semaines connues de MyGES sont chargées : la copie hors connexion les contient toutes.
+  const thisMonday = addDays(edition.today, -((weekdayOf(edition.today) + 6) % 7));
+  const first = monday < addDays(thisMonday, -7) ? monday : addDays(thisMonday, -7);
+  const lastMonday = monday > addDays(thisMonday, 7 * 8) ? monday : addDays(thisMonday, 7 * 8);
+  const agenda = await loadDays(isToday ? first : monday, addDays(isToday ? lastMonday : monday, 6));
+  const week = agenda.days.filter((d) => weekDates.includes(d.date)).map(toView);
+  const notes = Object.fromEntries(agenda.days.map((d) => [d.date, dayNote(d.day)]));
   const current = week.find((d) => d.date === date)!;
   const events = current.events;
   const today = current.day;
@@ -106,8 +109,11 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
         </Card>
       ) : null}
 
-      <div className="grid gap-3 xl:grid-cols-12">
-        <Card tone="planning" className="xl:col-span-8" index={0}>
+      <PlanningWeeks entries={agenda.entries} notes={notes} first={isToday ? first : monday} last={isToday ? lastMonday : monday} date={date} today={edition.today} syncedAt={mygesSync} />
+
+      <div className="mt-3 grid gap-3 xl:grid-cols-12">
+        {/* Sur téléphone, la semaine ouvre déjà ce jour : la frise ferait doublon. */}
+        <Card tone="planning" className={`xl:col-span-8 ${confirmedSource ? "max-md:hidden" : ""}`} index={0}>
           <CardHeader icon={<CalendarDays size={17} />} title="Frise de la journée" meta={<span className="num">{events.length} événement{events.length > 1 ? "s" : ""}</span>} />
           <div className="p-4 md:p-5">
             {!confirmedSource ? (
@@ -138,7 +144,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
             </div>
           </Card>
 
-          <Card tone="planning" index={2}>
+          <Card tone="planning" index={2} className="max-md:hidden">
             <CardHeader title="Légende" />
             <ul className="grid grid-cols-2 gap-x-3 gap-y-2 p-5 pt-3 text-[13.5px]">
               {(Object.keys(CATEGORY_META) as Array<ScheduleEvent["category"]>).map((key) => (
@@ -150,49 +156,6 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
             </ul>
           </Card>
         </div>
-
-        <Card tone="planning" className="xl:col-span-12" index={3} label="Semaine">
-          <CardHeader icon={<CalendarDays size={17} />} title="Semaine" meta={<span>du {dayNumber(weekDates[0])} au {formatLongDate(weekDates[6]).replace(/^\S+\s/, "")}</span>} />
-          <ol className="scroll-x no-scrollbar flex gap-2 p-4 md:p-5 lg:grid lg:grid-cols-7 lg:overflow-visible">
-            {week.map((day) => {
-              const selected = day.date === date;
-              const href = day.date === edition.today ? "/planning" : day.hasEdition ? withEdition("/planning", day.date) : day.origin === "agenda" ? `/agenda?vue=jour&date=${day.date}` : null;
-              const head = (
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[13px] capitalize text-fg2">{weekdayShort(day.date)}</span>
-                  <span className={`num text-[22px] font-semibold tracking-tight ${selected ? "" : "text-fg2"}`}>{dayNumber(day.date)}</span>
-                </div>
-              );
-              return (
-                <li
-                  key={day.date}
-                  aria-current={selected ? "date" : undefined}
-                  className="well flex w-[156px] flex-none flex-col gap-2 p-3 lg:w-auto lg:min-w-0"
-                  style={selected ? { background: "color-mix(in srgb, var(--tone) 20%, transparent)", boxShadow: "inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 70%, transparent)" } : undefined}
-                >
-                  {href && !selected ? <Link href={href} className="pressable rounded-lg" aria-label={`Ouvrir le planning du ${formatLongDate(day.date)}`}>{head}</Link> : head}
-                  {day.date === edition.today ? <span className="text-[11.5px] font-semibold" style={{ color: "var(--tone)" }}>Aujourd&apos;hui</span> : null}
-                  {day.day ? <DayBadge day={day.day} /> : null}
-                  {day.events.length ? (
-                    <ul className="space-y-1.5">
-                      {day.events.map((event) => (
-                        <li key={event.id} className="rounded-lg px-2 py-1.5 text-[12.5px] leading-snug" style={{ background: `color-mix(in srgb, ${CATEGORY_META[event.category].color} 15%, transparent)`, borderLeft: `3px solid ${CATEGORY_META[event.category].color}` }}>
-                          <div className={`font-semibold ${event.status === "cancelled" ? "line-through" : ""}`}>{event.title}</div>
-                          <div className="num text-fg2">{event.start ? `${event.start}${event.end ? ` – ${event.end}` : ""}` : "Horaire inconnu"}</div>
-                          {event.status !== "confirmed" && day.origin !== "habitual" ? <div className="text-[11.5px]" style={{ color: event.status === "cancelled" ? "var(--bad)" : "var(--warn)" }}>{STATUS_LABEL[event.status]}</div> : null}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-[12.5px] text-fg3">Aucun événement connu</p>
-                  )}
-                  {day.origin === "habitual" ? <p className="mt-auto text-[11.5px] text-warn">Habituel, non confirmé</p> : day.origin === "agenda" ? <p className="mt-auto text-[11.5px] text-fg3">Agenda</p> : null}
-                </li>
-              );
-            })}
-          </ol>
-          <p className="px-5 pb-4 text-[12.5px] text-fg3">Même source que l&apos;agenda : cours MyGES, éléments manuels et créneaux du briefing, sans doublon, complétés par la journée par défaut (férié, congé, école, travail, vacances) qui n&apos;est jamais présentée comme confirmée.</p>
-        </Card>
       </div>
     </div>
   );

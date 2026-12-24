@@ -95,17 +95,18 @@ export async function reportPublication(now: Date): Promise<void> {
 }
 
 /** Dernière lecture du dépôt par la boucle ou par un signal de GitHub, pour l'administration. */
-export type RepoSync = { at: string; by: "signal" | "boucle"; signature: string | null };
+export type RepoSync = { at: string; by: "signal" | "boucle"; signature: string | null; foreign?: string | null };
 
 /** Compare le dépôt à la dernière lecture. Une édition du jour nouvelle ou modifiée est contrôlée à l'écran puis notée. */
 export async function noteRepoSync(now: Date, by: RepoSync["by"], origin: string): Promise<boolean> {
   const today = todayParis(now);
   const signature = await briefingSignature(today, getBaseStore());
   const before = await getState<RepoSync>("depot");
-  await setState("depot", { at: now.toISOString(), by, signature } satisfies RepoSync);
-  if (!signature || before?.signature === signature) return false;
-  // Les copies de ce que DAILY a lui-même publié changent aussi le dépôt : elles sont déjà dans le journal.
-  if (await getLiveStore()?.onlyCopies(today)) return false;
+  // Les copies de ce que DAILY a lui-même publié changent aussi le dépôt : seuls les fichiers venus d'ailleurs comptent.
+  const files = signature ? await getLiveStore()?.foreignFiles(today) : [];
+  const foreign = files ? files.sort().join(",") || null : signature;
+  await setState("depot", { at: now.toISOString(), by, signature, foreign } satisfies RepoSync);
+  if (!foreign || before?.foreign === foreign) return false;
   const [loaded, seen] = [await loadBriefing(today), await checkVisible(today, origin, now)];
   await logPublication({ channel: "github", action: "dépôt lu", edition: today, ok: Boolean(loaded?.ok), visible: seen.visible, ms: null, errors: [...(loaded && !loaded.ok ? loaded.errors : []), ...(seen.reason ? [seen.reason] : [])] });
   return true;

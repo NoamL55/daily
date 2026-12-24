@@ -198,14 +198,15 @@ export class LiveStore implements BriefingStore {
     return result;
   }
 
-  /** Vrai si le dépôt ne contient, pour cette date, que des copies de la base : rien n'y a été déposé d'ailleurs. */
-  async onlyCopies(date: string): Promise<boolean> {
+  /** Fichiers de cette date déposés dans le dépôt par quelqu'un d'autre que DAILY (« nom:empreinte »). */
+  async foreignFiles(date: string): Promise<string[]> {
     const [heads, index] = [await this.loadHeads(), await this.base.index()];
     const names = [...(index.briefings.includes(date) ? [""] : []), ...(index.updates[date] ?? [])];
-    return names.every((name) => {
-      const sha = index.revisions?.[key(date, name)];
-      return Boolean(sha && heads.get(key(date, name))?.known.has(sha));
-    });
+    const found = await Promise.all(names.map(async (name) => {
+      const sha = index.revisions?.[key(date, name)] ?? gitSha((await this.readBase(date, name)) ?? "");
+      return heads.get(key(date, name))?.known.has(sha) ? null : `${name}:${sha}`;
+    }));
+    return found.filter((x) => x !== null);
   }
 
   async copyState(): Promise<{ pending: number; error: string | null; lastCopyAt: string | null }> {

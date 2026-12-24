@@ -16,8 +16,8 @@ export function StatsCompare({ stats, home, away }: { stats: MatchStat[]; home: 
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3 text-[13px] font-semibold">
-        <span className="flex min-w-0 items-center gap-2"><Crest team={home} size={22} /><span className="truncate">{home.name}</span></span>
-        <span className="flex min-w-0 items-center gap-2"><span className="truncate">{away.name}</span><Crest team={away} size={22} /></span>
+        <span className="flex min-w-0 items-center gap-2"><Crest team={home} size={22} /><span className="min-w-0 break-words">{home.name}</span></span>
+        <span className="flex min-w-0 items-center gap-2"><span className="min-w-0 break-words">{away.name}</span><Crest team={away} size={22} /></span>
       </div>
       <ul className="space-y-3">
         {rows.map((s) => {
@@ -33,7 +33,7 @@ export function StatsCompare({ stats, home, away }: { stats: MatchStat[]; home: 
             <li key={s.key || s.label}>
               <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
                 <span className={`num ${lead === "home" ? "font-bold" : "text-fg2"}`}>{fmt(s.home, u)}</span>
-                <span className="min-w-0 truncate text-center text-[12.5px] text-fg3">{label}</span>
+                <span className="min-w-0 break-words text-center text-[12.5px] text-fg3">{label}</span>
                 <span className={`num ${lead === "away" ? "font-bold" : "text-fg2"}`}>{fmt(s.away, u)}</span>
               </div>
               <div className="mt-1 grid grid-cols-2 gap-1" aria-hidden>

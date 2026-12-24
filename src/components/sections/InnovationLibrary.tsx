@@ -98,7 +98,7 @@ export function InnovationCard({ item, project, highlighted, featured, onOpen, s
           )}
         </h3>
         {note ? <p className="mt-1.5 text-[13.5px] font-medium" style={{ color: "color-mix(in srgb, var(--tone) 70%, var(--fg))" }}>{note}</p> : null}
-        <p className={`mt-1.5 text-[14px] text-fg2 ${wide ? "clamp-4" : "clamp-3"}`}>{item.description}</p>
+        <p className="mt-1.5 text-[14px] text-fg2">{item.description}</p>
         <ul className="mt-3.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-fg2">
           <li className="inline-flex items-center gap-1.5"><span className="dot !size-[7px]" style={{ color: PRIORITY_META[item.priority].color }} aria-hidden />Priorité {PRIORITY_META[item.priority].label.toLowerCase()}</li>
           <li className="inline-flex items-center gap-1.5" title={hardware.label}><Cpu size={13} style={{ color: hardware.color }} aria-hidden />{HARDWARE_SHORT[item.hardware.compatibility]}</li>
@@ -106,7 +106,7 @@ export function InnovationCard({ item, project, highlighted, featured, onOpen, s
           {item.openSource === true ? <li className="inline-flex items-center gap-1"><Check size={13} className="text-ok" aria-hidden />Open source</li> : null}
         </ul>
         <div className="mt-auto flex items-center justify-between gap-3 pt-3.5">
-          <span className="truncate text-[12.5px] text-fg3">Découverte le {frDate(item.discoveredAt)}</span>
+          <span className="min-w-0 break-words text-[12.5px] text-fg3">Découverte le {frDate(item.discoveredAt)}</span>
           <span className="relative z-[1]"><FavoriteButton item={favoriteOf(item, project)} /></span>
         </div>
       </div>
@@ -258,7 +258,7 @@ function OutLink({ href, icon, children }: { href: string; icon: React.ReactNode
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="pressable hover-fill inline-flex h-10 max-w-full items-center gap-2 rounded-full bg-fill px-4 text-[13.5px] font-medium text-fg">
       <span className="flex-none" style={{ color: "var(--tone)" }} aria-hidden>{icon}</span>
-      <span className="truncate">{children}</span>
+      <span className="min-w-0 break-words">{children}</span>
       <ExternalLink size={12} className="flex-none text-fg3" aria-hidden />
     </a>
   );

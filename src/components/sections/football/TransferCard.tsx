@@ -53,7 +53,7 @@ function Direction({ transfer }: { transfer: Transfer }) {
   return (
     <span className="flex w-full min-w-0 max-w-full items-center gap-1 text-[13px] text-fg2">
       <Icon size={14} className="flex-none" style={{ color: incoming ? "var(--ok)" : "var(--warn)" }} aria-hidden />
-      <span className="truncate">{incoming ? "Arrivée" : "Départ"}{transfer.club ? (incoming ? ` · en provenance de ${transfer.club}` : ` · vers ${transfer.club}`) : " · club non précisé"}</span>
+      <span className="min-w-0 break-words">{incoming ? "Arrivée" : "Départ"}{transfer.club ? (incoming ? ` · en provenance de ${transfer.club}` : ` · vers ${transfer.club}`) : " · club non précisé"}</span>
     </span>
   );
 }
@@ -69,11 +69,11 @@ export function TransferCard({ transfer, compact, index, latestEdition }: Props)
         <Face transfer={transfer} size={46} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-            <span className="title truncate text-[14.5px]">{transfer.player}</span>
+            <span className="title min-w-0 break-words text-[14.5px]">{transfer.player}</span>
             <StageChip stage={transfer.stage} />
           </div>
           <Direction transfer={transfer} />
-          <p className="clamp-2 mt-1 text-[12.5px] text-fg3">{transfer.summary}</p>
+          <p className="mt-1 text-[12.5px] text-fg3">{transfer.summary}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <ConfirmationBadge value={transfer.confirmation} />
             <span className="text-[12px] text-fg3" suppressHydrationWarning>Mis à jour le {formatDateTime(transfer.updatedAt)}</span>
@@ -88,9 +88,9 @@ export function TransferCard({ transfer, compact, index, latestEdition }: Props)
       <div className="flex items-center gap-3.5">
         <Face transfer={transfer} size={64} />
         <div className="min-w-0 flex-1">
-          <h3 className="title truncate text-[17px]">{transfer.player}</h3>
+          <h3 className="title min-w-0 break-words text-[17px]">{transfer.player}</h3>
           <Direction transfer={transfer} />
-          {meta ? <p className="truncate text-[12.5px] text-fg3">{meta}</p> : null}
+          {meta ? <p className="min-w-0 break-words text-[12.5px] text-fg3">{meta}</p> : null}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -132,7 +132,7 @@ export function TransferCard({ transfer, compact, index, latestEdition }: Props)
           {merged && merged.editions > 1 ? ` · suivi dans ${merged.editions} éditions depuis le ${formatDay(merged.firstSeen)}` : ""}
         </p>
         {merged && latestEdition && merged.lastSeen < latestEdition ? <p className="text-[12px] text-fg3">Absent de la dernière édition : dernière mention le {formatDay(merged.lastSeen)}. Son état a pu changer depuis.</p> : null}
-        {transfer.photo?.credit ? <p className="truncate text-[11px] text-fg3">Photo : {transfer.photo.credit}{transfer.photo.license ? ` · ${transfer.photo.license}` : ""}</p> : null}
+        {transfer.photo?.credit ? <p className="min-w-0 break-words text-[11px] text-fg3">Photo : {transfer.photo.credit}{transfer.photo.license ? ` · ${transfer.photo.license}` : ""}</p> : null}
       </div>
     </article>
   );

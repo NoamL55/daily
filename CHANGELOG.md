@@ -2,6 +2,19 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 2.0.0-beta.2 — 2026-12-24
+
+### Planning
+- Une couleur par campus, avec sa légende ; la couleur d'un campus reste la même d'une semaine à l'autre.
+- Toutes les semaines connues de MyGES sont dans la page : changer de semaine et ouvrir un cours fonctionnent sans réseau.
+- La copie hors connexion est refaite dès que MyGES est actualisé. Elle est effacée à la déconnexion.
+- La fiche d'un cours s'ouvre en bas de l'écran, sur fond plein.
+
+### Lisibilité
+- Les textes passent à la ligne au lieu d'être coupés par « … ». Un test le vérifie sur toutes les pages principales, à 390, 430, 768 et 1440 px.
+- Notifications sur fond plein, sans transparence.
+- Mails, résumé du briefing et cartes de match réorganisés pour le téléphone ; boutons et filtres qui se chevauchaient corrigés.
+
 ## 2.0.0-beta.1 — 2026-12-24
 
 Le canal GitHub reste en service. La version finale attend un essai réel depuis ChatGPT, puis plusieurs matins à 8 h.
@@ -18,7 +31,7 @@ Le canal GitHub reste en service. La version finale attend un essai réel depuis
 - Signal GitHub facultatif : un fichier déposé est lu tout de suite, et l'état réécrit aussitôt.
 
 ### Administration
-- Panneau Synchronisation : connecteur, dernière publication, lecture du dépôt, copies en attente, tâches de fond, erreurs. L'accès de ChatGPT s'y coupe en un geste, et « Vérifier l'affichage » ouvre réellement la page du jour.
+- Panneau Synchronisation : connecteur, dernière publication, lecture du dépôt, copies en attente, tâches de fond, erreurs. L'accès de ChatGPT s'y coupe en un geste, et « Vérifier l'affichage » ouvre réellement la page du jour. Les copies que DAILY dépose lui-même n'y apparaissent pas comme des dépôts GitHub.
 
 ## 0.12.1 — 2026-12-23
 

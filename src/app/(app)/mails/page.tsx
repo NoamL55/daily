@@ -87,7 +87,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
                   className={`well pressable hover-fill block min-w-0 px-3.5 py-3 ${state === "urgent" ? "col-span-2 sm:col-span-1" : ""}`}
                   style={selected ? { background: `color-mix(in srgb, ${meta.color} 20%, transparent)`, boxShadow: `inset 0 0 0 1.5px color-mix(in srgb, ${meta.color} 65%, transparent)` } : undefined}
                 >
-                  <span className="flex items-center gap-1.5 text-[12.5px] text-fg2"><span className="dot !size-[7px]" style={{ color: meta.color }} /><span className="truncate">{meta.label}</span></span>
+                  <span className="flex items-center gap-1.5 text-[12.5px] text-fg2"><span className="dot !size-[7px]" style={{ color: meta.color }} /><span className="min-w-0 break-words">{meta.label}</span></span>
                   <span className={`num mt-1 block text-[30px] font-semibold tracking-tight ${counts[state] ? "" : "text-fg3"}`}>{counts[state]}</span>
                 </Link>
               );

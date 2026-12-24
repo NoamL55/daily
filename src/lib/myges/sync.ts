@@ -288,6 +288,12 @@ export async function storedCourses(from: Date, to: Date): Promise<StoredCourse[
   }));
 }
 
+/** Campus déjà vus, du plus ancien au plus récent : l'ordre fixe leur couleur. */
+export async function knownCampuses(): Promise<string[]> {
+  const rows = await (await db()).query(`SELECT campus FROM myges_events WHERE campus IS NOT NULL AND campus <> '' GROUP BY campus ORDER BY MIN(start_at), campus`);
+  return rows.map((r) => String(r.campus));
+}
+
 export async function storedData<T>(kind: StoredKind): Promise<{ data: T; fetchedAt: string } | null> {
   const d = await db();
   const rows = await d.query(`SELECT payload, fetched_at FROM myges_data WHERE kind=$1`, [kind]);

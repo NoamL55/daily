@@ -138,7 +138,7 @@ function EntryRow({ e, mutate, busy }: { e: GradeEntry; mutate: Mutate; busy: bo
   return (
     <li className="flex items-center gap-2 py-1.5 text-[13.5px]">
       <span className="min-w-0 flex-1">
-        <span className="block truncate">{e.label}</span>
+        <span className="block min-w-0 break-words">{e.label}</span>
         <span className="block text-[12px] text-fg3">{KIND_LABELS[e.kind]}{e.weight !== null ? ` · poids ${e.weight}` : ""}{e.date ? ` · ${new Date(`${e.date}T12:00:00Z`).toLocaleDateString("fr-FR")}` : ""}</span>
       </span>
       <Chip color={e.source === "myges" ? "#4c8dff" : "#94a3b8"}>{e.source === "myges" ? "MyGES" : "Manuelle"}</Chip>
@@ -197,8 +197,8 @@ function SubjectRow({ subject, result, entries, blocks, global, mutate, busy }: 
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="pressable flex w-full items-center gap-2 px-3 py-2.5 text-left">
         <GripVertical size={15} className="hidden flex-none cursor-grab text-fg3 md:block" aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{subject.name}</span>
-          <span className="block truncate text-[12px] text-fg3">
+          <span className="block min-w-0 break-words font-semibold">{subject.name}</span>
+          <span className="block min-w-0 break-words text-[12px] text-fg3">
             coef {result.coef ?? "N.C."}{result.ects !== null ? ` · ${result.ects} ECTS` : ""} · {result.count} note{result.count > 1 ? "s" : ""}{result.weightingSource === "matière" ? ` · ${describeWeighting(result.weighting)}` : ""}
           </span>
         </span>
@@ -284,7 +284,7 @@ function BlockSection({ view, trimester, ...rest }: { view: BlockView; trimester
         ) : (
           <h4 className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold">
             <Layers size={14} style={{ color: "var(--tone)" }} aria-hidden />
-            <span className="truncate">{b ? b.name : "Sans bloc"}</span>
+            <span className="min-w-0 break-words">{b ? b.name : "Sans bloc"}</span>
             {b ? <>
               <button type="button" aria-label={`Renommer le bloc ${b.name}`} className="pressable grid size-7 place-items-center rounded-full bg-fill2" onClick={() => setRenaming(true)}><Pencil size={12} /></button>
               <button type="button" aria-label={`Supprimer le bloc ${b.name}`} className="pressable grid size-7 place-items-center rounded-full bg-fill2 text-bad" onClick={() => confirm(`Supprimer le bloc « ${b.name} » ? Ses matières restent, sans bloc.`) && rest.mutate("DELETE", `${API}/blocs/${b.id}`, undefined, "Bloc supprimé")}><Trash2 size={12} /></button>
@@ -474,7 +474,7 @@ export function GradesBoard({ initial, mygesFetchedAt, mygesSubjects }: { initia
               <ul className="space-y-1 px-4 pt-2 text-[13.5px]">
                 {book.blocks.map((v) => (
                   <li key={v.block!.id} className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate">{v.block!.name}{v.block!.trimester ? <span className="text-fg3"> · T{v.block!.trimester}</span> : null}</span>
+                    <span className="min-w-0 break-words">{v.block!.name}{v.block!.trimester ? <span className="text-fg3"> · T{v.block!.trimester}</span> : null}</span>
                     <span className="num flex-none text-fg2">{v.ects.validated}/{v.block!.ectsTarget ?? v.ects.total} ECTS · <span className="font-semibold" style={{ color: avgColor(v.aggregate.average) }}>{fmtAvg(v.aggregate.average)}</span></span>
                   </li>
                 ))}

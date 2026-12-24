@@ -188,7 +188,7 @@ export function ArchiveCalendar({ editions, today, initialMonth, selected = null
         </button>
         <button
           type="button"
-          className="pressable hover-fill flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]"
+          className="pressable hover-fill flex h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-1.5 outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]"
           aria-expanded={view === "year"}
           aria-label={view === "year" ? `Année ${year}, revenir au mois de ${monthLabel(month)}` : `${monthLabel(month)}, choisir un autre mois ou une autre année`}
           onClick={() => {
@@ -196,7 +196,7 @@ export function ArchiveCalendar({ editions, today, initialMonth, selected = null
             setView(view === "year" ? "month" : "year");
           }}
         >
-          <span className="title num truncate text-[17px] first-letter:uppercase xs:text-[19px] md:text-[21px]" aria-live="polite">{view === "year" ? year : monthLabel(month)}</span>
+          <span className="title num whitespace-nowrap text-[16px] first-letter:uppercase xs:text-[19px] md:text-[21px]" aria-live="polite">{view === "year" ? year : monthLabel(month)}</span>
           <ChevronDown size={16} className={`flex-none text-fg3 transition-transform duration-200 ${view === "year" ? "rotate-180" : ""}`} aria-hidden />
         </button>
         <button type="button" className={ROUND} disabled={!canNext} onClick={() => (view === "month" ? go(1) : setYear(year + 1))} aria-label={view === "month" ? `Mois suivant, ${monthLabel(shiftMonth(month, 1))}` : `Année suivante, ${year + 1}`}>

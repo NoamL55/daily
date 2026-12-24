@@ -26,7 +26,7 @@ export function CardHeader({ icon, title, href, meta, children }: { icon?: React
   const heading = (
     <span className="flex min-w-0 items-center gap-2">
       {icon ? <span className="flex-none" style={{ color: "var(--tone)" }} aria-hidden>{icon}</span> : null}
-      <span className="title truncate text-[15px]">{title}</span>
+      <span className="title min-w-0 break-words text-[15px]">{title}</span>
       {href ? <ChevronRight size={15} className="flex-none text-fg3" aria-hidden /> : null}
     </span>
   );
@@ -71,7 +71,7 @@ export function Chip({ children, color, solid, className = "", title }: { childr
 export function EmptyCard({ icon, title, href, tone, index, status, className = "", children }: { icon: React.ReactNode; title: string; href?: string; tone?: Tone; index?: number; status: string; className?: string; children?: React.ReactNode }) {
   return (
     <Card index={index} tone={tone} className={`pb-3.5 md:pb-4 ${className}`}>
-      <CardHeader icon={icon} title={title} href={href} meta={<span className="truncate md:hidden">{status}</span>} />
+      <CardHeader icon={icon} title={title} href={href} meta={<span className="min-w-0 break-words md:hidden">{status}</span>} />
       <div className="max-md:hidden"><Empty title={status} className="!py-6">{children}</Empty></div>
     </Card>
   );
@@ -90,9 +90,9 @@ export function Empty({ icon, title, children, className = "" }: { icon?: React.
 export function Stat({ label, value, unit, hint }: { label: string; value: React.ReactNode; unit?: string; hint?: string }) {
   return (
     <div className="well min-w-0 px-3.5 py-3">
-      <div className="truncate text-[12.5px] text-fg3">{label}</div>
-      <div className="num mt-0.5 truncate text-[22px] font-semibold tracking-tight">{value}{unit ? <span className="ml-0.5 text-[13px] font-medium text-fg3">{unit}</span> : null}</div>
-      {hint ? <div className="truncate text-[12px] text-fg3">{hint}</div> : null}
+      <div className="min-w-0 break-words text-[12.5px] text-fg3">{label}</div>
+      <div className="num mt-0.5 min-w-0 break-words text-[22px] font-semibold tracking-tight">{value}{unit ? <span className="ml-0.5 text-[13px] font-medium text-fg3">{unit}</span> : null}</div>
+      {hint ? <div className="min-w-0 break-words text-[12px] text-fg3">{hint}</div> : null}
     </div>
   );
 }

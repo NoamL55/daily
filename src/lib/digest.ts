@@ -21,6 +21,8 @@ export type DigestItem = {
   title: string;
   /** Une ligne de contexte (source, état, lieu…). */
   context?: string;
+  /** Le contexte est un résumé : masqué sur téléphone, où le titre suffit. */
+  long?: boolean;
   /** Heure ou date courte affichée à droite. */
   meta?: string;
   badge?: { label: string; color?: string };
@@ -117,7 +119,15 @@ const IMPORTANCE = { lead: 0, major: 1, standard: 2, brief: 3 } as const;
 function clip(text: string | undefined | null, max = 140): string | undefined {
   const value = text?.replace(/\s+/g, " ").trim();
   if (!value) return undefined;
-  return value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value;
+  if (value.length <= max) return value;
+  // Phrases entières seulement : jamais de texte interrompu par des points de suspension.
+  const sentences = value.split(/(?<=[.!?…])\s+(?=[A-ZÀ-Ý«"0-9])/);
+  let out = sentences[0];
+  for (const next of sentences.slice(1)) {
+    if (out.length + 1 + next.length > max) break;
+    out += ` ${next}`;
+  }
+  return out;
 }
 
 function articleItem(article: Article, date: string): DigestItem {
@@ -133,6 +143,7 @@ function articleItem(article: Article, date: string): DigestItem {
     key: `article-${article.id}`,
     title: article.title,
     context: clip(article.subtitle ?? article.summary) ?? source,
+    long: Boolean(article.subtitle ?? article.summary),
     meta: article.publishedAt ? formatTime(article.publishedAt) || undefined : undefined,
     badge,
     href: articleHref(date, article.id),

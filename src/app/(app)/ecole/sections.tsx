@@ -5,7 +5,7 @@ import { listCourseNotes, recentBlocks } from "@/lib/school/notes";
 import "server-only";
 import { cache } from "react";
 import { Database } from "lucide-react";
-import { AgendaBoard, NowPanel } from "@/components/sections/agenda/AgendaBoard";
+import { AgendaBoard, Legend, NowPanel } from "@/components/sections/agenda/AgendaBoard";
 import { MygesBanner } from "@/components/sections/agenda/MygesBanner";
 import { MygesSyncWatcher } from "@/components/sections/agenda/MygesSyncWatcher";
 import { mondayOf, parisInstant } from "@/components/sections/agenda/shared";
@@ -210,6 +210,7 @@ export async function PlanningBoardSection({ date }: { date: string | null }) {
     <>
       {agenda.error ? <p role="alert" className="well mb-3 px-4 py-3 text-[13.5px] text-bad">Agenda indisponible : {agenda.error}</p> : null}
       <AgendaBoard view="semaine" anchor={monday} today={today} entries={agenda.entries} />
+      <div className="mt-4"><Legend entries={agenda.entries} /></div>
     </>
   );
 }

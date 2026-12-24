@@ -190,8 +190,8 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
               <Link key={email.id} href={deepLink("/mails", { params: { id: email.id }, edition: archiveDate, hash: anchorId.mail(email.id) })}className={`pressable hover-fill flex items-start gap-3 rounded-[var(--radius-xs)] px-2 py-2 ${email.state === "resolved" ? "opacity-60" : ""}`}>
                 <span className="dot mt-[7px]" style={{ color: EMAIL_STATE[email.state].color }} title={EMAIL_STATE[email.state].label} />
                 <span className="min-w-0">
-                  <span className="block truncate text-[14.5px] font-semibold">{email.subject}</span>
-                  <span className="block truncate text-[13px] text-fg2">{email.from} · {EMAIL_STATE[email.state].label}{email.state !== "resolved" && email.deadline ? ` · échéance ${email.deadline}` : ""}</span>
+                  <span className="block min-w-0 break-words text-[14.5px] font-semibold">{email.subject}</span>
+                  <span className="block min-w-0 break-words text-[13px] text-fg2">{email.from} · {EMAIL_STATE[email.state].label}{email.state !== "resolved" && email.deadline ? ` · échéance ${email.deadline}` : ""}</span>
                 </span>
               </Link>
             ))}
@@ -232,7 +232,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
             <span className="grid size-9 flex-none place-items-center rounded-full text-[15px] font-bold text-[#1a1024]" style={{ background: "#CEADD2" }} aria-label="Métro ligne 8">8</span>
             <div className="min-w-0">
               <div className="font-semibold" style={{ color: `color-mix(in srgb, ${tStatus.color} 80%, var(--fg))` }}>{tStatus.label}</div>
-              <div className="truncate text-[13px] text-fg2">{!transport ? "Aucune vérification dans ce briefing." : tripImpact.length ? `${tripImpact.length} perturbation${tripImpact.length > 1 ? "s" : ""} sur ton trajet` : transport.disruptions.length ? "Ton trajet n'est pas touché" : (transport.summary ?? "Rien à signaler sur ton trajet")}</div>
+              <div className="min-w-0 break-words text-[13px] text-fg2">{!transport ? "Aucune vérification dans ce briefing." : tripImpact.length ? `${tripImpact.length} perturbation${tripImpact.length > 1 ? "s" : ""} sur ton trajet` : transport.disruptions.length ? "Ton trajet n'est pas touché" : (transport.summary ?? "Rien à signaler sur ton trajet")}</div>
             </div>
           </div>
           {commute ? <div className="mt-4"><CommuteSummary initial={commute} /></div> : null}
@@ -300,10 +300,10 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
           {flagged.map(({ ref, item }) => (
               <Link key={`${ref.project}-${ref.id}`} href={deepLink(PROJECT_META[ref.project].href, { params: { fiche: ref.id } })} data-tone={PROJECT_META[ref.project].tone} className="pressable well block px-3.5 py-2.5">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="truncate font-semibold">{item?.name ?? ref.id}</span>
+                  <span className="min-w-0 break-words font-semibold">{item?.name ?? ref.id}</span>
                   <Chip>{PROJECT_META[ref.project].short}</Chip>
                 </span>
-                <span className="clamp-2 mt-0.5 block text-[13px] text-fg2">{ref.note ?? item?.useCase ?? "Fiche introuvable dans la base."}</span>
+                <span className="mt-0.5 block text-[13px] text-fg2">{ref.note ?? item?.useCase ?? "Fiche introuvable dans la base."}</span>
                 {item ? <span className="mt-1 block text-[12px] text-fg3">Priorité {PRIORITY_META[item.priority].label.toLowerCase()} · {STATUS_META[item.status].label}</span> : <span className="mt-1 block text-[12px] text-warn">Fiche introuvable dans la base</span>}
               </Link>
             ))}
@@ -341,7 +341,7 @@ export default async function HomePage({ searchParams }: { searchParams: PageSea
       <Card index={0} className="overflow-hidden p-4 md:p-7" label="Briefing du jour">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <p className="text-[13.5px] capitalize text-fg2 md:text-[15px]">{formatLongDate(archiveDate ?? edition.today)}</p>
+            <p className="text-[13.5px] first-letter:uppercase text-fg2 md:text-[15px]">{formatLongDate(archiveDate ?? edition.today)}</p>
             {/* Une salutation courte devient le titre ; une phrase plus longue (note de l'éditeur) passe en sous-titre. */}
             <h1 className="display mt-0.5 text-[29px] md:mt-1 md:text-[56px]">{greeting && greeting.length <= 48 ? greeting : (process.env.DAILY_OWNER_NAME ? `${defaultGreeting()} ${process.env.DAILY_OWNER_NAME}` : defaultGreeting())}</h1>
             {greeting && greeting.length > 48 ? <p className="mt-1.5 max-w-2xl text-[14.5px] leading-snug text-fg2 md:mt-2 md:text-[15.5px] md:leading-normal">{greeting}</p> : null}

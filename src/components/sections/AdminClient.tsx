@@ -149,7 +149,7 @@ function Preview({ briefing }: { briefing: Briefing }) {
   return (
     <section aria-label="Prévisualisation du briefing validé" className="well px-4 py-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="title text-[16px] capitalize">{editionLabel(briefing.date)}</h3>
+        <h3 className="title text-[16px] first-letter:uppercase">{editionLabel(briefing.date)}</h3>
         <Chip color={briefing.status === "draft" ? "var(--warn)" : "var(--ok)"}>{briefing.status === "draft" ? "Brouillon" : "Publié"}</Chip>
         {briefing.demo ? <Chip color="var(--warn)">Données de démonstration</Chip> : null}
       </div>
@@ -187,7 +187,7 @@ function Preview({ briefing }: { briefing: Briefing }) {
         {lead ? (
           <>
             <p className="editorial mt-1 text-[19px]">{lead.a.title}</p>
-            <p className="clamp-2 mt-1 text-[13.5px] text-fg2">{lead.a.summary}</p>
+            <p className="mt-1 text-[13.5px] text-fg2">{lead.a.summary}</p>
           </>
         ) : (
           <p className="mt-1 text-[13.5px] text-fg3">Aucun article dans ce briefing.</p>

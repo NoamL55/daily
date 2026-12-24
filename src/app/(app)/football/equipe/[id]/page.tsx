@@ -36,7 +36,7 @@ function MatchRow({ m, teamId }: { m: Match; teamId: string }) {
         </span>
         <span className="w-8 flex-none text-[11.5px] font-semibold text-fg3">{side === "home" ? "Dom." : "Ext."}</span>
         <Crest team={opponent} size={22} />
-        <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{opponent.name}</span>
+        <span className="min-w-0 flex-1 break-words text-[14px] font-medium">{opponent.name}</span>
         {s ? <span className="num flex-none text-[14px] font-semibold">{s.home} – {s.away}</span> : null}
         {r ? (
           <span className="num grid size-[22px] flex-none place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: RESULT_META[r].color }} title={RESULT_META[r].label}>{RESULT_META[r].short}</span>

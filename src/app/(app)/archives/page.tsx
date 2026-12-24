@@ -107,14 +107,14 @@ function Preview({ date, outcome, today, older, newer }: { date: string | null; 
         </Link>
         <nav className="mt-2 flex gap-2" aria-label="Éditions voisines">
           {older ? (
-            <Link href={`/archives?j=${older}`} scroll={false} className={STEP} aria-label={`Édition précédente, ${formatLongDate(older)}`}><ChevronLeft size={17} className="flex-none" aria-hidden /><span className="truncate">Édition précédente</span></Link>
+            <Link href={`/archives?j=${older}`} scroll={false} className={STEP} aria-label={`Édition précédente, ${formatLongDate(older)}`}><ChevronLeft size={17} className="flex-none" aria-hidden /><span className="min-w-0 break-words">Édition précédente</span></Link>
           ) : (
-            <span className={`${STEP} opacity-40`} aria-disabled><ChevronLeft size={17} className="flex-none" aria-hidden /><span className="truncate">Édition précédente</span></span>
+            <span className={`${STEP} opacity-40`} aria-disabled><ChevronLeft size={17} className="flex-none" aria-hidden /><span className="min-w-0 break-words">Édition précédente</span></span>
           )}
           {newer ? (
-            <Link href={`/archives?j=${newer}`} scroll={false} className={STEP} aria-label={`Édition suivante, ${formatLongDate(newer)}`}><span className="truncate">Édition suivante</span><ChevronRight size={17} className="flex-none" aria-hidden /></Link>
+            <Link href={`/archives?j=${newer}`} scroll={false} className={STEP} aria-label={`Édition suivante, ${formatLongDate(newer)}`}><span className="min-w-0 break-words">Édition suivante</span><ChevronRight size={17} className="flex-none" aria-hidden /></Link>
           ) : (
-            <span className={`${STEP} opacity-40`} aria-disabled><span className="truncate">Édition suivante</span><ChevronRight size={17} className="flex-none" aria-hidden /></span>
+            <span className={`${STEP} opacity-40`} aria-disabled><span className="min-w-0 break-words">Édition suivante</span><ChevronRight size={17} className="flex-none" aria-hidden /></span>
           )}
         </nav>
       </div>
@@ -294,11 +294,11 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pag
                 return (
                   <li key={date} className="hover-fill relative rounded-[var(--radius-sm)] px-3 py-2.5">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-[12.5px] font-semibold capitalize text-fg2">{formatShortDate(date)}{date === today ? " · aujourd'hui" : ""}</span>
+                      <span className="text-[12.5px] font-semibold inline-block first-letter:uppercase text-fg2">{formatShortDate(date)}{date === today ? " · aujourd'hui" : ""}</span>
                       {loaded?.briefing.status === "draft" ? <Chip color="var(--warn)">Brouillon</Chip> : null}
                       {!loaded ? <Chip color="var(--bad)">{outcome === "error" ? "Illisible" : "Invalide"}</Chip> : null}
                     </div>
-                    <h3 className="clamp-2 mt-0.5 text-[15.5px] font-semibold leading-snug">
+                    <h3 className="mt-0.5 text-[15.5px] font-semibold leading-snug">
                       <Link href={`/?d=${date}`} className="after:absolute after:inset-0">{title ?? (loaded ? "Édition sans article" : "Cette édition ne peut pas être affichée")}</Link>
                     </h3>
                     {loaded ? (
@@ -349,8 +349,8 @@ export default async function ArchivesPage({ searchParams }: { searchParams: Pag
                   <thead>
                     <tr className="text-[12.5px] text-fg3">
                       <th scope="col" className="px-2 py-2 text-left font-semibold">Mesure</th>
-                      <th scope="col" className="px-2 py-2 text-right font-semibold capitalize"><Link href={`/?d=${a}`} className="underline decoration-[var(--line)] underline-offset-4">{formatShortDate(a)}</Link></th>
-                      <th scope="col" className="px-2 py-2 text-right font-semibold capitalize"><Link href={`/?d=${b}`} className="underline decoration-[var(--line)] underline-offset-4">{formatShortDate(b)}</Link></th>
+                      <th scope="col" className="px-2 py-2 text-right font-semibold first-letter:uppercase"><Link href={`/?d=${a}`} className="underline decoration-[var(--line)] underline-offset-4">{formatShortDate(a)}</Link></th>
+                      <th scope="col" className="px-2 py-2 text-right font-semibold first-letter:uppercase"><Link href={`/?d=${b}`} className="underline decoration-[var(--line)] underline-offset-4">{formatShortDate(b)}</Link></th>
                       <th scope="col" className="px-2 py-2 text-right font-semibold">Écart</th>
                     </tr>
                   </thead>

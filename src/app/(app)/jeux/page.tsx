@@ -167,8 +167,8 @@ export default async function GamingPage({ searchParams }: { searchParams: PageS
                       <TrailerEmbed trailer={trailer} />
                       <Link href={articleHref(date, article.id)} className="pressable hover-fill -mx-1 mt-2 flex items-center justify-between gap-2 rounded-[var(--radius-sm)] px-1 py-1.5">
                         <span className="min-w-0">
-                          {article.game?.title ? <span className="block truncate text-[12.5px] font-semibold" style={{ color: "color-mix(in srgb, var(--tone) 75%, var(--fg))" }}>{article.game.title}</span> : null}
-                          <span className="clamp-2 block text-[14.5px] font-semibold leading-snug">{article.title}</span>
+                          {article.game?.title ? <span className="block min-w-0 break-words text-[12.5px] font-semibold" style={{ color: "color-mix(in srgb, var(--tone) 75%, var(--fg))" }}>{article.game.title}</span> : null}
+                          <span className="block text-[14.5px] font-semibold leading-snug">{article.title}</span>
                         </span>
                         <ChevronRight size={16} className="flex-none text-fg3" aria-hidden />
                       </Link>

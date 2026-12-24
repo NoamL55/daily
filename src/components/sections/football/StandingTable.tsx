@@ -29,7 +29,7 @@ function TeamCell({ r, link, injured, strong }: { r: StandingRow; link: boolean;
   const inner = (
     <span className="flex min-w-0 items-center gap-2">
       <Crest team={r.team} size={20} />
-      <span className={`min-w-0 max-w-[132px] truncate sm:max-w-none ${strong ? "font-bold" : "font-medium"}`}>{r.team.name}</span>
+      <span className={`min-w-0 max-w-[132px] break-words leading-tight sm:max-w-none ${strong ? "font-bold" : "font-medium"}`}>{r.team.name}</span>
       {injured ? (
         <span className="num inline-flex flex-none items-center gap-0.5 rounded-full px-1.5 py-px text-[10.5px] font-semibold" style={{ background: "color-mix(in srgb, var(--bad) 16%, transparent)", color: "color-mix(in srgb, var(--bad) 85%, var(--fg))" }} title={`${injured} blessé${injured > 1 ? "s" : ""} ou incertain${injured > 1 ? "s" : ""} publiés dans le briefing`}>
           <HeartPulse size={10} aria-hidden />{injured}<span className="sr-only"> blessés ou incertains</span>

@@ -74,7 +74,7 @@ export default async function TechPage({ searchParams }: { searchParams: PageSea
       ) : (
         <div className="space-y-8 md:space-y-10">
           {categories.length ? (
-            <nav aria-label="Sous-catégories" className="scroll-x no-scrollbar -mx-1 -mb-3 flex gap-2 px-1 py-1 md:-mb-4">
+            <nav aria-label="Sous-catégories" className="scroll-x no-scrollbar -mx-1 !mb-4 flex gap-2 px-1 py-1">
               <Link href={withEdition("/tech", archiveDate)} aria-current={cat === null ? "page" : undefined} className={pill} style={pillStyle(cat === null)}>
                 Tout<span className="num font-mono text-[12px] font-medium text-fg3">{articles.length}</span>
               </Link>

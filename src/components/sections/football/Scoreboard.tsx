@@ -86,7 +86,7 @@ export function Scoreboard({ match, href, compact }: { match: Match; href?: stri
       <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6">
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
           <Crest team={match.home} size={crest} />
-          <span className={`title clamp-2 break-words ${compact ? "text-[14px]" : "text-[16px] md:text-[19px]"}`}>{match.home.name}</span>
+          <span className={`title break-words ${compact ? "text-[14px]" : "text-[16px] md:text-[19px]"}`}>{match.home.name}</span>
           <span className="text-[11.5px] text-fg3">Domicile</span>
         </div>
         <div className="flex flex-col items-center gap-2">
@@ -99,7 +99,7 @@ export function Scoreboard({ match, href, compact }: { match: Match; href?: stri
         </div>
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
           <Crest team={match.away} size={crest} />
-          <span className={`title clamp-2 break-words ${compact ? "text-[14px]" : "text-[16px] md:text-[19px]"}`}>{match.away.name}</span>
+          <span className={`title break-words ${compact ? "text-[14px]" : "text-[16px] md:text-[19px]"}`}>{match.away.name}</span>
           <span className="text-[11.5px] text-fg3">Extérieur</span>
         </div>
       </div>
@@ -122,7 +122,7 @@ export function Scoreboard({ match, href, compact }: { match: Match; href?: stri
       <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12.5px] text-fg2">
         <li className="inline-flex items-center gap-1.5"><CalendarDays size={13} aria-hidden className="text-fg3" /><span className="first-letter:uppercase">{parisLongDay(match.kickoff)}</span></li>
         <li className="inline-flex items-center gap-1.5"><Clock size={13} aria-hidden className="text-fg3" /><span className="num">{parisTime(match.kickoff)}</span><span className="text-fg3">(Paris)</span></li>
-        {place ? <li className="inline-flex min-w-0 items-center gap-1.5"><MapPin size={13} aria-hidden className="text-fg3" /><span className="truncate">{place}</span></li> : null}
+        {place ? <li className="inline-flex min-w-0 items-center gap-1.5"><MapPin size={13} aria-hidden className="text-fg3" /><span className="min-w-0 break-words">{place}</span></li> : null}
         {match.referee ? <li className="inline-flex items-center gap-1.5"><UserRound size={13} aria-hidden className="text-fg3" /><span>Arbitre : {match.referee}</span></li> : null}
       </ul>
     </div>

@@ -36,14 +36,14 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex flex-wrap items-center gap-2">
           <Chip>{section}</Chip>
-          {DATE_RE.test(favorite.date) ? <span className="text-[12.5px] capitalize text-fg3">Édition du {formatLongDate(favorite.date)}</span> : null}
+          {DATE_RE.test(favorite.date) ? <span className="text-[12.5px] inline-block first-letter:uppercase text-fg3">Édition du {formatLongDate(favorite.date)}</span> : null}
         </div>
-        <h2 className="editorial clamp-3 mt-2.5 text-[20px]">
+        <h2 className="editorial mt-2.5 text-[20px]">
           <Link href={favorite.href} className="after:absolute after:inset-0">{favorite.title}</Link>
         </h2>
-        {favorite.summary ? <p className="clamp-2 mt-1.5 text-[14px] text-fg2">{favorite.summary}</p> : null}
+        {favorite.summary ? <p className="mt-1.5 text-[14px] text-fg2">{favorite.summary}</p> : null}
         <div className="mt-auto flex items-center justify-between gap-3 pt-3.5">
-          <span className="min-w-0 truncate text-[12.5px] text-fg3">{favorite.savedAt ? `Enregistré le ${formatDay(favorite.savedAt)}` : ""}</span>
+          <span className="min-w-0 break-words text-[12.5px] text-fg3">{favorite.savedAt ? `Enregistré le ${formatDay(favorite.savedAt)}` : ""}</span>
           <button
             type="button"
             onClick={() => toggleFavorite(favorite)}

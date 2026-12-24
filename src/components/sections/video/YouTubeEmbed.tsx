@@ -68,7 +68,7 @@ export function YouTubeEmbed({ videoId, title, className = "", caption }: Props)
             <Play size={28} fill="currentColor" className="translate-x-[2px]" />
           </span>
           <span className="on-photo absolute inset-x-0 bottom-0 p-3">
-            <span className="clamp-2 text-[14px] font-semibold leading-snug">{title}</span>
+            <span className="text-[14px] font-semibold leading-snug">{title}</span>
             {caption ? <span className="muted mt-0.5 block text-[12px]">{caption}</span> : null}
           </span>
         </button>

@@ -51,7 +51,7 @@ export function InnovationComparison({ items, caption = "Comparatif des technolo
             <tr key={item.id} style={{ boxShadow: "inset 0 -1px 0 var(--line)" }}>
               <th scope="row" className="sticky left-0 z-[1] max-w-[220px] bg-[rgb(var(--glass-rgb)/0.92)] px-3.5 py-3 text-left align-top backdrop-blur-sm">
                 <span className="block text-[14px] font-semibold leading-snug text-fg">{item.name}</span>
-                <span className="block truncate text-[12px] font-normal text-fg3">{item.category}</span>
+                <span className="block min-w-0 break-words text-[12px] font-normal text-fg3">{item.category}</span>
               </th>
               <td className={td}>
                 {COST_LABEL[item.cost.kind]}

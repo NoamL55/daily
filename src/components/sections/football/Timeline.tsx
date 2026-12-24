@@ -34,9 +34,9 @@ function EventBody({ e, match, right }: { e: MatchEvent; match: MatchDetail; rig
     return (
       <div className="min-w-0 text-[13.5px]">
         <div className="font-semibold">{EVENT_LABEL.substitution}</div>
-        {s.in ? <div className={`flex items-center gap-1 text-fg2${right ? " md:justify-end" : ""}`}><ArrowUpRight size={13} style={{ color: "var(--ok)" }} aria-hidden /><span className="sr-only">Entrée :</span><span className="truncate">{s.in}</span></div> : null}
-        {s.out ? <div className={`flex items-center gap-1 text-fg3${right ? " md:justify-end" : ""}`}><ArrowDownLeft size={13} style={{ color: "var(--bad)" }} aria-hidden /><span className="sr-only">Sortie :</span><span className="truncate">{s.out}</span></div> : null}
-        {s.players?.length ? <div className={`text-fg2${right ? " md:text-right" : ""}`}><span className="truncate">{s.players.join(" et ")}</span><span className="block text-[11.5px] text-fg3">Sens non précisé par le fournisseur</span></div> : null}
+        {s.in ? <div className={`flex items-center gap-1 text-fg2${right ? " md:justify-end" : ""}`}><ArrowUpRight size={13} style={{ color: "var(--ok)" }} aria-hidden /><span className="sr-only">Entrée :</span><span className="min-w-0 break-words">{s.in}</span></div> : null}
+        {s.out ? <div className={`flex items-center gap-1 text-fg3${right ? " md:justify-end" : ""}`}><ArrowDownLeft size={13} style={{ color: "var(--bad)" }} aria-hidden /><span className="sr-only">Sortie :</span><span className="min-w-0 break-words">{s.out}</span></div> : null}
+        {s.players?.length ? <div className={`text-fg2${right ? " md:text-right" : ""}`}><span className="min-w-0 break-words">{s.players.join(" et ")}</span><span className="block text-[11.5px] text-fg3">Sens non précisé par le fournisseur</span></div> : null}
       </div>
     );
   }
@@ -44,9 +44,9 @@ function EventBody({ e, match, right }: { e: MatchEvent; match: MatchDetail; rig
   return (
     <div className="min-w-0 text-[13.5px]">
       <div className="font-semibold">{EVENT_LABEL[e.kind]}</div>
-      {e.player ? <div className="truncate text-fg2">{e.player}</div> : null}
-      {assist ? <div className="truncate text-[12.5px] text-fg3">Passe décisive : {assist}</div> : null}
-      {e.detail ? <div className="clamp-2 text-[12.5px] text-fg3">{e.detail}</div> : null}
+      {e.player ? <div className="min-w-0 break-words text-fg2">{e.player}</div> : null}
+      {assist ? <div className="min-w-0 break-words text-[12.5px] text-fg3">Passe décisive : {assist}</div> : null}
+      {e.detail ? <div className="text-[12.5px] text-fg3">{e.detail}</div> : null}
     </div>
   );
 }
@@ -63,9 +63,9 @@ export function Timeline({ match, partial }: { match: MatchDetail; partial?: boo
   return (
     <div>
       <div className="mb-3 hidden grid-cols-[1fr_4rem_1fr] text-[12.5px] font-semibold text-fg3 md:grid">
-        <span className="truncate text-right">{match.home.name}</span>
+        <span className="min-w-0 break-words text-right">{match.home.name}</span>
         <span />
-        <span className="truncate">{match.away.name}</span>
+        <span className="min-w-0 break-words">{match.away.name}</span>
       </div>
       <ol className="relative space-y-2 md:before:absolute md:before:inset-y-0 md:before:left-1/2 md:before:w-px md:before:-translate-x-1/2 md:before:bg-[var(--line)]">
         {events.map((e) => {
@@ -81,7 +81,7 @@ export function Timeline({ match, partial }: { match: MatchDetail; partial?: boo
                 {e.photo ? <PlayerFace name={e.player ?? "Joueur"} photo={e.photo} size={34} /> : null}
                 <div className="min-w-0 flex-1">
                   <EventBody e={e} match={match} right={home} />
-                  <div className="truncate text-[11.5px] text-fg3 md:hidden">{team.name}</div>
+                  <div className="min-w-0 break-words text-[11.5px] text-fg3 md:hidden">{team.name}</div>
                 </div>
               </div>
             </li>

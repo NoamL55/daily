@@ -275,6 +275,13 @@ img { -webkit-user-drag: none; }
   backdrop-filter: blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-sat));
 }
 
+/* Texte à lire par-dessus une page quelconque (notifications, fiches) : fond plein, rien ne transparaît. */
+.glass-opaque {
+  background: rgb(var(--glass-rgb));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .glass-clear {
   --tone-mix: 0%;
   border-radius: 999px;

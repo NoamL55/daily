@@ -147,7 +147,7 @@ export function SettingsClient({ info }: { info: SettingsInfo }) {
               <dl className="divide-y divide-line">
                 <Row label="Stockage"><span className="inline-flex items-center gap-1.5"><Database size={14} className="text-fg3" aria-hidden />{store.name}</span></Row>
                 <Row label="Éditions disponibles">{info.editionCount === null ? <span className="text-bad">Indisponible</span> : info.editionCount}</Row>
-                {info.latestEdition ? <Row label="Dernière édition"><span className="capitalize">{info.latestEdition}</span></Row> : null}
+                {info.latestEdition ? <Row label="Dernière édition"><span className="inline-block first-letter:uppercase">{info.latestEdition}</span></Row> : null}
                 <Row label="Conservation">{info.retentionDays ? `${info.retentionDays} jours` : "Illimitée"}</Row>
               </dl>
             </div>

@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadBriefing } from "@/lib/briefings";
 import { setDatabase } from "@/lib/db/client";
+import { noteRepoSync } from "@/lib/notifications/scheduler";
 import { publishBriefing, publishUpdate, restoreVersion } from "@/lib/publish";
 import { FsStore } from "@/lib/store/fs";
 import { gitSha, LiveStore } from "@/lib/store/live";
@@ -97,8 +98,26 @@ describe("éditions en base et dans le dépôt", () => {
     expect((await publishUpdate(DATE, { news: { world: [article("base", { title: "Autre sujet" })] } }, "test")).ok).toBe(true);
     const r = await loadBriefing(DATE);
     expect(r?.ok && [r.value.briefing.psg.news.length, r.value.briefing.news.world.length]).toEqual([1, 1]);
-    expect(await getLiveStore()!.onlyCopies(DATE)).toBe(false);
+    expect((await getLiveStore()!.foreignFiles(DATE)).map((f) => f.split(":")[0])).toEqual(["081000-psg.json"]);
   });
+
+  it("journal : un dépôt extérieur est noté une fois, les copies de DAILY jamais", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<div>", { status: 200 })));
+    await pg.exec("DELETE FROM notif_state WHERE key = 'depot'");
+    const now = new Date(T("08:30"));
+    const note = () => { getLiveStore()!.refresh(); return noteRepoSync(now, "boucle", "https://daily.example"); };
+    try {
+      writeBriefingFile(data.dir, DATE, edition(T("08:00"), "Déposé"));
+      expect(await note()).toBe(true);
+      expect(await note()).toBe(false);
+      await publishUpdate(DATE, { news: { world: [article("a")] } }, "test");
+      expect(await note()).toBe(false);
+      writeUpdateFile(data.dir, DATE, "081000-psg.json", { schemaVersion: "1.0", date: DATE, updatedAt: T("08:10"), patch: { psg: { news: [article("depot")] } } });
+      expect(await note()).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }, 30_000);
 
   it("une republication complète ne peut pas faire disparaître une rubrique ajoutée ensuite", async () => {
     await publishBriefing(edition(T("08:00"), "Bonjour"), "test");

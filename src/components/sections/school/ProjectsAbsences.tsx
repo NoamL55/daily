@@ -19,7 +19,7 @@ export function ProjectsView({ projects, nextSteps, now }: { projects: { data: M
                 <div className="font-semibold">{s.title}</div>
                 <div className="text-[12.5px] text-fg2">{s.course ? `${s.course} · ` : ""}{formatDateTime(s.dueAt)}</div>
                 <Countdown to={s.dueAt} compact className="text-[12.5px] text-fg3" />
-                {s.description ? <p className="clamp-3 mt-1 whitespace-pre-line text-[12.5px] text-fg3">{s.description}</p> : null}
+                {s.description ? <p className="mt-1 whitespace-pre-line text-[12.5px] text-fg3">{s.description}</p> : null}
               </li>
             ))}
           </ul>
@@ -43,7 +43,7 @@ export function ProjectsView({ projects, nextSteps, now }: { projects: { data: M
                       <li key={s.id ?? j} className="well flex items-start justify-between gap-3 px-3.5 py-2.5">
                         <span className="min-w-0">
                           <span className="block font-semibold">{s.title}{s.type ? <span className="font-normal text-fg3"> · {s.type}</span> : null}</span>
-                          {s.description ? <span className="clamp-3 block whitespace-pre-line text-[12.5px] text-fg3">{s.description}</span> : null}
+                          {s.description ? <span className="block whitespace-pre-line text-[12.5px] text-fg3">{s.description}</span> : null}
                         </span>
                         <span className={`flex-none text-right text-[12.5px] ${past ? "text-fg3" : ""}`}>
                           {s.dueAt ? <><span className="block">{formatDateTime(s.dueAt)}</span>{past ? <span className="block">passée</span> : <Countdown to={s.dueAt} compact className="text-fg3" />}</> : "sans date"}
@@ -61,7 +61,7 @@ export function ProjectsView({ projects, nextSteps, now }: { projects: { data: M
                     <li key={f.id}>
                       <a href={downloadHref("projet", [f.id])} download={f.name} className="pressable flex items-center gap-2.5 rounded-lg py-2 text-[13.5px]">
                         <FileText size={16} className="flex-none" style={{ color: "var(--tone)" }} aria-hidden />
-                        <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                        <span className="min-w-0 flex-1 break-words">{f.name}</span>
                         <span className="flex-none text-[12px] text-fg3">{[f.date ? formatDay(f.date) : "", formatBytes(f.size)].filter(Boolean).join(" · ")}</span>
                         <Download size={14} className="flex-none text-fg3" aria-hidden />
                       </a>
@@ -110,7 +110,7 @@ export function AbsencesView({ absences }: { absences: { data: MygesAbsence[]; f
           <ul className="mt-1 divide-y divide-line text-[13.5px]">
             {[...byCourse].sort((a, b) => b[1].total - a[1].total).map(([course, c]) => (
               <li key={course} className="flex items-center justify-between gap-2 py-2">
-                <span className="min-w-0 truncate">{course}</span>
+                <span className="min-w-0 break-words">{course}</span>
                 <span className="num flex-none text-fg2">{c.total}{c.unjustified ? <span className="text-warn"> · {c.unjustified} non justifiée{c.unjustified > 1 ? "s" : ""}</span> : null}</span>
               </li>
             ))}
@@ -119,7 +119,7 @@ export function AbsencesView({ absences }: { absences: { data: MygesAbsence[]; f
           <ul className="mt-1 space-y-1 text-[13px]">
             {list.map((a, i) => (
               <li key={i} className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate">{a.course}</span>
+                <span className="min-w-0 break-words">{a.course}</span>
                 <span className="flex-none text-fg2">{formatDay(a.date)} · <span className={a.justified ? "text-ok" : "text-warn"}>{a.justified ? "justifiée" : "non justifiée"}</span></span>
               </li>
             ))}

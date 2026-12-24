@@ -100,9 +100,9 @@ function LegCard({ leg, now, impact }: { leg: LegSnapshot; now: Date; impact?: L
         {impact ? <Chip color={impact.color}>{impact.label}</Chip> : null}
       </div>
       <div className="flex min-w-0 items-center gap-1.5 text-[13.5px]">
-        <span className="truncate font-medium">{leg.from}</span>
+        <span className="min-w-0 break-words font-medium">{leg.from}</span>
         <ArrowRight size={14} className="flex-none text-fg3" aria-hidden />
-        <span className="truncate font-medium">{leg.to}</span>
+        <span className="min-w-0 break-words font-medium">{leg.to}</span>
       </div>
       <div className="flex items-center gap-2 text-[13px] text-fg2">
         <span className="num grid size-5 flex-none place-items-center rounded-full text-[11px] font-bold text-[#1b1024]" style={{ background: LINE8_COLOR }} aria-label="Ligne 8">8</span>
@@ -211,7 +211,7 @@ export function CommuteSummary({ initial }: { initial: CommuteSnapshot }) {
       ) : null}
       {snap.legs.map((leg) => (
         <div key={leg.id} className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-[12px] text-fg3">{leg.label} · direction {leg.terminus}</span>
+          <span className="min-w-0 break-words text-[12px] text-fg3">{leg.label} · direction {leg.terminus}</span>
           <Departures leg={leg} now={now} compact />
         </div>
       ))}

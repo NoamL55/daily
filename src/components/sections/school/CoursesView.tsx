@@ -118,7 +118,7 @@ export function CoursesView({ courses, files, fetchedAt }: { courses: MygesYearC
                     <li key={f.id}>
                       <a href={downloadHref("cours", [c.rcId, f.id])} download={f.name} className="pressable flex items-center gap-2.5 rounded-lg py-2 text-[13.5px]">
                         <FileText size={16} className="flex-none" style={{ color: "var(--tone)" }} aria-hidden />
-                        <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                        <span className="min-w-0 flex-1 break-words">{f.name}</span>
                         <span className="flex-none text-[12px] text-fg3">{[f.date ? formatDay(f.date) : "", formatBytes(f.size)].filter(Boolean).join(" · ")}</span>
                         <Download size={14} className="flex-none text-fg3" aria-hidden />
                       </a>

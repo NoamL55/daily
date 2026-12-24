@@ -6,7 +6,7 @@ const storedCourses = vi.fn();
 const accountStatus = vi.fn();
 const listItems = vi.fn();
 
-vi.mock("@/lib/myges/sync", () => ({ syncIfStale: (...a: unknown[]) => syncIfStale(...a), storedCourses: (...a: unknown[]) => storedCourses(...a), accountStatus: (...a: unknown[]) => accountStatus(...a) }));
+vi.mock("@/lib/myges/sync", () => ({ knownCampuses: async () => [], syncIfStale: (...a: unknown[]) => syncIfStale(...a), storedCourses: (...a: unknown[]) => storedCourses(...a), accountStatus: (...a: unknown[]) => accountStatus(...a) }));
 vi.mock("@/lib/planner/repo", () => ({ listItems: (...a: unknown[]) => listItems(...a) }));
 vi.mock("@/lib/db/client", () => ({ databaseConfigured: () => true }));
 

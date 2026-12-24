@@ -152,7 +152,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pa
                 return (
                   <Card key={date} index={Math.min(index, 8)} className="p-2 md:p-3">
                     <header className="flex items-center justify-between gap-3 px-3 pb-1 pt-2">
-                      <h2 className="title min-w-0 truncate text-[15px] capitalize">
+                      <h2 className="title min-w-0 break-words text-[15px] first-letter:uppercase">
                         <Link href={`/?d=${date}`} className="pressable rounded-lg">{formatLongDate(date)}</Link>
                       </h2>
                       <span className="num flex-none text-[12.5px] text-fg3">{plural(list.length, "résultat", "résultats")}</span>

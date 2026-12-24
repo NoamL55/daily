@@ -39,7 +39,7 @@ export function BriefingDigest({ groups, className = "" }: { groups: DigestGroup
               <section key={group.id} data-tone={group.tone} aria-label={group.label} className="well break-inside-avoid p-1.5">
                 <Link href={group.href} className="pressable hover-fill flex items-center gap-2.5 rounded-[var(--radius-xs)] px-2 py-1.5">
                   <span className="grid size-7 flex-none place-items-center rounded-[9px]" style={{ background: "color-mix(in srgb, var(--tone) 22%, transparent)", color: "var(--tone)" }}><Icon size={15} aria-hidden /></span>
-                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold" style={{ color: "color-mix(in srgb, var(--tone) 70%, var(--fg))" }}>{group.label}</span>
+                  <span className="min-w-0 flex-1 break-words text-[13.5px] font-semibold" style={{ color: "color-mix(in srgb, var(--tone) 70%, var(--fg))" }}>{group.label}</span>
                   <ChevronRight size={15} className="flex-none text-fg3" aria-hidden />
                   <span className="sr-only">Ouvrir la rubrique</span>
                 </Link>
@@ -49,17 +49,15 @@ export function BriefingDigest({ groups, className = "" }: { groups: DigestGroup
                       <Link href={item.href} className="pressable hover-fill flex items-start gap-2.5 rounded-[var(--radius-xs)] px-2 py-2">
                         <span className="dot mt-[7px] !size-[7px] flex-none" style={{ color: item.alert ? "var(--bad)" : (item.badge?.color ?? "var(--tone)") }} aria-hidden />
                         <span className="min-w-0 flex-1">
-                          <span className="clamp-2 text-[14.5px] font-semibold leading-snug">{item.title}</span>
-                          {item.context ? <span className="block truncate text-[12.5px] text-fg2">{item.context}</span> : null}
+                          <span className="block text-[15px] font-semibold leading-snug">{item.title}</span>
+                          {item.context ? <span className={`mt-0.5 block text-[13px] leading-snug text-fg2 ${item.long ? "max-md:hidden" : ""}`}>{item.context}</span> : null}
+                          {item.meta || item.badge ? (
+                            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                              {item.badge ? <span className="rounded-full px-2 py-[2px] text-[12px] font-medium" style={{ color: `color-mix(in srgb, ${item.badge.color ?? "var(--tone)"} 80%, var(--fg))`, background: `color-mix(in srgb, ${item.badge.color ?? "var(--tone)"} 16%, transparent)` }}>{item.badge.label}</span> : null}
+                              {item.meta ? <span className="num text-[12.5px] text-fg3">{item.meta}</span> : null}
+                            </span>
+                          ) : null}
                         </span>
-                        {item.meta || item.badge ? (
-                          <span className="flex max-w-[42%] flex-none flex-col items-end gap-1 pt-px text-right">
-                            {item.meta ? <span className="num text-[12px] text-fg3">{item.meta}</span> : null}
-                            {item.badge ? (
-                              <span className="max-w-full truncate rounded-full px-2 py-[2px] text-[11.5px] font-medium" style={{ color: `color-mix(in srgb, ${item.badge.color ?? "var(--tone)"} 80%, var(--fg))`, background: `color-mix(in srgb, ${item.badge.color ?? "var(--tone)"} 16%, transparent)` }}>{item.badge.label}</span>
-                            ) : null}
-                          </span>
-                        ) : null}
                       </Link>
                     </li>
                   ))}

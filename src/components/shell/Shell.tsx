@@ -147,7 +147,7 @@ export function Shell({ status, notifications = false, children }: { status: She
             <Suspense fallback={<IdleDot className={LOGO_DOT} />}><Dot live={status.live} className={LOGO_DOT} /></Suspense>
           </Link>
           <div className="glass-clear glass-liquid hidden h-11 items-center gap-2.5 px-4 text-[14px] lg:flex">
-            <span className="capitalize text-fg2">{status.todayLabel}</span>
+            <span className="inline-block first-letter:uppercase text-fg2">{status.todayLabel}</span>
             <span className="text-fg3" aria-hidden>|</span>
             <span className="font-semibold"><Clock /></span>
           </div>
@@ -240,7 +240,7 @@ export function Shell({ status, notifications = false, children }: { status: She
               </div>
               <div className="mb-3 flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[13.5px] capitalize text-fg2">{status.todayLabel}</div>
+                  <div className="text-[13.5px] first-letter:uppercase text-fg2">{status.todayLabel}</div>
                   <div className="flex items-center gap-1.5 text-[12.5px] text-fg3"><Suspense fallback="Lecture du briefing…"><SheetState live={status.live} /></Suspense></div>
                 </div>
                 <button type="button" onClick={() => { setMoreOpen(false); setAppearanceOpen(true); }} className="pressable inline-flex h-11 flex-none items-center gap-1.5 rounded-full bg-fill2 px-4 text-[14px] font-semibold"><Palette size={16} aria-hidden />Apparence</button>

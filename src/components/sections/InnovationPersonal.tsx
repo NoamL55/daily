@@ -282,7 +282,7 @@ export function KeptLibrary({ kept, project, machines, onOpen, renderActions }: 
                   <li className="inline-flex items-center gap-1.5"><FlaskConical size={13} aria-hidden style={{ color: personal.stage ? STAGE_META[personal.stage].color : "var(--fg-3)" }} />{personal.stage ? STAGE_META[personal.stage].label : "Pas commencé"}</li>
                   {fit ? <li className="inline-flex items-center gap-1.5"><Cpu size={13} style={{ color: VERDICT_META[fit.verdict].color }} aria-hidden />{fit.best ? fit.best.label : VERDICT_META[fit.verdict].short}</li> : null}
                 </ul>
-                {personal.note ? <p className="clamp-3 well mt-3 whitespace-pre-line px-3.5 py-2.5 text-[13.5px] text-fg2">{personal.note}</p> : null}
+                {personal.note ? <p className="well mt-3 whitespace-pre-line px-3.5 py-2.5 text-[13.5px] text-fg2">{personal.note}</p> : null}
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">
                   <button type="button" onClick={() => onOpen(p.item.id)} className={action}><Check size={15} aria-hidden />Notes et suivi</button>
                   {renderActions(p)}

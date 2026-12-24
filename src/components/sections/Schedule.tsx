@@ -30,7 +30,7 @@ export function ScheduleTimeline({ events, date, isToday, compact }: { events: S
         <div className="well mb-4 flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
             <div className="text-[12.5px] text-fg3">Prochain événement</div>
-            <div className="truncate font-medium">{upcoming.title}</div>
+            <div className="min-w-0 break-words font-medium">{upcoming.title}</div>
           </div>
           <div className="flex-none text-right">
             <div className="text-[12.5px] text-fg3">dans</div>
@@ -48,7 +48,7 @@ export function ScheduleTimeline({ events, date, isToday, compact }: { events: S
           const end = toMinutes(event.end);
           const progress = phase === "current" && start !== null && end !== null ? Math.min(100, Math.max(0, ((nowMinutes - start) / (end - start)) * 100)) : null;
           return (
-            <li key={event.id} className={`relative flex gap-3 ${phase === "past" ? "opacity-55" : ""}`}>
+            <li key={event.id} className={`relative flex gap-3 ${phase === "past" ? "opacity-70" : ""}`}>
               <div className="num w-[46px] flex-none pt-3 text-right text-[13px] leading-tight">
                 {event.start ? <><div className="font-semibold">{event.start}</div><div className="text-fg3">{event.end ?? ""}</div></> : <div className="text-fg3">Horaire inconnu</div>}
               </div>

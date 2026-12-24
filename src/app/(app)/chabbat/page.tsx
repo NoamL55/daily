@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearch 
                 {!fromBriefing ? <Chip color="var(--gold)">Horaires en direct de Hebcal</Chip> : null}
               </div>
               <h2 className="editorial mt-2 text-[46px] text-gold md:text-[72px]">{view.parasha ?? "Non communiquée"}</h2>
-              <p className="mt-2 text-[16px] capitalize text-fg2">{view.date ? formatLongDate(view.date) : "Date inconnue"}</p>
+              <p className="mt-2 text-[16px] first-letter:uppercase text-fg2">{view.date ? formatLongDate(view.date) : "Date inconnue"}</p>
               <div className="mt-6"><ShabbatTimes view={view} large /></div>
               <div className="mt-6 border-t border-line pt-5"><ShabbatCountdown view={view} className="text-[44px] md:text-[60px]" /></div>
             </div>

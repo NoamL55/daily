@@ -211,7 +211,7 @@ export function InnovationProposals({ project, today, items, editions, decisions
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+var(--safe-bottom,0px))] z-40 flex justify-center px-3 md:bottom-6">
         {toast ? (
-          <div className="glass-thick pointer-events-auto flex max-w-full items-center gap-3 px-4 py-2.5 text-[14px]" role={toast.bad ? "alert" : "status"}>
+          <div className="glass-thick glass-opaque pointer-events-auto flex max-w-full items-center gap-3 px-4 py-2.5 text-[14px]" role={toast.bad ? "alert" : "status"}>
             <span className={`min-w-0 [overflow-wrap:anywhere] ${toast.bad ? "text-bad" : ""}`}>{toast.text}</span>
             {toast.undo ? <button type="button" onClick={() => { const undo = toast.undo; setToast(null); undo?.(); }} className="pressable flex-none rounded-full bg-fill2 px-3 py-1 text-[13.5px] font-semibold">Annuler</button> : null}
             <button type="button" onClick={() => setToast(null)} aria-label="Fermer le message" className="pressable flex-none text-fg3">×</button>
@@ -228,7 +228,7 @@ function ActionButton({ primary, onClick, disabled, icon, children }: { primary?
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="pressable inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[14.5px] font-semibold disabled:opacity-45 sm:flex-none"
+      className="pressable inline-flex h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14.5px] font-semibold disabled:opacity-45 sm:flex-none"
       style={primary ? { background: "var(--tone)", color: "#fff" } : { background: "var(--fill-2)", color: "var(--fg)" }}
     >
       {icon}
@@ -263,7 +263,7 @@ function ProposalCard({ proposal, project, machines, compact, onOpen, children }
 
       <div className="well mt-3 px-3.5 py-3">
         <div className="text-[12px] font-semibold text-fg3">{INTEREST_LABEL[project]}</div>
-        <p className={`mt-1 text-[14px] text-fg ${compact ? "clamp-3" : ""}`}>{item.useCase}</p>
+        <p className="mt-1 text-[14px] text-fg">{item.useCase}</p>
       </div>
 
       {compact ? null : (

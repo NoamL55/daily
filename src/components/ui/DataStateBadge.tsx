@@ -36,8 +36,8 @@ export function DataStateBadge({
       data-state={state}
     >
       <span className="dot !size-[7px] flex-none" style={{ color: meta.color }} aria-hidden />
-      <span className="truncate font-medium" style={{ color: `color-mix(in srgb, ${meta.color} 70%, var(--fg-2))` }} aria-hidden>{meta.label}</span>
-      {showTime && formatted ? <span className="num truncate" aria-hidden>· {formatted}</span> : null}
+      <span className="min-w-0 break-words font-medium" style={{ color: `color-mix(in srgb, ${meta.color} 70%, var(--fg-2))` }} aria-hidden>{meta.label}</span>
+      {showTime && formatted ? <span className="num min-w-0 break-words" aria-hidden>· {formatted}</span> : null}
       <span className="sr-only">{description}</span>
     </span>
   );

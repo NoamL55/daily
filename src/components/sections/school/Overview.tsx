@@ -134,7 +134,7 @@ export function DeadlinesCard({ deadlines, deadlinesAt }: { deadlines: Deadline[
         <ul className="space-y-1.5 px-4 pt-3">
           {deadlines.slice(0, 6).map((d) => (
             <li key={d.key} className="well flex items-start justify-between gap-3 px-3.5 py-2.5">
-              <span className="min-w-0"><span className="block truncate font-semibold">{d.title}</span><span className="block truncate text-[12.5px] text-fg2">{d.course ? `${d.course} · ` : ""}{d.kind}</span></span>
+              <span className="min-w-0"><span className="block min-w-0 break-words font-semibold">{d.title}</span><span className="block min-w-0 break-words text-[12.5px] text-fg2">{d.course ? `${d.course} · ` : ""}{d.kind}</span></span>
               <span className="flex-none text-right text-[12.5px]"><span className="block">{formatShortDate(parisDate(d.dueAt))}</span><Countdown to={d.dueAt} compact className="text-fg3" /></span>
             </li>
           ))}
@@ -156,7 +156,7 @@ export function OverdueCard({ overdue }: { overdue: PlannerItem[] }) {
           {overdue.slice(0, 6).map((i) => (
             <li key={i.id}>
               <Link href="/taches" className="pressable well block px-3.5 py-2.5">
-                <span className="block truncate font-semibold">{i.title}</span>
+                <span className="block min-w-0 break-words font-semibold">{i.title}</span>
                 <span className="block text-[12.5px] text-bad">Échéance dépassée : {formatDateTime(i.dueAt)}</span>
               </Link>
             </li>
@@ -179,7 +179,7 @@ export function LoadCard({ load }: { load: Array<{ date: string; minutes: number
         <ul className="space-y-1.5 px-4 pt-3">
           {load.map((d) => (
             <li key={d.date} className="grid grid-cols-[64px_1fr_auto] items-center gap-2 text-[12.5px]">
-              <span className="capitalize text-fg2">{formatShortDate(d.date)}</span>
+              <span className="inline-block first-letter:uppercase text-fg2">{formatShortDate(d.date)}</span>
               <span className="h-2 overflow-hidden rounded-full bg-fill2"><span className="block h-full rounded-full" style={{ width: `${(d.minutes / maxLoad) * 100}%`, background: "var(--tone)" }} /></span>
               <span className="num text-fg2">{d.count ? `${d.count} · ${d.minutes ? formatDuration(d.minutes) : "durée non estimée"}` : "—"}</span>
             </li>
@@ -211,7 +211,7 @@ function NewsItemRow({ n }: { n: MygesNews }) {
   return (
     <li className="well px-3.5 py-2.5">
       <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">{n.title}</span><span className="flex-none text-[12px] text-fg3">{formatDay(n.date)}</span></div>
-      {n.text ? <p className="clamp-3 mt-0.5 whitespace-pre-line text-[13px] text-fg2">{n.text}</p> : null}
+      {n.text ? <p className="mt-0.5 whitespace-pre-line text-[13px] text-fg2">{n.text}</p> : null}
     </li>
   );
 }

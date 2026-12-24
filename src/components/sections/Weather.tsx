@@ -82,7 +82,7 @@ export function WeekForecast({ weather }: { weather: Weather }) {
     <ul className="divide-y divide-line">
       {weather.daily.map((d, i) => (
         <li key={d.date} className="flex items-center gap-3 py-2.5 text-[14.5px]">
-          <span className="w-[72px] flex-none capitalize">{i === 0 ? "Aujourd'hui" : new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "UTC" }).format(new Date(`${d.date}T12:00:00Z`))}</span>
+          <span className="w-[72px] flex-none inline-block first-letter:uppercase">{i === 0 ? "Aujourd'hui" : new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "UTC" }).format(new Date(`${d.date}T12:00:00Z`))}</span>
           <span className="flex w-[52px] flex-none items-center gap-1"><WeatherIcon condition={d.condition} size={19} />{d.rainChance >= 30 ? <span className="num text-[11.5px] text-info">{d.rainChance}%</span> : null}</span>
           <span className="num w-7 flex-none text-right text-fg3">{d.min}°</span>
           <span className="relative h-[5px] flex-1 rounded-full bg-fill2" aria-hidden>

@@ -1,8 +1,9 @@
 import "server-only";
 import { after } from "next/server";
 import { databaseConfigured } from "../db/client";
-import { storedCourses, syncIfStale, accountStatus, type AccountStatus } from "../myges/sync";
+import { knownCampuses, storedCourses, syncIfStale, accountStatus, type AccountStatus } from "../myges/sync";
 import { buildAgenda, type AgendaEntry } from "./agenda";
+import { paintCampuses } from "./campus";
 import { listItems } from "./repo";
 import { listEditions, loadBriefing } from "../briefings";
 import type { CourseSummary } from "../schema/briefing";
@@ -69,11 +70,11 @@ export async function loadAgenda(from: Date, to: Date, options: { sync?: AgendaS
   const mode: AgendaSync = options.sync === undefined || options.sync === true ? "background" : options.sync;
   try {
     if (mode === "blocking") await syncIfStale(SYNC_MAX_AGE_MINUTES).catch(() => null);
-    const [courses, items, myges] = await Promise.all([storedCourses(from, to), listItems(from, to, { includeUndated: false }), accountStatus()]);
+    const [courses, items, myges, campuses] = await Promise.all([storedCourses(from, to), listItems(from, to, { includeUndated: false }), accountStatus(), knownCampuses().catch(() => [])]);
     const syncPending = mode === "background" ? scheduleMygesSync(myges) : false;
     const [published, own] = await Promise.all([courseSummariesBetween(from, to).catch(() => [] as CourseSummary[]), listCourseNotes(from, to).catch(() => [])]);
     const summaries = [...notesAsSummaries(own), ...published];
-    return { entries: attachSummaries(buildAgenda(courses, items, from, to), summaries), myges, databaseReady: true, syncPending };
+    return { entries: attachSummaries(paintCampuses(buildAgenda(courses, items, from, to), campuses), summaries), myges, databaseReady: true, syncPending };
   } catch (error) {
     return { entries: [], myges: null, databaseReady: true, error: error instanceof Error ? error.message : "Agenda indisponible" };
   }

@@ -162,7 +162,7 @@ export function TrailerEmbed({ trailer, className = "" }: { trailer: NonNullable
       <a href={trailer.url} target="_blank" rel="noopener noreferrer" data-tone="gaming" className={`pressable well flex items-center gap-3 px-4 py-3.5 ${className}`}>
         <PlayCircle size={28} className="flex-none" style={{ color: "var(--tone)" }} aria-hidden />
         <span className="min-w-0">
-          <span className="block truncate font-medium">{trailer.title}</span>
+          <span className="block min-w-0 break-words font-medium">{trailer.title}</span>
           <span className="block text-[12.5px] text-fg3">Ouvrir la bande-annonce dans un nouvel onglet</span>
         </span>
       </a>
@@ -209,7 +209,7 @@ export function GameCard({ article, date, feature, className = "" }: { article: 
         <h3 className={`editorial ${game?.title ? "mt-1" : "mt-2.5"} ${feature ? "text-[24px] lg:text-[32px]" : "text-[22px]"}`}>
           <Link href={href} className="after:absolute after:inset-0">{article.title}</Link>
         </h3>
-        <p className={`clamp-3 mt-1.5 text-fg2 ${feature ? "text-[14.5px] lg:text-[15.5px]" : "text-[14px]"}`}>{article.subtitle ?? article.summary}</p>
+        <p className={`mt-1.5 text-fg2 ${feature ? "text-[14.5px] lg:text-[15.5px]" : "text-[14px]"}`}>{article.subtitle ?? article.summary}</p>
 
         {game?.platforms.length ? <div className="mt-3"><Platforms platforms={game.platforms} /></div> : null}
         {game?.releaseDate ? (
@@ -240,7 +240,7 @@ function ReleaseItem({ release, dated }: { release: Release; dated: boolean }) {
           {day !== null ? <span className="num display flex-none text-[26px]" style={{ color: "color-mix(in srgb, var(--tone) 72%, var(--fg))" }} aria-hidden>{day}</span> : null}
         </div>
         <p className="text-[13px] text-fg2">{releaseText(release.date)}</p>
-        {release.studio ? <p className="truncate text-[12.5px] text-fg3">{release.studio}</p> : null}
+        {release.studio ? <p className="min-w-0 break-words text-[12.5px] text-fg3">{release.studio}</p> : null}
         <Platforms platforms={release.platforms} />
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {release.confirmed ? <Chip color="var(--ok)"><BadgeCheck size={12} aria-hidden />Date confirmée</Chip> : <Chip color="var(--warn)"><CircleHelp size={12} aria-hidden />Fenêtre annoncée</Chip>}

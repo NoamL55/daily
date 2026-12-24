@@ -598,9 +598,9 @@ function SquadCard({ p, index }: { p: SquadPlayer; index: number }) {
     <Link href={`/psg/joueur/${p.id}`} data-tone="psg" className="glass lift materialize pressable flex items-center gap-3.5 p-4" style={{ "--i": index } as React.CSSProperties}>
       <PlayerFace name={p.name} photo={p.photo} size={64} />
       <span className="min-w-0 flex-1">
-        <span className="title block truncate text-[16px]">{p.name}</span>
-        <span className="block truncate text-[13px] text-fg2">{positionFr(p.position)}</span>
-        {p.nationality ? <span className="block truncate text-[12px] text-fg3">{p.nationality}</span> : null}
+        <span className="title block min-w-0 break-words text-[16px]">{p.name}</span>
+        <span className="block min-w-0 break-words text-[13px] text-fg2">{positionFr(p.position)}</span>
+        {p.nationality ? <span className="block min-w-0 break-words text-[12px] text-fg3">{p.nationality}</span> : null}
       </span>
       {p.number !== undefined ? <span className="num display flex-none text-[30px]" style={{ color: "color-mix(in srgb, var(--tone) 70%, var(--fg))" }} aria-label={`Numéro ${p.number}`}>{p.number}</span> : null}
     </Link>
@@ -792,8 +792,8 @@ function News({ psg, date }: { psg: Psg; date: string }) {
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="pressable hover-fill flex items-center gap-3 rounded-[var(--radius-sm)] px-3 py-3">
                     <span className="grid size-9 flex-none place-items-center rounded-full bg-fill" style={{ color: "var(--tone)" }} aria-hidden><Mic size={16} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="clamp-2 block text-[14.5px] font-semibold leading-snug">{p.title}</span>
-                      <span className="mt-0.5 block truncate text-[12.5px] text-fg3">{[p.kind ? PRESS_KIND[p.kind] : null, p.speaker, p.date].filter(Boolean).join(" · ") || "Lien externe"}</span>
+                      <span className="block text-[14.5px] font-semibold leading-snug">{p.title}</span>
+                      <span className="mt-0.5 block min-w-0 break-words text-[12.5px] text-fg3">{[p.kind ? PRESS_KIND[p.kind] : null, p.speaker, p.date].filter(Boolean).join(" · ") || "Lien externe"}</span>
                     </span>
                     <ExternalLink size={15} className="flex-none text-fg3" aria-hidden />
                     <span className="sr-only">(lien externe, nouvel onglet)</span>

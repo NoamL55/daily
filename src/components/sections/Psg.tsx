@@ -68,7 +68,7 @@ function Avatar({ photo, name, size }: { photo?: ImageRef; name: string; size: n
 
 function Credit({ image }: { image?: ImageRef }) {
   if (!image?.credit) return null;
-  return <p className="truncate text-[11px] text-fg3">Photo : {image.credit}{image.license ? ` · ${image.license}` : ""}</p>;
+  return <p className="min-w-0 break-words text-[11px] text-fg3">Photo : {image.credit}{image.license ? ` · ${image.license}` : ""}</p>;
 }
 
 /* ------------------------------------------------------------------ Matchs */
@@ -89,7 +89,7 @@ function TeamSide({ team, size, compact }: { team: Team; size: number; compact?:
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
       <TeamBadge team={team} size={size} />
-      <span className={`title clamp-2 break-words ${compact ? "text-[13.5px]" : "text-[15px] md:text-[17px]"}`}>{team.name}</span>
+      <span className={`title break-words ${compact ? "text-[13.5px]" : "text-[15px] md:text-[17px]"}`}>{team.name}</span>
     </div>
   );
 }
@@ -99,7 +99,7 @@ function Scorers({ match, side }: { match: Match; side: "home" | "away" }) {
   return (
     <ul className={`min-w-0 space-y-0.5 text-[13px] text-fg2 ${side === "away" ? "text-right" : ""}`}>
       {list.map((s, i) => (
-        <li key={`${s.player}-${s.minute}-${i}`} className="truncate">{s.player} <span className="num text-fg3">{minuteLabel(s.minute)}</span></li>
+        <li key={`${s.player}-${s.minute}-${i}`} className="min-w-0 break-words">{s.player} <span className="num text-fg3">{minuteLabel(s.minute)}</span></li>
       ))}
     </ul>
   );
@@ -178,15 +178,15 @@ export function MatchCard({ match, compact }: { match: Match; compact?: boolean 
         {board}
         {countdown}
         {hasScorers ? (
-          <p className="clamp-2 mt-2.5 text-center text-[12.5px] text-fg2">
+          <p className="mt-2.5 text-center text-[12.5px] text-fg2">
             <span className="text-fg3">Buteurs : </span>
             {(match.scorers ?? []).map((s) => `${s.player} ${minuteLabel(s.minute)}`).join(", ")}
           </p>
         ) : null}
         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-fg3">
           {played || match.status === "postponed" ? <span className="inline-flex items-center gap-1"><CalendarDays size={12} aria-hidden />{matchDay(match.kickoff, true)}</span> : null}
-          {match.venue ? <span className="inline-flex min-w-0 items-center gap-1"><MapPin size={12} className="flex-none" aria-hidden /><span className="truncate">{match.venue}</span></span> : null}
-          {match.broadcast ? <span className="inline-flex min-w-0 items-center gap-1"><Tv size={12} className="flex-none" aria-hidden /><span className="truncate">{match.broadcast}</span></span> : null}
+          {match.venue ? <span className="inline-flex min-w-0 items-center gap-1"><MapPin size={12} className="flex-none" aria-hidden /><span className="min-w-0 break-words">{match.venue}</span></span> : null}
+          {match.broadcast ? <span className="inline-flex min-w-0 items-center gap-1"><Tv size={12} className="flex-none" aria-hidden /><span className="min-w-0 break-words">{match.broadcast}</span></span> : null}
         </div>
       </div>
     );
@@ -208,15 +208,15 @@ export function MatchCard({ match, compact }: { match: Match; compact?: boolean 
         {played || match.status === "postponed" ? (
           <div className="inline-flex items-center gap-1.5"><dt className="sr-only">Date</dt><CalendarDays size={14} className="text-fg3" aria-hidden /><dd>{matchDay(match.kickoff)}, {formatTime(match.kickoff)}</dd></div>
         ) : null}
-        {match.venue ? <div className="inline-flex min-w-0 items-center gap-1.5"><dt className="sr-only">Stade</dt><MapPin size={14} className="flex-none text-fg3" aria-hidden /><dd className="truncate">{match.venue}</dd></div> : null}
-        {match.broadcast ? <div className="inline-flex min-w-0 items-center gap-1.5"><dt className="sr-only">Diffuseur</dt><Tv size={14} className="flex-none text-fg3" aria-hidden /><dd className="truncate">{match.broadcast}</dd></div> : null}
+        {match.venue ? <div className="inline-flex min-w-0 items-center gap-1.5"><dt className="sr-only">Stade</dt><MapPin size={14} className="flex-none text-fg3" aria-hidden /><dd className="min-w-0 break-words">{match.venue}</dd></div> : null}
+        {match.broadcast ? <div className="inline-flex min-w-0 items-center gap-1.5"><dt className="sr-only">Diffuseur</dt><Tv size={14} className="flex-none text-fg3" aria-hidden /><dd className="min-w-0 break-words">{match.broadcast}</dd></div> : null}
       </dl>
       <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
         <span className="text-[12.5px] text-fg3">Source</span>
         <SourceLink source={match.source} />
         {(match.links ?? []).map((l) => (
           <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="pressable hover-fill inline-flex max-w-full items-center gap-1.5 rounded-full bg-fill px-2.5 py-1 text-[12.5px] text-fg2">
-            <span className="truncate">{l.label}</span><ExternalLink size={12} className="flex-none" aria-hidden />
+            <span className="min-w-0 break-words">{l.label}</span><ExternalLink size={12} className="flex-none" aria-hidden />
           </a>
         ))}
       </div>
@@ -294,7 +294,7 @@ export function StandingsTable({ standing, highlight = "Paris Saint-Germain", li
               return (
                 <tr key={`${r.rank}-${r.team}`} className="border-t border-line" aria-current={on ? "true" : undefined} style={on ? { background: "color-mix(in srgb, var(--tone) 14%, transparent)", boxShadow: "inset 3px 0 0 var(--tone)" } : undefined}>
                   <td className="num py-2 pl-4 pr-1 text-fg3">{r.rank}</td>
-                  <th scope="row" className={`max-w-[150px] truncate px-2 py-2 sm:max-w-none ${on ? "font-bold" : "font-medium"}`}>{r.team}</th>
+                  <th scope="row" className={`max-w-[150px] min-w-0 break-words px-2 py-2 sm:max-w-none ${on ? "font-bold" : "font-medium"}`}>{r.team}</th>
                   <td className="num px-1.5 py-2 text-right text-fg2">{r.played}</td>
                   <td className="num hidden px-1.5 py-2 text-right text-fg2 sm:table-cell">{cell(r.won)}</td>
                   <td className="num hidden px-1.5 py-2 text-right text-fg2 sm:table-cell">{cell(r.drawn)}</td>
@@ -334,8 +334,8 @@ export function MatchStats({ match }: { match: Match }) {
   return (
     <div data-tone="psg">
       <div className="mb-3 flex items-center justify-between gap-3 text-[13px] font-semibold">
-        <span className="flex min-w-0 items-center gap-2"><TeamBadge team={match.home} size={24} /><span className="truncate">{match.home.name}</span></span>
-        <span className="flex min-w-0 items-center justify-end gap-2"><span className="truncate">{match.away.name}</span><TeamBadge team={match.away} size={24} /></span>
+        <span className="flex min-w-0 items-center gap-2"><TeamBadge team={match.home} size={24} /><span className="min-w-0 break-words">{match.home.name}</span></span>
+        <span className="flex min-w-0 items-center justify-end gap-2"><span className="min-w-0 break-words">{match.away.name}</span><TeamBadge team={match.away} size={24} /></span>
       </div>
       <ul className="space-y-3">
         {stats.map((s, i) => {
@@ -346,7 +346,7 @@ export function MatchStats({ match }: { match: Match }) {
             <li key={`${s.label}-${i}`}>
               <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
                 <span className={`num ${s.home > s.away ? "font-bold" : "text-fg2"}`}>{statValue(s.home, s.unit)}</span>
-                <span className="truncate text-[12.5px] text-fg3">{s.label}</span>
+                <span className="min-w-0 break-words text-[12.5px] text-fg3">{s.label}</span>
                 <span className={`num ${s.away > s.home ? "font-bold" : "text-fg2"}`}>{statValue(s.away, s.unit)}</span>
               </div>
               <div className="mt-1 grid grid-cols-2 gap-1" aria-hidden>
@@ -401,7 +401,7 @@ export function Pitch({ lineup }: { lineup?: Match["lineup"] }) {
               <span className="num grid size-[30px] place-items-center rounded-full text-[12.5px] font-bold text-white" style={{ background: `linear-gradient(140deg, ${NAVY}, #0c1f52)`, boxShadow: "0 0 0 2px var(--tone), 0 3px 8px rgb(0 0 0 / 0.4)" }} aria-hidden={p.number === undefined}>
                 {p.number ?? initials(p.name).slice(0, 1)}
               </span>
-              <span className="max-w-full truncate rounded-full bg-black/45 px-1.5 py-[1px] text-[10.5px] font-semibold leading-tight text-white">{p.name}</span>
+              <span className="max-w-full min-w-0 break-words rounded-full bg-black/45 px-1.5 py-[1px] text-[10.5px] font-semibold leading-tight text-white">{p.name}</span>
             </li>
           ))}
         </ul>
@@ -418,8 +418,8 @@ export function PlayerCard({ player }: { player: Player }) {
       <div className="flex items-center gap-3.5">
         <Avatar photo={player.photo} name={player.name} size={76} />
         <div className="min-w-0 flex-1">
-          <h3 className="title truncate text-[17px]">{player.name}</h3>
-          <p className="truncate text-[13px] text-fg2">{player.position ?? "Poste non précisé"}</p>
+          <h3 className="title min-w-0 break-words text-[17px]">{player.name}</h3>
+          <p className="min-w-0 break-words text-[13px] text-fg2">{player.position ?? "Poste non précisé"}</p>
         </div>
         {player.number !== undefined ? <span className="num display flex-none text-[38px]" style={{ color: "color-mix(in srgb, var(--tone) 70%, var(--fg))" }} aria-label={`Numéro ${player.number}`}>{player.number}</span> : null}
       </div>
@@ -427,8 +427,8 @@ export function PlayerCard({ player }: { player: Player }) {
         <dl className="grid grid-cols-3 gap-2">
           {player.stats.map((s, i) => (
             <div key={`${s.label}-${i}`} className="well min-w-0 px-2.5 py-2">
-              <dt className="truncate text-[11.5px] text-fg3" title={s.label}>{s.label}</dt>
-              <dd className="num truncate text-[17px] font-semibold tracking-tight">{s.value}</dd>
+              <dt className="min-w-0 break-words text-[11.5px] text-fg3" title={s.label}>{s.label}</dt>
+              <dd className="num min-w-0 break-words text-[17px] font-semibold tracking-tight">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -484,11 +484,11 @@ export function InjuryCard({ injury, compact }: { injury: Injury; compact?: bool
         <Avatar photo={injury.photo} name={injury.player} size={46} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-            <span className="title truncate text-[14.5px]">{injury.player}</span>
+            <span className="title min-w-0 break-words text-[14.5px]">{injury.player}</span>
             <StatusChip status={injury.status} />
           </div>
-          <p className="mt-0.5 truncate text-[12.5px] text-fg2">{kind.label}{injury.injury?.trim() ? ` · ${injury.injury.trim()}` : ""}{injury.since ? ` · depuis ${injury.since}` : ""}</p>
-          <p className="clamp-2 mt-1 text-[12.5px] text-fg3">{injury.lastUpdate}</p>
+          <p className="mt-0.5 min-w-0 break-words text-[12.5px] text-fg2">{kind.label}{injury.injury?.trim() ? ` · ${injury.injury.trim()}` : ""}{injury.since ? ` · depuis ${injury.since}` : ""}</p>
+          <p className="mt-1 text-[12.5px] text-fg3">{injury.lastUpdate}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <ConfirmationBadge value={injury.confirmation} />
             {injury.expectedReturn ? <span className="text-[12px] text-fg2">Retour estimé : {injury.expectedReturn}</span> : null}
@@ -504,8 +504,8 @@ export function InjuryCard({ injury, compact }: { injury: Injury; compact?: bool
       <div className="flex items-center gap-3.5">
         <Avatar photo={injury.photo} name={injury.player} size={68} />
         <div className="min-w-0 flex-1">
-          <h3 className="title truncate text-[17px]">{injury.player}</h3>
-          <p className="truncate text-[13px] text-fg2">{injury.position ?? "Poste non précisé"}</p>
+          <h3 className="title min-w-0 break-words text-[17px]">{injury.player}</h3>
+          <p className="min-w-0 break-words text-[13px] text-fg2">{injury.position ?? "Poste non précisé"}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">

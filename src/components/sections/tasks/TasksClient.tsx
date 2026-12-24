@@ -229,7 +229,7 @@ export function TasksClient({ initial, view, today }: { initial: PlannerItem[]; 
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+var(--safe-bottom,0px))] z-40 flex justify-center px-3 md:bottom-6">
         {toast ? (
-          <div className="glass-thick pointer-events-auto flex items-center gap-3 px-4 py-2.5 text-[14px]" role={toast.bad ? "alert" : "status"}>
+          <div className="glass-thick glass-opaque pointer-events-auto flex items-center gap-3 px-4 py-2.5 text-[14px]" role={toast.bad ? "alert" : "status"}>
             <span className={toast.bad ? "text-bad" : ""}>{toast.text}</span>
             {toast.undo ? <button type="button" onClick={toast.undo} className="pressable rounded-full bg-fill2 px-3 py-1 text-[13.5px] font-semibold">Annuler</button> : null}
             <button type="button" onClick={() => setToast(null)} aria-label="Fermer le message" className="pressable text-fg3">×</button>
@@ -272,7 +272,7 @@ function MonthCalendar({ items, month, setMonth, today, onOpen }: { items: Plann
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="title text-[16px] capitalize">{MONTHS[Number(month.slice(5)) - 1]} {month.slice(0, 4)}</h3>
+        <h3 className="title text-[16px] first-letter:uppercase">{MONTHS[Number(month.slice(5)) - 1]} {month.slice(0, 4)}</h3>
         <div className="flex gap-1.5">
           <button type="button" onClick={() => shift(-1)} aria-label="Mois précédent" className="pressable grid size-9 place-items-center rounded-full bg-fill2"><ChevronLeft size={17} /></button>
           <button type="button" onClick={() => setMonth(today.slice(0, 7))} className="pressable rounded-full bg-fill2 px-3.5 text-[13.5px] font-semibold">Aujourd&apos;hui</button>

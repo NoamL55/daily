@@ -106,18 +106,18 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
                 ))}
               </nav>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="title text-[17px] capitalize">{range.label}</h2>
+                <h2 className="title text-[17px] first-letter:uppercase">{range.label}</h2>
                 <div className="flex items-center gap-1.5">
                   <Link href={`/agenda?vue=${navView}&date=${range.prev}`} aria-label="Période précédente" className="pressable grid size-9 place-items-center rounded-full bg-fill2"><ChevronLeft size={17} /></Link>
                   <Link href={`/agenda?vue=${dayView ? "aujourdhui" : view}`} className="pressable rounded-full bg-fill2 px-3.5 py-1.5 text-[13.5px] font-semibold">Aujourd&apos;hui</Link>
                   <Link href={`/agenda?vue=${navView}&date=${range.next}`} aria-label="Période suivante" className="pressable grid size-9 place-items-center rounded-full bg-fill2"><ChevronRight size={17} /></Link>
                 </div>
               </div>
-              <div className="mt-2"><Legend /></div>
+              <div className="mt-2"><Legend entries={agenda.entries} /></div>
               <div className="mt-4">
                 <AgendaBoard view={view} anchor={view === "mois" ? `${anchor.slice(0, 7)}-01` : anchor} today={today} entries={agenda.entries} />
               </div>
-              {view === "semaine" ? <p className="mt-3 hidden text-[12.5px] text-fg3 md:block">Grille de 8 h à 21 h. Les éléments sans horaire, sur plusieurs jours ou hors de cette plage apparaissent dans la ligne « Journée ».</p> : null}
+              {view === "semaine" ? <p className="mt-3 hidden text-[12.5px] text-fg3 lg:block">Grille de 8 h à 21 h. Les éléments sans horaire, sur plusieurs jours ou hors de cette plage apparaissent dans la ligne « Journée ».</p> : null}
             </div>
           </Card>
       </>

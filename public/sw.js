@@ -47,6 +47,10 @@ function clearPages() {
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "daily:clear-pages") event.waitUntil(clearPages());
   if (event.data && event.data.type === "daily:save-pages") event.waitUntil(saveEssentials());
+  if (event.data && event.data.type === "daily:save-now" && Array.isArray(event.data.paths)) {
+    const paths = event.data.paths.filter((p) => ESSENTIAL.includes(p));
+    event.waitUntil((saving || Promise.resolve()).then(() => savePages(paths)).catch(() => {}));
+  }
 });
 
 function isStatic(url) {
@@ -135,6 +139,20 @@ let saving = null;
 function saveEssentials() {
   saving ??= doSave().catch(() => {}).finally(() => { saving = null; });
   return saving;
+}
+
+/** Copie immédiate de pages dont les données viennent d'être actualisées (planning après MyGES). */
+async function savePages(paths) {
+  const started = session;
+  const statics = await caches.open(STATIC_CACHE);
+  for (const path of paths) {
+    const response = await fetch(path, { credentials: "same-origin", headers: { Accept: "text/html" } });
+    if (isLogin(response)) return clearPages();
+    if (!isPage(response)) continue;
+    const html = await keepPage(new Request(path), response, started);
+    if (html === null) return;
+    for (const asset of assetsOf(html)) if (!(await statics.match(asset))) await statics.add(asset).catch(() => {});
+  }
 }
 
 async function doSave() {

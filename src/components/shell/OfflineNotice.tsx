@@ -64,7 +64,9 @@ export function OfflineNotice() {
       if (a.hash && a.pathname === location.pathname && a.search === location.search) return;
       e.preventDefault();
       e.stopPropagation();
-      location.assign(a.href);
+      // Une autre semaine n'a pas de copie à elle : le planning gardé les contient toutes.
+      const week = (a.pathname === "/agenda" || a.pathname === "/ecole") && new URLSearchParams(a.search).get("date");
+      location.assign(week ? `/planning?semaine=${week}` : a.href);
     };
     document.addEventListener("click", open, true);
     return () => document.removeEventListener("click", open, true);

@@ -38,14 +38,13 @@ export function EmailItem({ email, compact, selected }: { email: Email; compact?
       className={`well scroll-mt-28 px-4 py-3.5 ${resolved && !selected ? "opacity-70" : ""}`}
       style={selected ? { background: "color-mix(in srgb, var(--accent) 12%, var(--fill))", boxShadow: "inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent)" } : undefined}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[12.5px] text-fg3"><span className="truncate">{email.from}</span><span className="flex-none">{formatDateTime(email.date)}</span></div>
-          <h3 className={`mt-0.5 font-semibold ${compact ? "truncate" : ""}`}>{email.subject}</h3>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-fg3">
         <Chip color={state.color}>{resolved ? <CircleCheck size={12} aria-hidden /> : <span className="dot !size-[6px]" />}{state.label}</Chip>
+        <span>{formatDateTime(email.date)}</span>
       </div>
-      <p className={`mt-1.5 text-[14px] text-fg2 ${compact ? "clamp-2" : ""}`}>{email.summary}</p>
+      <h3 className="mt-2 text-[16px] font-semibold leading-snug">{email.subject}</h3>
+      <p className="mt-0.5 break-words text-[13px] text-fg3">{email.from}</p>
+      <p className="mt-1.5 text-[14.5px] text-fg2">{email.summary}</p>
       {/* Un dossier clos n'affiche plus d'action à mener. */}
       {!resolved && (email.action || email.deadline) ? (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">

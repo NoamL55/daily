@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
+import { keepOffline } from "@/lib/offline";
 
 export const SYNC_POLL_MS = 3_000;
 export const SYNC_POLL_LIMIT_MS = 60_000;
@@ -37,6 +38,7 @@ export function MygesSyncWatcher({ lastSyncAt, status, lastError }: Snapshot) {
           if (stopped) return;
           setState("done");
           router.refresh();
+          keepOffline(["/planning", "/agenda", "/ecole?vue=planning"]);
           return;
         }
       } catch {

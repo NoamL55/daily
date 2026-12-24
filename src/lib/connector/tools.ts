@@ -49,7 +49,7 @@ async function stamped(input: Json, date: string, now: Date): Promise<Json> {
 /** Outils offerts à ChatGPT. Aucun ne lit l'agenda, les notes, les trajets ni les réglages, et aucun ne supprime. */
 export function connectorServer(context: { scopes: Scope[]; origin: string }): McpServer {
   const { origin } = context;
-  const server = new McpServer({ name: "DAILY", version: "2.0.0-beta.1" }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "DAILY", version: "2.0.0-beta.2" }, { instructions: INSTRUCTIONS });
 
   /** Droit exigé, erreurs lisibles, et trace de tout échec dans l'administration. */
   const guarded = <A>(scope: Scope, action: string, run: (args: A, startedAt: number) => Promise<CallToolResult>) => async (args: A): Promise<CallToolResult> => {

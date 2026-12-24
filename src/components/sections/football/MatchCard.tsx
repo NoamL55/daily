@@ -9,7 +9,7 @@ function TeamLine({ team, score, strong }: { team: Match["home"]; score?: number
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <Crest team={team} size={26} />
-      <span className={`min-w-0 flex-1 truncate text-[14.5px] ${strong ? "font-bold" : "font-medium"}`}>{team.name}</span>
+      <span className={`min-w-0 flex-1 break-words text-[14.5px] ${strong ? "font-bold" : "font-medium"}`}>{team.name}</span>
       {score !== undefined ? <span className={`num text-[17px] ${strong ? "font-bold" : "font-semibold text-fg2"}`}>{score}</span> : null}
     </div>
   );
@@ -30,7 +30,7 @@ export function MatchCard({ match, result, index, note, inset, tone = "psg" }: {
   const body = (
     <>
       <div className="flex items-center gap-2 text-[12px] text-fg3">
-        <span className="min-w-0 flex-1 truncate">{competitionName(match.competition.name)}{round ? ` · ${round}` : ""}</span>
+        <span className="min-w-0 flex-1 break-words">{competitionName(match.competition.name)}{round ? ` · ${round}` : ""}</span>
         {result ? (
           <span className="num grid size-[22px] flex-none place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: RESULT_META[result].color }} title={RESULT_META[result].label}>{RESULT_META[result].short}</span>
         ) : null}
@@ -44,11 +44,11 @@ export function MatchCard({ match, result, index, note, inset, tone = "psg" }: {
         <TeamLine team={match.away} score={s?.away} strong={s ? s.away > s.home || (match.penalties?.away ?? 0) > (match.penalties?.home ?? 0) : false} />
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2.5 text-[12.5px] text-fg2">
-        <span className="min-w-0 truncate first-letter:uppercase">{parisShortDay(match.kickoff)} · {match.timeUnknown ? "heure à confirmer" : <span className="num">{parisTime(match.kickoff)}</span>}{match.venue ? ` · ${match.venue}` : ""}</span>
+        <span className="min-w-0 break-words first-letter:uppercase">{parisShortDay(match.kickoff)} · {match.timeUnknown ? "heure à confirmer" : <span className="num">{parisTime(match.kickoff)}</span>}{match.venue ? ` · ${match.venue}` : ""}</span>
         {linked ? <ChevronRight size={15} className="flex-none text-fg3 transition-transform group-hover:translate-x-0.5" aria-hidden /> : null}
       </div>
       {match.penalties ? <p className="num -mt-1.5 text-[12.5px] text-fg2">Tirs au but : {match.penalties.home} à {match.penalties.away}</p> : null}
-      {note ? <p className="-mt-1.5 truncate text-[11.5px] text-fg3">{note}</p> : null}
+      {note ? <p className="-mt-1.5 min-w-0 break-words text-[11.5px] text-fg3">{note}</p> : null}
     </>
   );
   const style = index !== undefined ? ({ "--i": index } as React.CSSProperties) : undefined;

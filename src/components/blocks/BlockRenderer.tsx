@@ -108,7 +108,7 @@ export function BlockView({ block }: { block: Block }) {
       ) : (
         <a href={block.url} target="_blank" rel="noopener noreferrer" className="pressable well flex items-center gap-3 px-4 py-3.5">
           <PlayCircle size={28} style={{ color: "var(--tone)" }} aria-hidden />
-          <span className="min-w-0"><span className="block truncate font-medium">{block.title}</span><span className="block text-[12.5px] text-fg3">Ouvrir la vidéo{block.provider ? ` sur ${block.provider}` : ""}</span></span>
+          <span className="min-w-0"><span className="block min-w-0 break-words font-medium">{block.title}</span><span className="block text-[12.5px] text-fg3">Ouvrir la vidéo{block.provider ? ` sur ${block.provider}` : ""}</span></span>
         </a>
       );
     }

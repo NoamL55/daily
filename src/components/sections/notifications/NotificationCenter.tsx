@@ -133,7 +133,7 @@ export function NotificationCenter({ onNavigate }: { onNavigate: () => void }) {
                     <a href={n.href} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); void open(n); }} className="pressable min-w-0 flex-1 py-2.5">
                       <span className="flex items-center gap-2 text-[12.5px] text-fg3">
                         <span className="dot flex-none" style={{ color: n.readAt ? "transparent" : CATEGORY_META[n.category].color }} />
-                        <span className="min-w-0 truncate">{CATEGORY_META[n.category].label}</span>
+                        <span className="min-w-0 break-words">{CATEGORY_META[n.category].label}</span>
                         <time dateTime={n.createdAt} title={relativeTime(n.createdAt)} className="num flex-none">{formatTime(n.createdAt)}</time>
                         {n.readAt ? null : <span className="sr-only">non lue</span>}
                       </span>

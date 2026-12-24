@@ -25,6 +25,8 @@ export type AgendaEntry = {
   due: string | null;
   location?: string;
   campus?: string;
+  /** Couleur du campus (voir campus.ts) ; sinon, celle de la catégorie. */
+  color?: string;
   /** Mode du cours transmis par MyGES (présentiel, distanciel). */
   modality?: string;
   teacher?: string;
@@ -51,6 +53,9 @@ export const CATEGORY_STYLE: Record<AgendaEntry["category"], { label: string; co
   holiday: { label: "Vacances, congés", color: "#e8b84a" },
   personal: { label: "Personnel", color: "#94a3b8" },
 };
+
+/** Couleur d'une entrée : son campus, sinon sa catégorie. */
+export const colorOf = (e: Pick<AgendaEntry, "category" | "color">) => e.color ?? CATEGORY_STYLE[e.category].color;
 
 const DAY = 86400_000;
 
