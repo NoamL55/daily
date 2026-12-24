@@ -355,7 +355,7 @@ export function Legend({ entries }: { entries?: AgendaEntry[] }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-fg2" aria-label="Légende des couleurs">
       {campuses.map((c) => <li key={c.name} className={item}>{dot(c.color)}{c.name}</li>)}
-      {shown.map((k) => <li key={k} className={item}>{dot(CATEGORY_STYLE[k].color)}{k === "school" && campuses.length ? "Cours, campus non précisé" : CATEGORY_STYLE[k].label}</li>)}
+      {shown.map((k) => <li key={k} className={item}>{dot(CATEGORY_STYLE[k].color)}{k === "school" && (campuses.length || entries?.some((e) => e.source === "myges" && !e.campus)) ? "Cours, campus pas encore indiqué par MyGES" : CATEGORY_STYLE[k].label}</li>)}
     </ul>
   );
 }
