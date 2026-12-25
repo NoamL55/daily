@@ -84,8 +84,8 @@ Reste à prouver depuis une vraie tâche programmée : que Gmail y soit disponib
 | Récupérer le résultat d'une tâche (API, webhook, flux, export) | – | – | N'existe pas pour un compte personnel. Les tâches sont même absentes de l'export des données |
 | Mail de fin de tâche | oui | 0 € | Contenu non documenté, envoyé à l'adresse du compte |
 | Lien partagé d'une tâche | oui | 0 € | Ne se met pas à jour seul, et lisible par toute personne qui a le lien |
-| Application GitHub de ChatGPT | oui | 0 € | Décrite en lecture seule par OpenAI. Si l'écriture passe : la plus simple, limitée à un dépôt |
-| Gmail, réponse à un mail de GitHub | oui | 0 € | **Construite : la boîte de dépôt** |
+| Application GitHub de ChatGPT | oui | 0 € | **À essayer en premier.** Décrite en lecture seule par OpenAI, mais elle a déjà créé une discussion dans le dépôt de données le 22 décembre 2026 : le droit d'écrire existe sur ce compte. Reste à le constater dans une tâche programmée |
+| Gmail, réponse à un mail de GitHub | oui | 0 € | **Construite : la boîte de dépôt**, en secours. Attend le droit « Issues » du jeton de DAILY |
 | Gmail ou Drive, puis un script Google | oui | 0 € | Possible, mais demande un script ayant accès à toute la boîte mail |
 | Codex dans GitHub Actions avec le compte ChatGPT | oui | 0 € | Documentée pour des machines privées de confiance, mais il faut y déposer le jeton du compte. Écartée |
 | Codex avec une clé API | oui | payant | Écartée |
