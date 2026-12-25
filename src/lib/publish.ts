@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { loadBriefing } from "./briefings";
 import { ArticleSchema, SCHEMA_VERSION } from "./schema/briefing";
-import { salvageBriefing } from "./schema/salvage";
+import { parseLoose, salvageBriefing } from "./schema/salvage";
 import { mergePatch, sanitizePatch } from "./schema/merge";
 import { parseJson, validateBriefing, validateUpdate } from "./schema/validate";
 import { getStore, DATE_RE } from "./store";
@@ -64,6 +64,22 @@ export function onlyEmpty(shown: unknown, patch: Record<string, unknown>): { pat
     else kept[key] = value;
   }
   return { patch: kept, skipped };
+}
+
+type Json = Record<string, unknown>;
+
+/**
+ * Heures posées par le serveur : une horloge fausse côté ChatGPT ne peut ni dater l'édition du futur ni faire ignorer une rubrique.
+ * Renvoyer exactement le même contenu garde les heures en place, donc ne crée pas de version.
+ */
+export async function stampedBriefing(input: Json, date: string, now: Date): Promise<Json> {
+  const content = (o: Json) => JSON.stringify(Object.entries(o).filter(([k]) => !["schemaVersion", "generatedAt", "updatedAt", "date", "status"].includes(k)).sort(([a], [b]) => a.localeCompare(b)));
+  const status = input.status ?? "published";
+  const raw = await getStore().readBriefing(date).catch(() => null);
+  const old = raw ? parseLoose(raw) : null;
+  if (old?.ok && old.data && typeof old.data === "object" && content(old.data as Json) === content(input) && ((old.data as Json).status ?? "published") === status) return old.data as Json;
+  const at = now.toISOString();
+  return { ...input, schemaVersion: SCHEMA_VERSION, date, status, generatedAt: at, updatedAt: at };
 }
 
 /** Publication complète. Idempotente : republier le même contenu ne crée aucune nouvelle version. */

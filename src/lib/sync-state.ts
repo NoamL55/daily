@@ -5,11 +5,13 @@ import { readScheduler, type RepoSync } from "./notifications/scheduler";
 import { getState } from "./notifications/store";
 import { connections, type Connection } from "./oauth/server";
 import { recentPublications, type PublicationEvent } from "./publication-log";
+import { boxState, type BoxState } from "./mailbox/box";
 import { getLiveStore } from "./store";
 
 export type SyncState = {
   signal: boolean;
   connections: Connection[];
+  box: BoxState;
   copy: { pending: number; error: string | null; lastCopyAt: string | null } | null;
   repo: RepoSync | null;
   statusWrittenAt: string | null;
@@ -21,10 +23,10 @@ export type SyncState = {
 export async function syncState(): Promise<SyncState | null> {
   if (!databaseConfigured()) return null;
   try {
-    const [active, copy, repo, status, loop, events] = await Promise.all([
-      connections(), getLiveStore()?.copyState() ?? null, getState<RepoSync>("depot"), getState<{ at?: string }>("publication-status"), readScheduler(), recentPublications(),
+    const [active, copy, repo, status, loop, events, box] = await Promise.all([
+      connections(), getLiveStore()?.copyState() ?? null, getState<RepoSync>("depot"), getState<{ at?: string }>("publication-status"), readScheduler(), recentPublications(), boxState(),
     ]);
-    return { signal: signalSecret() !== null, connections: active, copy, repo, statusWrittenAt: status?.at ?? null, loop: loop && { lastTickAt: loop.lastTickAt, nextAt: loop.nextAt, lastError: loop.lastError }, events };
+    return { signal: signalSecret() !== null, connections: active, box, copy, repo, statusWrittenAt: status?.at ?? null, loop: loop && { lastTickAt: loop.lastTickAt, nextAt: loop.nextAt, lastError: loop.lastError }, events };
   } catch {
     return null;
   }

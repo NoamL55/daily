@@ -1,5 +1,6 @@
 import { ArrowLeftRight, CircleAlert, CircleCheck, CircleDashed } from "lucide-react";
 import { ConnectorAccess } from "@/components/sections/ConnectorAccess";
+import { MailboxControl } from "@/components/sections/MailboxControl";
 import { Card, CardHeader, Chip } from "@/components/ui/Card";
 import { KINDS } from "@/lib/oauth/server";
 import { CHANNELS, CHECK } from "@/lib/publication-log";
@@ -22,6 +23,7 @@ function rowsOf(s: SyncState): Row[] {
       if (!c) return { label: KINDS[kind], state: "wait", text: "Pas encore connecté" };
       return { label: KINDS[kind], state: c.canPublish ? "ok" : "wait", text: `${c.lastUsedAt ? `Dernier appel le ${formatDateTime(c.lastUsedAt)}` : `Autorisé le ${formatDateTime(c.since)}, pas encore utilisé`}. ${c.canReadProfile ? "Lit ta mémoire." : "Ne lit pas ta mémoire."}` };
     }),
+    { label: "Boîte de dépôt", state: s.box.error ? "bad" : s.box.on ? "ok" : "wait", text: s.box.error ?? (s.box.on ? (s.box.lastAt ? `Dernier message lu : ${formatDateTime(s.box.lastAt)}` : "En service, aucun message pour l'instant") : "Pas en service") },
     last ? { label: "Dernière publication directe", state: last.visible === false ? "bad" : "ok", text: `${formatDateTime(last.at)}, ${CHANNELS[last.channel]}` } : { label: "Dernière publication directe", state: "wait", text: "Aucune pour l'instant" },
     s.repo ? { label: "Dernière lecture du dépôt", state: "ok", text: `${formatDateTime(s.repo.at)}, ${s.repo.by === "signal" ? "sur signal de GitHub" : "lecture régulière"}` } : { label: "Dernière lecture du dépôt", state: "wait", text: "Pas encore notée" },
     { label: "Signal de GitHub", state: s.signal ? "ok" : "wait", text: s.signal ? "Reçu à chaque dépôt de fichier" : "Non activé : lecture régulière seulement" },
@@ -53,6 +55,7 @@ export function SyncPanel({ state, connectorUrl }: { state: SyncState | null; co
             ))}
           </ul>
           <div className="px-4 pt-3 md:px-5"><ConnectorAccess url={connectorUrl} connected={state.connections.map((c) => ({ kind: c.kind, label: KINDS[c.kind] }))} /></div>
+          <div className="px-4 pt-3 md:px-5"><MailboxControl box={state.box} /></div>
           <div className="px-4 pt-4 md:px-5">
             <h3 className="text-[14.5px] font-semibold">Dernières publications et vérifications</h3>
             {state.events.length ? (

@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { jsonError } from "@/lib/auth/guard";
 import { clientIp, rateLimit } from "@/lib/auth/ratelimit";
 import { signatureValid } from "@/lib/github-signal";
+import { readBox } from "@/lib/mailbox/box";
 import { poke } from "@/lib/notifications/loop";
 import { noteRepoSync, reportPublication } from "@/lib/notifications/scheduler";
 import { publicOrigin } from "@/lib/public-origin";
@@ -17,6 +18,12 @@ export async function POST(request: Request) {
   if (body.length > 2_000_000 || !signatureValid(body, request.headers.get("x-hub-signature-256"))) return jsonError(401, "Signature invalide");
   const event = request.headers.get("x-github-event");
   if (event === "ping") return NextResponse.json({ ok: true, recu: "ping" });
+  if (event === "issue_comment") {
+    after(async () => {
+      if (await readBox(publicOrigin()).catch(() => 0)) await poke();
+    });
+    return NextResponse.json({ ok: true, lecture: true }, { status: 202 });
+  }
   const push = JSON.parse(body) as { ref?: string; repository?: { full_name?: string }; commits?: Array<{ added?: string[]; modified?: string[]; removed?: string[] }> };
   const branch = process.env.DAILY_GITHUB_BRANCH || "main";
   if (event !== "push" || push.repository?.full_name !== process.env.DAILY_GITHUB_REPO || push.ref !== `refs/heads/${branch}`) return NextResponse.json({ ok: true, ignore: true }, { status: 202 });

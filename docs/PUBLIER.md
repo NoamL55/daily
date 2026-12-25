@@ -6,6 +6,7 @@ Seule procédure à suivre. En cas de contradiction avec un autre document, cett
 
 - **Les outils de DAILY sont disponibles** (`etat_daily`, `publier_edition`, `completer_edition`, `verifier_visibilite`) : utilise-les, dans cet ordre, une rubrique à la fois. `modele_edition` donne chaque format. L'édition est en ligne aussitôt, et tu peux dire « publiée » quand la réponse contient `visible: true`. N'écris pas en plus dans GitHub : DAILY y dépose lui-même une copie.
 - **Ils manquent ou échouent deux fois de suite** : passe par GitHub, avec la procédure ci-dessous. Signale-le au propriétaire.
+- **Tu ne peux pas écrire dans GitHub, mais Gmail est là** : réponds au dernier mail « DAILY · boîte de dépôt ». Le mail contient la mémoire, les sujets déjà traités, les modèles et la façon de répondre. DAILY y renvoie son compte rendu.
 
 - **`redactionEnCours` dans une réponse** : un autre ChatGPT remplit déjà cette édition. N'écris rien, ni par GitHub.
 

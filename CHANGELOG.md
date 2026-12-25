@@ -2,6 +2,12 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent le champ `version` de `package.json`. La version du schéma des briefings (`schemaVersion`) est indépendante.
 
+## 2.0.0-beta.4, 25 décembre 2026
+
+- Boîte de dépôt : un ChatGPT dans le cloud, sans les outils de DAILY, reçoit le contexte du matin et envoie ses rubriques par une discussion du dépôt privé, donc aussi en répondant à un mail de GitHub.
+- Mails abîmés réparés, auteur contrôlé, aucun doublon, une seule rédaction à la fois, compte rendu avec contrôle réel de l'affichage.
+- Administration : mise en service, lecture immédiate, envoi du contexte, arrêt.
+
 ## 2.0.0-beta.3 — 2026-12-24
 
 ### ChatGPT dans le cloud

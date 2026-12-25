@@ -10,7 +10,7 @@ import { KINDS, type GrantKind, type Scope } from "@/lib/oauth/server";
 import { pokeSoon } from "@/lib/notifications/loop";
 import { publicationState } from "@/lib/publication";
 import { CHECK, logPublication } from "@/lib/publication-log";
-import { onlyEmpty, publishBriefing, publishUpdate, type PublishResult } from "@/lib/publish";
+import { onlyEmpty, publishBriefing, publishUpdate, stampedBriefing, type PublishResult } from "@/lib/publish";
 import { reviewEdition } from "@/lib/review";
 import { SCHEMA_VERSION } from "@/lib/schema/briefing";
 import { parseLoose } from "@/lib/schema/salvage";
@@ -35,20 +35,6 @@ function objectOf(value: z.infer<typeof JsonInput>): { ok: true; data: Json } | 
   return parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data) ? { ok: true, data: parsed.data as Json } : { ok: false, errors: ["Un objet JSON est attendu."] };
 }
 
-/**
- * Heures posées par le serveur : une horloge fausse côté ChatGPT ne peut ni dater l'édition du futur ni faire ignorer une rubrique.
- * Renvoyer exactement le même contenu garde les heures en place, donc ne crée pas de version.
- */
-async function stamped(input: Json, date: string, now: Date): Promise<Json> {
-  const content = (o: Json) => JSON.stringify(Object.entries(o).filter(([k]) => !["schemaVersion", "generatedAt", "updatedAt", "date", "status"].includes(k)).sort(([a], [b]) => a.localeCompare(b)));
-  const status = input.status ?? "published";
-  const raw = await getStore().readBriefing(date).catch(() => null);
-  const old = raw ? parseLoose(raw) : null;
-  if (old?.ok && old.data && typeof old.data === "object" && content(old.data as Json) === content(input) && ((old.data as Json).status ?? "published") === status) return old.data as Json;
-  const at = now.toISOString();
-  return { ...input, schemaVersion: SCHEMA_VERSION, date, status, generatedAt: at, updatedAt: at };
-}
-
 const busyMessage = (b: Busy) => `Une autre rédaction est en cours (${KINDS[b.kind]}), jusqu'à ${formatTime(b.until)} au plus tard. N'écris rien pour cette date : arrête-toi, ou relis etat_daily après cette heure.`;
 
 /**
@@ -60,7 +46,7 @@ export function connectorServer(context: { grant: string; kind: GrantKind; scope
   const channel = kind === "cloud" ? "cloud" : "connecteur";
   const canReadProfile = context.scopes.includes("profile:read");
   const canSuggest = context.scopes.includes("profile:suggest");
-  const server = new McpServer({ name: "DAILY", version: "2.0.0-beta.3" }, { instructions: INSTRUCTIONS + (canReadProfile && canSuggest ? PROFILE_INSTRUCTIONS : "") });
+  const server = new McpServer({ name: "DAILY", version: "2.0.0-beta.4" }, { instructions: INSTRUCTIONS + (canReadProfile && canSuggest ? PROFILE_INSTRUCTIONS : "") });
 
   /** Droit exigé, erreurs lisibles, et trace de tout échec dans l'administration. */
   const guarded = <A>(scope: Scope, action: string, run: (args: A, startedAt: number) => Promise<CallToolResult>) => async (args: A): Promise<CallToolResult> => {
@@ -144,7 +130,7 @@ export function connectorServer(context: { grant: string; kind: GrantKind; scope
     const date = args.date ?? (input.ok && typeof input.data.date === "string" && DATE_RE.test(input.data.date) ? input.data.date : todayParis(now));
     const refused = input.ok ? await reserved(date) : null;
     if (refused) return refused;
-    const result: PublishResult = input.ok ? await publishBriefing(await stamped(input.data, date, now), "connecteur", { tolerant: args.accepter_partiel }) : { ok: false, status: "invalid", errors: input.errors };
+    const result: PublishResult = input.ok ? await publishBriefing(await stampedBriefing(input.data, date, now), "connecteur", { tolerant: args.accepter_partiel }) : { ok: false, status: "invalid", errors: input.errors };
     return finish(result, date, "édition", startedAt);
   }));
 

@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { loadBriefing } from "@/lib/briefings";
 import { databaseConfigured, db } from "@/lib/db/client";
+import { boxActive, boxMoved, runBox, type BoxHint } from "@/lib/mailbox/box";
 import { isPsg, matchDetail, psgOverview } from "@/lib/football";
 import type { Match } from "@/lib/football/types";
 import type { MygesFile, MygesGrade, MygesYearCourse } from "@/lib/myges/client";
@@ -41,7 +42,7 @@ type Due = { myges?: string; psg?: string; github?: string; daily?: string };
 type BriefingState = { announced: string | null; signature: string | null; invalid: { date: string; errors: number; at: string } | null };
 
 /** Mémoire portée par la boucle durable : évite de réveiller la base pour rien. */
-export type TickHint = { plannedAt: string; dbAt: string; signature: string | null } | null;
+export type TickHint = { plannedAt: string; dbAt: string; signature: string | null; box?: BoxHint } | null;
 export type TickResult = { stop: boolean; next: string; hint: TickHint };
 
 const isDue = (at: string | undefined, now: Date) => !at || Date.parse(at) <= now.getTime();
@@ -305,7 +306,7 @@ export function nextBriefingPoll(signature: string | null, now: Date): Date {
 export type RunOptions = { send?: Sender; only?: Array<"briefing" | "reminders" | "myges" | "psg" | "github" | "daily" | "trips" | "courses"> };
 
 /** Passage complet avec la base. Une source en panne n'empêche jamais les autres. */
-export async function runAll(now = new Date(), options: RunOptions = {}): Promise<{ next: Date; signature: string | null; errors: string[] }> {
+export async function runAll(now = new Date(), options: RunOptions = {}): Promise<{ next: Date; signature: string | null; box: BoxHint; errors: string[] }> {
   const prefs = await getPrefs();
   const errors: string[] = [];
   const wants = (k: NonNullable<RunOptions["only"]>[number]) => !options.only || options.only.includes(k);
@@ -328,6 +329,8 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
   let signature: string | null = null;
   if (wants("briefing")) await attempt("copie dans le dépôt", async () => void (await getLiveStore()?.copyPending()), undefined);
   if (wants("briefing") && schedulerEnabled()) await attempt("lecture du dépôt", async () => void (await noteRepoSync(now, "boucle", publicOrigin())), undefined);
+  // Avant l'état : ce que la boîte vient de publier y figure aussitôt.
+  const box = wants("briefing") && schedulerEnabled() ? await attempt("boîte de dépôt", () => runBox(publicOrigin(), now), null) : null;
   if (wants("briefing")) await attempt("état de publication", () => reportPublication(now), undefined);
   let nextReminder: Date | null = null;
   let nextTrip: Date | null = null;
@@ -348,6 +351,8 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
 
   const candidates: number[] = [now.getTime() + 6 * HOUR];
   if (due.daily) candidates.push(Date.parse(due.daily));
+  // Le contexte du matin part à 7 h 15 par la boîte.
+  if (box) candidates.push(...[todayParis(now), addDays(todayParis(now), 1)].map((d) => parisInstant(d, "07:15").getTime()).filter((x) => x > now.getTime()));
   if (prefs.enabled) {
     if (nextCourse) candidates.push(nextCourse.getTime());
     if (nextTrip) candidates.push(nextTrip.getTime());
@@ -362,8 +367,11 @@ export async function runAll(now = new Date(), options: RunOptions = {}): Promis
   const muted = suppression(prefs, shabbat, now) ?? null;
   if (muted) candidates.push(Date.parse(muted.until), Date.parse(quietWindow(prefs, now)?.end ?? muted.until));
   const next = new Date(Math.max(now.getTime() + 20_000, Math.min(...candidates.filter((x) => Number.isFinite(x) && x > now.getTime() - HOUR))));
-  return { next, signature, errors };
+  return { next, signature, box, errors };
 }
+
+/** Regard suivant : au rythme du dépôt, ou toutes les 5 minutes pendant un échange par la boîte. */
+const nextPoll = (signature: string | null, box: BoxHint, now: Date) => Math.min(nextBriefingPoll(signature, now).getTime(), boxActive(box, now) ? now.getTime() + 5 * MIN : Infinity);
 
 /** Un réveil de la boucle durable. Ne lève jamais d'erreur : en cas de panne, nouvel essai 5 minutes plus tard. */
 export async function tick(generation: number, hint: TickHint): Promise<TickResult> {
@@ -372,9 +380,9 @@ export async function tick(generation: number, hint: TickHint): Promise<TickResu
     // Réveil prévu, base non nécessaire : simple regard sur GitHub.
     if (hint && now.getTime() >= Date.parse(hint.plannedAt) - 2000 && now.getTime() < Date.parse(hint.dbAt) - 1000) {
       const signature = await briefingSignature(todayParis(now), getBaseStore());
-      if (signature === hint.signature || !signature) {
-        const next = new Date(Math.min(Date.parse(hint.dbAt), nextBriefingPoll(signature, now).getTime())).toISOString();
-        return { stop: false, next, hint: { plannedAt: next, dbAt: hint.dbAt, signature: signature } };
+      if ((signature === hint.signature || !signature) && !(await boxMoved(hint.box ?? null))) {
+        const next = new Date(Math.min(Date.parse(hint.dbAt), nextPoll(signature, hint.box ?? null, now))).toISOString();
+        return { stop: false, next, hint: { plannedAt: next, dbAt: hint.dbAt, signature, box: hint.box } };
       }
     }
     const state = await getState<SchedulerState>("scheduler");
@@ -382,8 +390,8 @@ export async function tick(generation: number, hint: TickHint): Promise<TickResu
     const r = await runAll(now);
     const dbAt = r.next.toISOString();
     await patchScheduler(generation, { lastTickAt: now.toISOString(), nextAt: dbAt, lastError: r.errors.length ? r.errors.join(" · ").slice(0, 400) : null });
-    const next = new Date(Math.min(r.next.getTime(), nextBriefingPoll(r.signature, now).getTime())).toISOString();
-    return { stop: false, next, hint: { plannedAt: next, dbAt, signature: r.signature } };
+    const next = new Date(Math.min(r.next.getTime(), nextPoll(r.signature, r.box, now))).toISOString();
+    return { stop: false, next, hint: { plannedAt: next, dbAt, signature: r.signature, box: r.box } };
   } catch {
     const next = new Date(now.getTime() + 5 * MIN).toISOString();
     return { stop: false, next, hint: null };

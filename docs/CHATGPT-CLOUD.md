@@ -51,6 +51,50 @@ Pour un compte déjà ouvert sur le téléphone, mais dont on n'a plus l'adresse
 
 L'aide d'OpenAI décrit cette application comme une lecture seule, alors que des utilisateurs du forum y écrivent depuis une conversation : seul l'essai tranche.
 
+## La boîte de dépôt : par le mail, sans nouvelle connexion
+
+Essai du 25 décembre 2026 : une tâche dans le cloud ne voit pas le connecteur ajouté dans l'application de l'ordinateur. La boîte de dépôt n'en a pas besoin.
+
+```
+DAILY (Vercel) ── contexte à 7 h 15 ──► discussion privée du dépôt de données ── mail de GitHub ──► Gmail
+ChatGPT (cloud) ── lit ce mail, cherche, rédige, y répond ──► GitHub en fait un commentaire
+DAILY ── lit le commentaire, valide, publie, contrôle l'écran ──► répond dans la discussion
+```
+
+- ChatGPT reste le seul rédacteur. DAILY transporte, contrôle et publie.
+- Seul un commentaire du propriétaire du dépôt est lu. Un dépôt public est refusé. L'adresse de réponse contenue dans le mail permet de commenter en son nom : elle ne se copie nulle part.
+- Mail abîmé (lignes coupées, adresses entre chevrons) : réparé. Message coupé : refusé, avec la raison.
+- Doublons : chaque commentaire n'est traité qu'une fois, et un contenu identique ne change rien.
+- Une seule rédaction à la fois : si l'ordinateur écrit déjà l'édition, la boîte refuse, et inversement.
+- Rythme : toutes les 5 minutes de 7 h à 10 h et pendant une heure après un échange, sinon toutes les 30 minutes. Bouton « Lire maintenant » dans l'administration.
+- Le contexte (mémoire, sujets traités, modèles) passe par GitHub et par la boîte mail du propriétaire.
+
+Mise en service :
+
+1. Administration, Synchronisation, Boîte de dépôt : Mettre en service. Le jeton GitHub de DAILY doit avoir le droit « Issues » en lecture et écriture sur le dépôt de données.
+2. GitHub, réglages des notifications : mails activés, et l'option qui inclut ses propres actions. DAILY écrit au nom du propriétaire ; sans cette option, GitHub n'envoie aucun mail.
+3. Gmail relié à ChatGPT, avec le droit de répondre.
+
+Reste à prouver depuis une vraie tâche programmée : que Gmail y soit disponible, et que ChatGPT puisse y répondre sans attendre un accord. L'aide d'OpenAI prévient qu'une action qui envoie un message peut mettre la tâche en pause.
+
+### Voies étudiées le 25 décembre 2026
+
+| Voie | PC éteint | Coût | Verdict |
+| --- | --- | --- | --- |
+| Récupérer le résultat d'une tâche (API, webhook, flux, export) | – | – | N'existe pas pour un compte personnel. Les tâches sont même absentes de l'export des données |
+| Mail de fin de tâche | oui | 0 € | Contenu non documenté, envoyé à l'adresse du compte |
+| Lien partagé d'une tâche | oui | 0 € | Ne se met pas à jour seul, et lisible par toute personne qui a le lien |
+| Application GitHub de ChatGPT | oui | 0 € | Décrite en lecture seule par OpenAI. Si l'écriture passe : la plus simple, limitée à un dépôt |
+| Gmail, réponse à un mail de GitHub | oui | 0 € | **Construite : la boîte de dépôt** |
+| Gmail ou Drive, puis un script Google | oui | 0 € | Possible, mais demande un script ayant accès à toute la boîte mail |
+| Codex dans GitHub Actions avec le compte ChatGPT | oui | 0 € | Documentée pour des machines privées de confiance, mais il faut y déposer le jeton du compte. Écartée |
+| Codex avec une clé API | oui | payant | Écartée |
+| Navigateur de ChatGPT sur le site | oui | 0 € | Demanderait un mot de passe dans les instructions. Écartée |
+
+GitHub Actions est de plus inutilisable sur le dépôt de données tant que la facturation GitHub est bloquée. DAILY ne s'en sert pas.
+
+Sources : [tâches programmées](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), [application GitHub](https://help.openai.com/en/articles/11145903), [autorisations](https://help.openai.com/en/articles/20001495), [liens partagés](https://help.openai.com/en/articles/7925741), [compte ChatGPT en intégration continue](https://learn.chatgpt.com/docs/auth/ci-cd-auth), [mails de GitHub](https://docs.github.com/en/subscriptions-and-notifications/reference/email-notification-headers), [déclencheurs Google](https://developers.google.com/apps-script/guides/triggers/installable).
+
 ## Brancher le connecteur sur le site
 
 1. Sur ordinateur, ouvrir le site de ChatGPT (pas l'application), page Plugins, bouton plus, « Add custom MCP server ».
